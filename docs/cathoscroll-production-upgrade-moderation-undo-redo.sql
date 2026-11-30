@@ -150,7 +150,7 @@ BEGIN
       WHERE id = h.report_id;
     UPDATE public.comments SET is_deleted = desired_deleted WHERE id = h.comment_id;
     UPDATE catho_private.admin_moderation_history
-      SET undone_at = now(), undone_by = p_actor_user_id WHERE id = h.id;
+      SET undone_at = now(), undone_by = p_actor_user_id, redone_at = NULL, redone_by = NULL WHERE id = h.id;
   ELSE
     desired_report := h.after_report;
     desired_deleted := h.after_comment_deleted;
