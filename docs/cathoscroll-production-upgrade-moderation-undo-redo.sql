@@ -123,7 +123,7 @@ BEGIN
     SELECT * INTO h FROM catho_private.admin_moderation_history
       WHERE actor_user_id = p_actor_user_id AND undone_at IS NOT NULL
         AND redone_at IS NULL
-        AND NOT EXISTS (SELECT 1 FROM catho_private.admin_moderation_history newer WHERE newer.actor_user_id = p_actor_user_id AND newer.id > catho_private.admin_moderation_history.id)
+        AND NOT EXISTS (SELECT 1 FROM catho_private.admin_moderation_history newer WHERE newer.actor_user_id = p_actor_user_id AND newer.id > catho_private.admin_moderation_history.id AND newer.undone_at IS NULL)
       ORDER BY id DESC LIMIT 1 FOR UPDATE;
   END IF;
   IF NOT FOUND THEN RETURN jsonb_build_object('changed', false, 'direction', p_direction); END IF;
@@ -166,7 +166,7 @@ BEGIN
       WHERE id = h.report_id;
     UPDATE public.comments SET is_deleted = desired_deleted WHERE id = h.comment_id;
     UPDATE catho_private.admin_moderation_history
-      SET redone_at = now(), redone_by = p_actor_user_id WHERE id = h.id;
+      SET undone_at = NULL, undone_by = NULL, redone_at = now(), redone_by = p_actor_user_id WHERE id = h.id;
   END IF;
   RETURN jsonb_build_object('changed', true, 'direction', p_direction, 'reportId', h.report_id);
 END;
