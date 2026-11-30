@@ -106,7 +106,7 @@ DECLARE
   current_report jsonb;
   current_deleted boolean;
 BEGIN
-  IF p_direction NOT IN ('undo', 'redo') THEN
+  IF p_direction IS NULL OR p_direction NOT IN ('undo', 'redo') THEN
     RAISE EXCEPTION 'Invalid history direction' USING ERRCODE = '22023';
   END IF;
   IF p_actor_user_id IS NULL OR NOT EXISTS (
@@ -138,7 +138,10 @@ BEGIN
   IF p_direction = 'undo' THEN
     desired_report := h.before_report;
     desired_deleted := h.before_comment_deleted;
-    IF current_report->>'status' IS DISTINCT FROM h.after_report->>'status'
+    IF current_report->'status' IS DISTINCT FROM h.after_report->'status'
+       OR current_report->'admin_note' IS DISTINCT FROM h.after_report->'admin_note'
+       OR current_report->'reviewed_by' IS DISTINCT FROM h.after_report->'reviewed_by'
+       OR current_report->'reviewed_at' IS DISTINCT FROM h.after_report->'reviewed_at'
        OR current_deleted IS DISTINCT FROM h.after_comment_deleted THEN
       RAISE EXCEPTION 'Cannot undo: report or comment changed after this action' USING ERRCODE = '40001';
     END IF;
@@ -154,7 +157,10 @@ BEGIN
   ELSE
     desired_report := h.after_report;
     desired_deleted := h.after_comment_deleted;
-    IF current_report->>'status' IS DISTINCT FROM h.before_report->>'status'
+    IF current_report->'status' IS DISTINCT FROM h.before_report->'status'
+       OR current_report->'admin_note' IS DISTINCT FROM h.before_report->'admin_note'
+       OR current_report->'reviewed_by' IS DISTINCT FROM h.before_report->'reviewed_by'
+       OR current_report->'reviewed_at' IS DISTINCT FROM h.before_report->'reviewed_at'
        OR current_deleted IS DISTINCT FROM h.before_comment_deleted THEN
       RAISE EXCEPTION 'Cannot redo: report or comment changed after undo' USING ERRCODE = '40001';
     END IF;
