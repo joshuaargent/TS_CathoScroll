@@ -59,7 +59,7 @@ test('optional analytics consent is explicit, purpose-specific and off by defaul
   assert.ok(signup.includes('name="sponsorMeasurementConsent"'));
   assert.ok(signup.includes('<input type="hidden" name="serviceImprovementConsent" value="true" />'));
   assert.ok(signup.includes('Use my activity for recommendations.'));
-  assert.ok(signup.includes('Use my activity for recommendations.'));
+  assert.ok(signup.includes('Measure sponsor views and clicks.'));
   assert.match(signup, /disabled=\{loading \|\| !online\}/);
   assert.match(signup, /disabled=\{loading \|\| !online \|\| personalizationConsent\}/);
   assert.ok(layout.includes('<WebAnalyticsConsentManager />'));
