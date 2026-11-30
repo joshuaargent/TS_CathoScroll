@@ -138,3 +138,16 @@ Pseudocode should describe the algorithm's purpose, inputs, outputs, state, inva
 Before merge/release, run repository lint, type-check, tests, and build through the configured pipelines; inspect their actual results. Validate the one-time production SQL against a disposable database matching the deployed PostgreSQL/Supabase schema and version, including upgrade from the real current schema. Then separately verify production schema and smoke-test the deployed behavior. This audit does not claim those executions have passed.
 
 For the NEA, the candidate must still provide their own objective-linked evidence, complete design artefacts, executed test results, and evaluation. This file is a technical review aid, not a completed candidate submission.
+
+
+## Production verification recorded 2026-11-30
+
+The following checks were executed against the linked production Supabase project after the moderation upgrade:
+
+- Queried the live definitions of `admin_review_comment_report`, `admin_undo_redo_comment_report`, and `admin_review_comment_ban_appeal`; their definitions match the hardened implementation in the upgrade SQL.
+- All three are `SECURITY DEFINER` with an explicitly empty `search_path`.
+- Effective EXECUTE privileges for those three functions were limited to `postgres`, `service_role`, and `supabase_admin`; neither `anon` nor `authenticated` can execute them.
+- The private moderation-history table has no grants to application roles. Its writes occur inside the definer-owned moderation functions.
+- Supabase's current security checks reported other SECURITY DEFINER RPCs callable by anon/authenticated, and leaked-password protection disabled. These are separate, pre-existing project-wide findings and must be reviewed against intended public RPC access and current Auth settings; this moderation change does not claim to remediate them.
+
+This confirms production definitions and privilege state only. It does not substitute for exercising undo/redo against representative report records, testing concurrent requests, or validating the Android feed in a running build.
