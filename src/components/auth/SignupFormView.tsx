@@ -137,8 +137,8 @@ export function SignupFormView({
                   className="accent-accent mt-0.5 h-4 w-4 shrink-0"
                 />
                 <span className="text-text-secondary text-xs leading-relaxed">
-                  <span className="text-text-primary font-semibold">Personalised recommendations — I explicitly consent</span>
-                  {' '}to using my account actions and chosen interests to build a private recommendation profile. This may reveal religious or philosophical beliefs. Selecting Personalisation also enables Service improvement analytics, which remains enabled while Personalisation is active. Turn off Personalisation before withdrawing Service improvement. It is optional and can be withdrawn in Account settings.
+                  <span className="text-text-primary font-semibold">Personalised recommendations</span>
+                  {' '}Use my activity and selected interests for private recommendations. This may reveal religious or philosophical beliefs. Also enables Service improvement analytics. Optional; change in Account settings. <Link href="/privacy#personalisation" className="text-accent underline">Details</Link>.
                 </span>
               </label>
 
@@ -154,8 +154,8 @@ export function SignupFormView({
                   className="accent-accent mt-0.5 h-4 w-4 shrink-0"
                 />
                 <span className="text-text-secondary text-xs leading-relaxed">
-                  <span className="text-text-primary font-semibold">Service improvement analytics — I explicitly consent</span>
-                  {' '}— optional account-linked measurement of signed-in topic/comment engagement and site performance. Aggregated results may inform shared topic ordering for all readers, without profiling you individually. Activity may reveal religious or philosophical interests. This choice must remain enabled while Personalisation is active. Reading signals inform recommendations only while Personalisation is enabled too.
+                  <span className="text-text-primary font-semibold">Service improvement analytics</span>
+                  {' '}Measure topic/comment engagement and site performance to improve CathoScroll. Aggregated results may inform shared topic ordering. Activity may reveal religious or philosophical interests. <Link href="/privacy#analytics" className="text-accent underline">Details</Link>.
                 </span>
               </label>
               {personalizationConsent && (
@@ -174,8 +174,8 @@ export function SignupFormView({
                   className="accent-accent mt-0.5 h-4 w-4 shrink-0"
                 />
                 <span className="text-text-secondary text-xs leading-relaxed">
-                  <span className="text-text-primary font-semibold">Sponsor measurement — I explicitly consent</span>
-                  {' '}— optional account-linked viewability, click and frequency measurement. Placement context may reveal religious or philosophical interests. Sponsor placements still appear if this is off.
+                  <span className="text-text-primary font-semibold">Sponsor measurement</span>
+                  {' '}Measure sponsor views, clicks and frequency. Placement context may reveal religious or philosophical interests. Sponsors still appear if off. <Link href="/privacy#sponsors" className="text-accent underline">Details</Link>.
                 </span>
               </label>
 
