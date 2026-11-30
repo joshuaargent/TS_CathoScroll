@@ -119,7 +119,7 @@ export default async function AdminAnalyticsEntityPage({ params, searchParams }:
         <Metric label="Measured active time" value={Math.round(Number(totals.active_duration_ms ?? 0) / 1000) + ' sec'} detail="Time on viewable sponsor placements" />
         <Metric label="Active campaigns" value={fmt(totals.active_campaigns)} detail="Campaigns with measured activity" />
       </> : <>
-        <Metric label="Measured card impressions" value={fmt(totals.impressions)} detail="Top Comments cards shown to opted-in signed-in users" />
+        <Metric label="Measured card impressions" value={fmt(totals.impressions)} detail="Top Comments cards shown to signed-in users with measurement enabled" />
         <Metric label="Measured viewable" value={fmt(totals.viewable_impressions)} detail="At least 50% visible for one second" />
         <Metric label="Active time" value={Math.round(Number(totals.active_duration_ms ?? 0) / 1000) + ' sec'} detail="Time while visible and active" />
         <Metric label="Discussion opens" value={fmt(totals.opens)} detail="Open-comment actions" />
