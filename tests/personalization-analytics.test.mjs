@@ -334,8 +334,8 @@ test('personalisation settings disclose the profile purpose and sponsor isolatio
 test('signup collects separate, unchecked explicit consent on web and native', () => {
   assert.match(signupForm, /name="personalizationConsent"/);
   assert.match(signupForm, /type="checkbox"/);
-  assert.ok(signupForm.includes('Personalised recommendations — I explicitly consent'));
-  assert.match(signupForm, /Selecting Personalisation also enables Service improvement analytics/);
+  assert.ok(signupForm.includes('Personalised recommendations'));
+  assert.match(signupForm, /Use my activity for recommendations/);
   assert.match(signupForm, /if \(enabled\) setServiceImprovementConsent\(true\)/);
   assert.match(signupForm, /personalizationConsent && \([\s\S]*?name="serviceImprovementConsent" value="true"/);
   assert.match(signupForm, /name="serviceImprovementConsent"/);
