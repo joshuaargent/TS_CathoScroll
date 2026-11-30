@@ -60,7 +60,7 @@ test('anonymous analytics clients, APIs, controls and native queues are absent',
   assert.match(apiDirectory, /if \(!auth\.user\) return respond\(request, \{ recorded: false \}, 403\)/);
 });
 
-test('admin deep-dive reports only opted-in signed-in events', async () => {
+test('admin deep-dive reports consented signed-in events', async () => {
   const [bootstrap, panel] = await Promise.all([
     read('../docs/cathoscroll-database-bootstrap.sql'),
     read('../src/components/admin/AnalyticsDeepDivePanel.tsx'),
@@ -71,10 +71,10 @@ test('admin deep-dive reports only opted-in signed-in events', async () => {
   const deepDiveSql = bootstrap.slice(start, end);
   assert.doesNotMatch(deepDiveSql, /anonymous_feed_analytics_daily|anonymous_feed_event_receipts|anonymous_sponsor_/);
   assert.match(deepDiveSql, /FROM catho_private\.feed_analytics_events/);
-  assert.match(panel, /signed-in, opted-in topic-feed behaviour/);
+  assert.match(panel, /Aggregated signed-in Service improvement analytics/);
   assert.doesNotMatch(panel, /Signed-out topic\/comment events are shown as aggregate counts/);
-  assert.match(panel, /Opted-in feed impressions/);
-  assert.match(panel, /Opted-in category discovery/);
+  assert.match(panel, /Feed impressions/);
+  assert.match(panel, /Category discovery/);
 });
 
 test('canonical database and existing-database upgrade remove anonymous analytics storage', async () => {
