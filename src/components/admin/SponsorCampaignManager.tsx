@@ -286,11 +286,11 @@ export function SponsorCampaignManager({
                 <input name="frequencyCapPerUser24h" type="number" min="1" max="25" step="1" defaultValue="1" required className="border-border bg-bg-primary mt-2 w-full rounded-lg border px-3 py-2.5" />
               </label>
               <label className="block text-sm font-medium">
-                Opted-in viewable impressions per signed-in user / campaign (rolling 180 days)
+                Measured viewable impressions per signed-in user / campaign (rolling 180 days)
                 <input name="frequencyCapPerUserTotal" type="number" min="1" max="50" step="1" defaultValue="3" required className="border-border bg-bg-primary mt-2 w-full rounded-lg border px-3 py-2.5" />
               </label>
               <label className="block text-sm font-medium">
-                Campaign-wide lifetime opted-in viewable-impression cap
+                Campaign-wide lifetime measured viewable-impression cap
                 <input name="totalImpressionCap" type="number" min="1" max="100000000000" step="1" className="border-border bg-bg-primary mt-2 w-full rounded-lg border px-3 py-2.5" placeholder="Unlimited" />
               </label>
             </div>
@@ -362,7 +362,7 @@ export function SponsorCampaignManager({
                         {campaign.frequency_cap_per_user_24h} / 24h · {campaign.frequency_cap_per_user_total} / 180 days per signed-in user
                       </p>
                       <p className="text-text-muted mt-1 text-xs">
-                        Opted-in campaign-wide viewable cap — daily: {campaign.daily_impression_cap ?? 'Unlimited'} · total: {campaign.total_impression_cap ?? 'Unlimited'}
+                        Campaign-wide measured viewable cap — daily: {campaign.daily_impression_cap ?? 'Unlimited'} · total: {campaign.total_impression_cap ?? 'Unlimited'}
                       </p>
                     </td>
                     <td className="px-4 py-4 tabular-nums">
@@ -371,12 +371,12 @@ export function SponsorCampaignManager({
                         return (
                           <>
                                                                                     <p className="text-text-muted mt-1 text-xs">
-                              {(stats?.viewable_impressions ?? 0).toLocaleString('en-GB')} opted-in viewable
+                              {(stats?.viewable_impressions ?? 0).toLocaleString('en-GB')} measured viewable
                             </p>
                             <p className="text-text-muted mt-1 text-xs">
-                              {(stats?.clicks ?? 0).toLocaleString('en-GB')} opted-in clicks on viewable placements
+                              {(stats?.clicks ?? 0).toLocaleString('en-GB')} clicks on measured viewable placements
                             </p>
-                            <p className="text-text-muted mt-1 text-xs">Opted-in CTR: {(stats?.click_through_rate ?? 0).toFixed(2)}%</p>
+                            <p className="text-text-muted mt-1 text-xs">Measured CTR: {(stats?.click_through_rate ?? 0).toFixed(2)}%</p>
                           </>
                         );
                       })()}
