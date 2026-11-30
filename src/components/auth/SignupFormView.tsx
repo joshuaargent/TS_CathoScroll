@@ -138,7 +138,7 @@ export function SignupFormView({
                 />
                 <span className="text-text-secondary text-xs leading-relaxed">
                   <span className="text-text-primary font-semibold">Personalised recommendations</span>
-                  {' '}Use my activity and selected interests for private recommendations. This may reveal religious or philosophical beliefs. Also enables Service improvement analytics. Optional; change in Account settings. <Link href="/privacy#personalisation" className="text-accent underline">Details</Link>.
+                  {' '}Use my activity and selected interests for private recommendations. This may reveal religious or philosophical beliefs. Also enables Service improvement analytics. Optional; change in Account settings. <Link href="/privacy" className="text-accent underline">Details</Link>.
                 </span>
               </label>
 
@@ -155,7 +155,7 @@ export function SignupFormView({
                 />
                 <span className="text-text-secondary text-xs leading-relaxed">
                   <span className="text-text-primary font-semibold">Service improvement analytics</span>
-                  {' '}Measure topic/comment engagement and site performance to improve CathoScroll. Aggregated results may inform shared topic ordering. Activity may reveal religious or philosophical interests. <Link href="/privacy#analytics" className="text-accent underline">Details</Link>.
+                  {' '}Measure topic/comment engagement and site performance to improve CathoScroll. Aggregated results may inform shared topic ordering. Activity may reveal religious or philosophical interests. <Link href="/privacy" className="text-accent underline">Details</Link>.
                 </span>
               </label>
               {personalizationConsent && (
@@ -175,7 +175,7 @@ export function SignupFormView({
                 />
                 <span className="text-text-secondary text-xs leading-relaxed">
                   <span className="text-text-primary font-semibold">Sponsor measurement</span>
-                  {' '}Measure sponsor views, clicks and frequency. Placement context may reveal religious or philosophical interests. Sponsors still appear if off. <Link href="/privacy#sponsors" className="text-accent underline">Details</Link>.
+                  {' '}Measure sponsor views, clicks and frequency. Placement context may reveal religious or philosophical interests. Sponsors still appear if off. <Link href="/privacy" className="text-accent underline">Details</Link>.
                 </span>
               </label>
 
