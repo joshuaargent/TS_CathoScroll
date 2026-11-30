@@ -44,7 +44,7 @@ test('optional analytics consent is explicit, purpose-specific and off by defaul
   assert.ok(manager.includes('if (loading || !visible) return null;'));
   assert.ok(account.includes('Service improvement analytics'));
   assert.ok(account.includes('Sponsor measurement'));
-  assert.ok(account.includes('Personalisation also enables Service improvement analytics.'));
+  assert.ok(account.includes('Personalisation also enables Service improvement.'));
   assert.ok(account.includes('clearAnalyticsConsentQueues(userId, previous, next)'));
   assert.ok(personalization.includes('offlineCacheAvailable'));
   assert.ok(personalization.includes('const forcedOfflineWithdrawal = !enabled && !personalizationStatusKnown && offlineCacheAvailable'));
@@ -296,5 +296,5 @@ test('privacy assessment distinguishes special-category risk and enforces the pe
   assert.ok(account.includes('personalization'));
   assert.ok(account.includes('AnalyticsConsentSettingsPanel'));
   assert.ok(account.includes('I explicitly consent to CathoScroll using my account actions and selected interests to personalise my recommendations'));
-  assert.ok(analyticsSettings.includes('Personalisation also enables Service improvement analytics.'));
+  assert.ok(analyticsSettings.includes('Personalisation also enables Service improvement.'));
 });
