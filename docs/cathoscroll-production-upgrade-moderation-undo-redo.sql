@@ -181,4 +181,55 @@ $function$;
 REVOKE ALL ON FUNCTION public.admin_undo_redo_comment_report(uuid, text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_undo_redo_comment_report(uuid, text) TO service_role;
 REVOKE ALL ON TABLE catho_private.admin_moderation_history FROM PUBLIC, anon, authenticated, service_role;
+
+
+-- Harden appeal approval: require the linked ban to still be active and update it
+-- before marking the appeal approved. A stale appeal must not appear approved
+-- while its restriction remains active.
+CREATE OR REPLACE FUNCTION public.admin_review_comment_ban_appeal(
+  target_appeal_id bigint, approve_appeal boolean, reviewer_user_id uuid,
+  review_note text, restore_hidden_comments boolean
+) RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path TO ''
+AS $function$
+DECLARE
+  target_user_id uuid; target_ban_id bigint; current_status text;
+  next_status text; changed_ban_id bigint;
+BEGIN
+  IF approve_appeal IS NULL OR reviewer_user_id IS NULL
+     OR (review_note IS NOT NULL AND char_length(review_note) > 1000)
+     OR restore_hidden_comments IS NULL THEN
+    RAISE EXCEPTION 'Invalid appeal decision' USING ERRCODE = '22023';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.admin_users WHERE user_id = reviewer_user_id) THEN
+    RAISE EXCEPTION 'Admin role required' USING ERRCODE = '42501';
+  END IF;
+  SELECT a.user_id, a.ban_id, a.status INTO target_user_id, target_ban_id, current_status
+    FROM public.comment_ban_appeals a WHERE a.id = target_appeal_id FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Appeal not found' USING ERRCODE = 'P0002'; END IF;
+  IF current_status <> 'pending' THEN
+    RAISE EXCEPTION 'Appeal has already been reviewed' USING ERRCODE = '23505';
+  END IF;
+  next_status := CASE WHEN approve_appeal THEN 'approved' ELSE 'dismissed' END;
+  IF approve_appeal THEN
+    UPDATE public.user_comment_bans SET unbanned_at = now(), unbanned_by = reviewer_user_id,
+      unban_reason = 'Appeal approved'
+      WHERE id = target_ban_id AND user_id = target_user_id AND unbanned_at IS NULL
+      RETURNING id INTO changed_ban_id;
+    IF changed_ban_id IS NULL THEN
+      RAISE EXCEPTION 'Appeal has no active linked restriction' USING ERRCODE = '40001';
+    END IF;
+    IF restore_hidden_comments THEN
+      UPDATE public.comments AS comment SET is_deleted = hidden.was_deleted
+        FROM public.user_comment_ban_hidden_comments AS hidden
+        WHERE hidden.ban_id = target_ban_id AND hidden.comment_id = comment.id
+          AND comment.is_deleted = true;
+    END IF;
+  END IF;
+  UPDATE public.comment_ban_appeals SET status = next_status,
+    admin_note = NULLIF(btrim(review_note), ''), reviewed_by = reviewer_user_id,
+    reviewed_at = now() WHERE id = target_appeal_id;
+  RETURN next_status;
+END;
+$function$;
+
 COMMIT;
