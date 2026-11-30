@@ -151,3 +151,51 @@ The following checks were executed against the linked production Supabase projec
 - Supabase's current security checks reported other SECURITY DEFINER RPCs callable by anon/authenticated, and leaked-password protection disabled. These are separate, pre-existing project-wide findings and must be reviewed against intended public RPC access and current Auth settings; this moderation change does not claim to remediate them.
 
 This confirms production definitions and privilege state only. It does not substitute for exercising undo/redo against representative report records, testing concurrent requests, or validating the Android feed in a running build.
+
+
+## AQA mark-scheme alignment: persistent moderation history stack
+
+AQA 7517 Technical Solution separates completeness (15 marks) from techniques (27 marks). The top techniques band is not awarded merely for naming a Group A technique: the program must demonstrate proficiency, and the exact mark also depends on how well the criteria are met, coding style, and solution effectiveness. AQA's Group A examples explicitly include stacks and stack operations. The relevant source is the AQA 7517 specification, section 4.14.3.3: https://www.aqa.org.uk/subjects/computer-science/a-level/computer-science-7517/specification/subject-content/non-exam-assessment-the-computing-practical-project
+
+The moderation history is a persistent, actor-scoped stack implemented in the database rather than an in-memory UI-only stack. Each successful report review appends a snapshot record (push). Undo selects the latest non-undone record for that moderator (peek/selection), verifies the current report and comment still match the recorded post-action state, restores the pre-action state, and marks the record undone (pop-like state transition). Redo selects the latest eligible undone record, verifies the pre-action state still matches, reapplies the recorded post-action state, and marks it redone. A new review after undo creates a newer branch; redo is constrained so it cannot replay across a newer applied action. Row locks and transaction scope protect the state transition.
+
+Pseudocode matching the implemented report-review stack:
+
+```text
+PUSH_REVIEW(actor, report, before, after, commentBefore, commentAfter):
+    INSERT history(actor, report, before, after, commentBefore, commentAfter)
+    // transaction commits with the report review
+
+UNDO(actor):
+    h ← newest history for actor where undone_at is NULL
+    IF no h: RETURN unchanged
+    LOCK h, h.report, h.comment
+    IF current report/comment ≠ h.after state: REJECT conflict
+    RESTORE h.before report fields and comment deletion state
+    SET h.undone_at and h.undone_by
+    CLEAR redo metadata
+    COMMIT atomically
+
+REDO(actor):
+    h ← newest eligible undone history for actor
+    IF no h: RETURN unchanged
+    LOCK h, h.report, h.comment
+    IF current report/comment ≠ h.before state: REJECT conflict
+    RESTORE h.after report fields and comment deletion state
+    CLEAR undone metadata; SET redone metadata
+    COMMIT atomically
+
+ON_NEW_REVIEW(actor):
+    APPEND a new history record
+    DO NOT replay an older redo branch across this new action
+```
+
+The stack's practical purpose is moderator error recovery: reversing a mistaken dismiss/resolve/hide decision without silently overwriting another moderator's subsequent work. Its scope is deliberately limited. Ban and appeal actions affect multiple records and are not safely represented by this report-review stack; they require separate domain-specific history and conflict rules before reversibility is added.
+
+Evidence mapping for the NEA technical-solution section:
+- Group A data structure/algorithm: persistent LIFO history with actor scoping, newest-action selection, undo/redo state transitions, and branch invalidation.
+- Proficiency evidence: transactionally coupled history writes, row locks, before/after snapshots, stale-state rejection, authorization, bounded API input, and rate limiting.
+- Effectiveness evidence to collect: executed tests for push/undo/redo, empty stack, branching, conflict, concurrent requests, rollback, and cross-admin isolation. Passing CI alone does not prove these behavioural cases were executed against representative database state.
+- Completeness evidence: link this feature to a stated user requirement such as safe recovery from an accidental report-review action, then demonstrate it in the deployed admin workflow. Do not claim a mark or top-band outcome solely because the stack exists.
+
+Pseudocode and implementation must be cross-referenced in the submitted code listing. The pseudocode above documents the intended/current behavior; confirm it against the final source revision before submission.
