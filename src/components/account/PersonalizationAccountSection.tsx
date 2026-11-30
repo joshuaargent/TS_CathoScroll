@@ -343,7 +343,7 @@ export function PersonalizationAccountSection({ client }: { client: SupabaseClie
   }
 
   return (
-    <section id="personalization" className="mt-10 w-full scroll-mt-8">
+    <section id="personalization" className="mt-10 w-full scroll-mt-8 pb-8">
       <div className="border-border bg-bg-card rounded-2xl border p-5 shadow-sm sm:p-6">
         <div className="flex items-start gap-3">
           <span className="bg-accent-light text-accent rounded-xl p-3">
