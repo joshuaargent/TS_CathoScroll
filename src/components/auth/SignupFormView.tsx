@@ -138,7 +138,7 @@ export function SignupFormView({
                 />
                 <span className="text-text-secondary text-xs leading-relaxed">
                   <span className="text-text-primary font-semibold">Personalised recommendations</span>
-                  {' '}Use my activity and selected interests for private recommendations. This may reveal religious or philosophical beliefs. Also enables Service improvement analytics. Optional; change in Account settings. <Link href="/privacy" className="text-accent underline">Details</Link>.
+                  {' '}Use my activity for recommendations. <Link href="/privacy" className="text-accent underline">Privacy details</Link>.
                 </span>
               </label>
 
@@ -155,7 +155,7 @@ export function SignupFormView({
                 />
                 <span className="text-text-secondary text-xs leading-relaxed">
                   <span className="text-text-primary font-semibold">Service improvement analytics</span>
-                  {' '}Measure topic/comment engagement and site performance to improve CathoScroll. Aggregated results may inform shared topic ordering. Activity may reveal religious or philosophical interests. <Link href="/privacy" className="text-accent underline">Details</Link>.
+                  {' '}Measure engagement and site performance. <Link href="/privacy" className="text-accent underline">Privacy details</Link>.
                 </span>
               </label>
               {personalizationConsent && (
@@ -175,12 +175,12 @@ export function SignupFormView({
                 />
                 <span className="text-text-secondary text-xs leading-relaxed">
                   <span className="text-text-primary font-semibold">Sponsor measurement</span>
-                  {' '}Measure sponsor views, clicks and frequency. Placement context may reveal religious or philosophical interests. Sponsors still appear if off. <Link href="/privacy" className="text-accent underline">Details</Link>.
+                  {' '}Measure sponsor views, clicks and frequency. Sponsors still appear if off. <Link href="/privacy" className="text-accent underline">Privacy details</Link>.
                 </span>
               </label>
 
               <p className="text-text-muted text-xs leading-relaxed">
-                All choices are optional and can be changed later. Enabling Personalisation also enables Service improvement analytics; turn off Personalisation before withdrawing Service improvement. Sponsor measurement remains separate. See the{' '}
+                Optional; change these choices anytime in Account settings. See the{' '}
                 <Link href="/privacy" className="text-accent font-medium underline">Privacy Policy</Link>.
               </p>
             </div>
