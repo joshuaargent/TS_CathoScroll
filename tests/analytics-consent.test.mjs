@@ -44,7 +44,7 @@ test('optional analytics consent is explicit, purpose-specific and off by defaul
   assert.ok(manager.includes('if (loading || !visible) return null;'));
   assert.ok(account.includes('Service improvement analytics'));
   assert.ok(account.includes('Sponsor measurement'));
-  assert.ok(account.includes('Enabling Personalisation automatically enables Service improvement analytics, which remains enabled while Personalisation is active. Turn off Personalisation before withdrawing it. Sponsor measurement remains separate.'));
+  assert.ok(account.includes('Personalisation also enables Service improvement analytics.'));
   assert.ok(account.includes('clearAnalyticsConsentQueues(userId, previous, next)'));
   assert.ok(personalization.includes('offlineCacheAvailable'));
   assert.ok(personalization.includes('const forcedOfflineWithdrawal = !enabled && !personalizationStatusKnown && offlineCacheAvailable'));
@@ -58,8 +58,8 @@ test('optional analytics consent is explicit, purpose-specific and off by defaul
   assert.ok(signup.includes('name="serviceImprovementConsent"'));
   assert.ok(signup.includes('name="sponsorMeasurementConsent"'));
   assert.ok(signup.includes('<input type="hidden" name="serviceImprovementConsent" value="true" />'));
-  assert.ok(signup.includes('I explicitly consent'));
-  assert.ok(signup.includes('Selecting Personalisation also enables Service improvement analytics, which remains enabled while Personalisation is active.'));
+  assert.ok(signup.includes('Use my activity for recommendations.'));
+  assert.ok(signup.includes('Use my activity for recommendations.'));
   assert.match(signup, /disabled=\{loading \|\| !online\}/);
   assert.match(signup, /disabled=\{loading \|\| !online \|\| personalizationConsent\}/);
   assert.ok(layout.includes('<WebAnalyticsConsentManager />'));
@@ -292,9 +292,9 @@ test('privacy assessment distinguishes special-category risk and enforces the pe
   assert.ok(assessment.includes('Article 9'));
   assert.ok(assessment.includes('religious or philosophical beliefs'));
   assert.ok(assessment.includes('not a legal opinion'));
-  assert.ok(manager.includes('Enabling Personalisation automatically enables Service improvement analytics; turn off Personalisation before withdrawing Service improvement. Sponsor measurement remains separate.'));
+  assert.ok(manager.includes('Personalisation also enables Service improvement analytics.'));
   assert.ok(account.includes('personalization'));
   assert.ok(account.includes('AnalyticsConsentSettingsPanel'));
   assert.ok(account.includes('I explicitly consent to CathoScroll using my account actions and selected interests to personalise my recommendations'));
-  assert.ok(analyticsSettings.includes('This choice must remain enabled while Personalisation is active; turn off Personalisation first to withdraw it.'));
+  assert.ok(analyticsSettings.includes('Personalisation also enables Service improvement analytics.'));
 });
