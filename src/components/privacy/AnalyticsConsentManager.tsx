@@ -620,7 +620,7 @@ export function AnalyticsConsentManager({ userId = null, loading = false, apiBas
         <p id="analytics-consent-description" className="text-text-secondary mt-3 text-sm leading-relaxed">
           {managing
             ? 'Choose optional analytics. Selecting Personalisation also enables Service improvement analytics; Sponsor measurement is separate.'
-            : 'Optional analytics measure signed-in topic/comment engagement and site performance; consented aggregates may inform shared topic ordering without profiling individual readers. Sponsor measurement separately records viewability, clicks on viewable placements and frequency. Catholic-content activity may reveal religious or philosophical beliefs. Enabling Personalisation automatically enables Service improvement analytics, which remains enabled while Personalisation is active. Passive reading signals can inform private recommendations while Personalisation is active. Sponsor placements remain visible when measurement is off; no delivery or anonymous engagement counters are retained.'}
+            : 'Optional account-linked analytics measure engagement and performance; Catholic-content activity may reveal beliefs. Personalisation uses eligible reading signals for private recommendations and enables Service improvement analytics. Sponsor measurement counts viewable sponsor views and clicks. Sponsor placements remain visible when measurement is off. Details in the Privacy Policy.'}
         </p>
 
         {!managing ? (
