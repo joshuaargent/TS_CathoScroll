@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
   analyticsConsentChangeEvent,
   analyticsConsentSyncEvent,
@@ -127,7 +128,7 @@ export function AnalyticsConsentSettingsPanel({
     <section id="analytics-choices" className="border-border mt-6 scroll-mt-8 border-t pt-5">
       <h3 className="font-semibold">Analytics choices</h3>
       <p className="text-text-muted mt-1 text-sm leading-relaxed">
-        Optional. Change anytime. Sponsor delivery is unaffected. <a href="/privacy">Privacy details</a>.
+        Optional. Change anytime. Sponsor delivery is unaffected. <Link href="/privacy" className="text-accent underline">Privacy details</Link>.
       </p>
 
       <div className="mt-4 space-y-3">
