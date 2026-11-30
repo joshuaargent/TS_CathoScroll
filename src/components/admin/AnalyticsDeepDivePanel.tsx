@@ -34,9 +34,9 @@ export function AnalyticsDeepDivePanel({ data }: { data: AnalyticsDeepDiveData }
     <Card padding="lg">
       <div className="flex items-center gap-2"><Activity className="text-accent h-5 w-5" /><h3 className="text-lg font-bold">Reading funnel</h3></div>
       <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Opted-in feed impressions" value={fmt(f.impressions)} detail="Topic entries from the feed" icon={BookOpen} />
-        <Stat label="Opted-in sessions reaching viewability" value={fmt(f.viewable_sessions)} detail={pct(f.viewable_sessions, s.sessions) + ' of feed sessions'} icon={Activity} />
-        <Stat label="Opted-in sessions with a completion" value={fmt(f.completed_sessions)} detail={pct(f.completed_sessions, s.sessions) + ' of feed sessions'} icon={Repeat2} />
+        <Stat label="Feed impressions" value={fmt(f.impressions)} detail="Topic entries from the feed" icon={BookOpen} />
+        <Stat label="Sessions reaching viewability" value={fmt(f.viewable_sessions)} detail={pct(f.viewable_sessions, s.sessions) + ' of feed sessions'} icon={Activity} />
+        <Stat label="Sessions with a completion" value={fmt(f.completed_sessions)} detail={pct(f.completed_sessions, s.sessions) + ' of feed sessions'} icon={Repeat2} />
         <Stat label="Opted-in sessions with a skip" value={fmt(f.skipped_sessions)} detail={pct(f.skipped_sessions, s.sessions) + ' of feed sessions'} icon={Users} />
       </div>
     </Card>
@@ -46,8 +46,8 @@ export function AnalyticsDeepDivePanel({ data }: { data: AnalyticsDeepDiveData }
         <div className="mt-4 grid grid-cols-2 gap-3">
           <Stat label="Opted-in feed sessions" value={fmt(s.sessions)} detail="Distinct signed-in feed sessions" icon={Users} />
           <Stat label="Opted-in average active time" value={fmt(s.average_active_seconds) + ' sec'} detail="Per session, recorded active time" icon={Clock3} />
-          <Stat label="Opted-in topics per session" value={fmt(s.average_topic_impressions)} detail="Average topic entries" icon={BookOpen} />
-          <Stat label="Opted-in low-engagement sessions" value={fmt(s.low_engagement_sessions)} detail="Less than three seconds of active time" icon={Activity} />
+          <Stat label="Topics per session" value={fmt(s.average_topic_impressions)} detail="Average topic entries" icon={BookOpen} />
+          <Stat label="Low-engagement sessions" value={fmt(s.low_engagement_sessions)} detail="Less than three seconds of active time" icon={Activity} />
         </div>
       </Card>
       <Card padding="lg">
