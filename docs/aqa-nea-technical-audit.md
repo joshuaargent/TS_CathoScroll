@@ -23,13 +23,13 @@ Invariants to document and test:
 
 The admin_manage_comment_ban, admin_review_comment_ban_appeal, and admin_review_comment_report procedures validate inputs and administrator role in SECURITY DEFINER functions, lock report/appeal rows, and apply related changes transactionally.
 
-Important hazard: report-hide sets comments.is_deleted=true without preserving its previous value. Undo must not blindly set it false, because the comment may have been deleted for another reason. Ban hiding records comments newly hidden by that ban, which is a safer restoration basis.
+Important hazard: report-hide sets comments.is_deleted=true. The added report-review history records the prior deletion state and restores that exact value, rather than blindly making a previously deleted comment visible. Ban hiding records comments newly hidden by that ban, which is a safer restoration basis.
 
-### Undo/redo gap
+### Undo/redo implementation and remaining validation
 
-A browser-only stack is unsafe. A complete implementation needs durable server-side action records and atomic procedures that authorize the administrator at execution time, record before/after state in the same transaction, lock rows and compare expected state, reject stale conflicts, preserve compensating audit records, clear redo after a new action, and restrict the stack to explicitly reversible action types.
+Report-review undo/redo is implemented as a durable server-side history, transactional report-review RPC, administrator-only API, and dashboard controls. It records before/after report fields and comment deletion state, locks affected rows, compares expected state before undo/redo, and refuses stale conflicts. The stack is scoped per administrator. A newer active action blocks redo of an older undone action, so branching cannot replay stale work. Only report dismiss/resolve/hide actions are reversible; bans and appeal decisions are intentionally excluded.
 
-The current moderation procedures do not provide this complete contract. Undo/redo must remain marked incomplete until database, API, UI, and tests enforce it.
+This is source-level implementation, not verified behavior. CI and database execution must validate authorization, rollback, stack branching, repeated cycles, and concurrent changes before merge.
 
 ## Required verification matrix
 
@@ -37,8 +37,8 @@ The current moderation procedures do not provide this complete contract. Undo/re
 |---|---|---|
 | Permissions | unauthenticated/non-admin undo or redo | Denied; no state/history change |
 | Atomicity | failure after mutation | Entire transaction rolls back |
-| Undo/redo | undo then redo | Exact recorded states restored |
-| Branching | undo then new action | Redo history cleared |
+| Undo/redo | undo then redo | Exact recorded report/comment states restored |
+| Branching | undo then new action | Redo of the older action is blocked |
 | Conflict | moderator changes target afterward | Operation refuses; no overwrite |
 | Scope | unsupported action | Rejected without mutation |
 | Repeat | undo/redo twice | No duplicated effects; invalid repeat rejected |
@@ -54,4 +54,4 @@ Use pseudocode comments for algorithms, invariants, state transitions, and non-o
 
 ## Release gate
 
-Run the repository's lint, type-check, tests, and build scripts; inspect CI; validate SQL against a disposable database matching the supported PostgreSQL/Supabase version; then verify deployed schema separately. This source review did not execute those checks and does not claim they pass.
+Run the repository's lint, type-check, tests, and build scripts; inspect CI; validate the production-upgrade SQL against a disposable database matching the supported PostgreSQL/Supabase version; then verify deployed schema separately. This source review did not execute those checks and does not claim they pass.
