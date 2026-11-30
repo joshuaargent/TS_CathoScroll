@@ -138,7 +138,7 @@ export function SignupFormView({
                 />
                 <span className="text-text-secondary text-xs leading-relaxed">
                   <span className="text-text-primary font-semibold">Personalised recommendations</span>
-                  {' '}Use my activity for recommendations. <Link href="/privacy" className="text-accent underline">Privacy details</Link>.
+                  {' '}Use my activity for recommendations. <Link href="/privacy" className="text-accent underline">Details</Link>.
                 </span>
               </label>
 
@@ -155,7 +155,7 @@ export function SignupFormView({
                 />
                 <span className="text-text-secondary text-xs leading-relaxed">
                   <span className="text-text-primary font-semibold">Service improvement analytics</span>
-                  {' '}Measure engagement and site performance. <Link href="/privacy" className="text-accent underline">Privacy details</Link>.
+                  {' '}Measure engagement and performance. <Link href="/privacy" className="text-accent underline">Details</Link>.
                 </span>
               </label>
               {personalizationConsent && (
@@ -175,12 +175,12 @@ export function SignupFormView({
                 />
                 <span className="text-text-secondary text-xs leading-relaxed">
                   <span className="text-text-primary font-semibold">Sponsor measurement</span>
-                  {' '}Measure sponsor views, clicks and frequency. Sponsors still appear if off. <Link href="/privacy" className="text-accent underline">Privacy details</Link>.
+                  {' '}Measure sponsor views and clicks. <Link href="/privacy" className="text-accent underline">Details</Link>.
                 </span>
               </label>
 
               <p className="text-text-muted text-xs leading-relaxed">
-                Optional; change these choices anytime in Account settings. See the{' '}
+                Optional; change anytime in Account settings. See the{' '}
                 <Link href="/privacy" className="text-accent font-medium underline">Privacy Policy</Link>.
               </p>
             </div>
