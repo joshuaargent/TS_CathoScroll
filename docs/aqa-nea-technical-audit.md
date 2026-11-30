@@ -1,57 +1,140 @@
 # CathoScroll AQA A-level Computer Science NEA technical audit
 
-This is an engineering audit of the current implementation, not a substitute for the candidate's own NEA evidence.
+This is a source-level engineering audit of the repository. It is not evidence that the candidate completed analysis, design, testing, or evaluation activities; those require the candidate's own dated artefacts and observed results. Do not claim marks or completion from source review alone.
 
-## Scope and AQA criteria
+## AQA 7517 coverage and evidence gap
 
-AQA 7517 assesses Analysis (9), Design (12), Technical Solution (42), Testing (8), and Evaluation (4). Source review alone cannot verify the analysis objectives, complete design pack, executed test evidence, or objective-based evaluation. Keep objectives measurable and link each to actual tests and results.
+AQA assesses Analysis (9), Design (12), Technical Solution (42), Testing (8), and Evaluation (4). This repository audit can inspect the technical solution and identify evidence needed, but cannot verify the candidate's original problem investigation, stakeholder consultation, design evolution, executed tests, or evaluation against the candidate's stated objectives.
 
-## Source-level findings
+For the submitted NEA, map each measurable objective to: (1) a design decision/algorithm, (2) implementation locations, (3) test ID and actual result, and (4) evaluation evidence. Keep screenshots, test data, and results authentic and contemporaneous. Do not turn this document's proposed tests into claimed completed tests.
 
-### Recommendation feed
+## Source-level algorithm review
 
-The database procedure public.get_my_recommendation_page uses a JSON cursor with per-category served counts and keyset positions. It selects the category with the lowest served-to-weight ratio, avoids a third consecutive item from one category where possible, and advances only the selected category's keyset. It validates cursor shape, size, types, bounds, duplicate slugs, and authenticated-user ownership.
+### Recommendation feed and pagination
 
-Invariants to document and test:
-- Cursor userId must match auth.uid(); page size is bounded.
-- Category slugs are unique and valid.
-- Keyset ordering is (order_index, id), preventing repeats on a stable dataset.
-- Personalisation weights apply only with the current explicit consent version; otherwise baseline weights apply.
-- Fewer than the requested number of items may be returned when no eligible topics remain.
+The recommendation page procedure uses a JSON cursor with per-category served counts and keyset positions. The described selection rule chooses the category with the lowest served-to-weight ratio, avoids a third consecutive item from one category where possible, and advances only the selected category's keyset. The cursor is checked for shape, size, types, bounds, duplicate category slugs, and authenticated-user ownership. Keyset order is `(order_index, id)`.
 
-### Moderation
+Pseudocode for the intended invariant:
 
-The admin_manage_comment_ban, admin_review_comment_ban_appeal, and admin_review_comment_report procedures validate inputs and administrator role in SECURITY DEFINER functions, lock report/appeal rows, and apply related changes transactionally.
+```text
+validate cursor and ensure cursor.userId = authenticated user
+for each eligible category:
+    derive effective weight from current consented profile or baseline
+while page has capacity and an eligible category remains:
+    choose category with lowest served_count / effective_weight
+    if choosing it would create 3 consecutive items and another category is eligible:
+        choose the best eligible alternative
+    fetch next item using that category's keyset
+    append item and advance only that category's keyset
+    increment that category's served count
+return items and updated cursor
+```
 
-Important hazard: report-hide sets comments.is_deleted=true. The added report-review history records the prior deletion state and restores that exact value, rather than blindly making a previously deleted comment visible. Ban hiding records comments newly hidden by that ban, which is a safer restoration basis.
+Risks and required tests:
+- Stable data should not duplicate items across pages; concurrent inserts/reorders may alter later pages and need explicit expected semantics.
+- Weight must be positive and bounded; zero/invalid weights must not divide or starve categories.
+- Empty/exhausted categories must be removed from candidate selection.
+- A fallback must terminate if every category is exhausted or filtered.
+- Test page-size limits, malformed/oversized cursors, wrong-user cursors, duplicate/unknown slugs, category exhaustion, one-category-only inventory, equal weights, extreme weights, and a third-consecutive-category constraint when no alternative exists.
+- Verify the SQL and client agree on cursor shape and versioning; changing cursor semantics should invalidate or safely migrate old cursors.
 
-### Undo/redo implementation and remaining validation
+### Consent and personalization
 
-Report-review undo/redo is implemented as a durable server-side history, transactional report-review RPC, administrator-only API, and dashboard controls. It records before/after report fields and comment deletion state, locks affected rows, compares expected state before undo/redo, and refuses stale conflicts. The stack is scoped per administrator. A newer active action blocks redo of an older undone action, so branching cannot replay stale work. Only report dismiss/resolve/hide actions are reversible; bans and appeal decisions are intentionally excluded.
+The documented product rule is that Service improvement analytics and Sponsor measurement are separate signed-in purposes. Personalisation requires explicit consent and automatically requires Service improvement analytics; passive reading signals may influence recommendations only while Personalisation is enabled. General ranking must not use the current reader's private history or sponsor events. Anonymous analytics and sponsor delivery counters are excluded.
 
-This is source-level implementation, not verified behavior. CI and database execution must validate authorization, rollback, stack branching, repeated cycles, and concurrent changes before merge.
+Pseudocode for the consent gate:
 
-## Required verification matrix
+```text
+load authoritative consent state and current disclosure version
+if personalization is enabled:
+    require service-improvement consent to remain enabled
+    use explicit account actions, selected categories, and eligible passive signals
+else:
+    use baseline ranking; do not read private personalization signals
+if sponsor measurement is enabled:
+    permit account-linked measurement events subject to server validation
+else:
+    deliver eligible sponsor placements without creating measurement records
+```
 
-| Area | Case | Expected result |
+Audit risks:
+- Client state is not authoritative; API/RPC must re-check consent and version.
+- Withdrawal must stop future collection, clear relevant local queues/profile data as specified, and safely handle offline withdrawal/retry.
+- Consent controls must distinguish “not chosen” from an explicit refusal where the product requires that distinction.
+- Personalisation's dependency on Service improvement must be consistent in signup, account settings, native storage/sync, server RPCs, and privacy copy.
+- Analytics labels must not imply total audience/delivery when data represents only the consented population. Removing “opted-in” wording is appropriate for UX, but explanatory text must still disclose scope where the metric could otherwise be misleading.
+
+### Sponsor selection and measurement
+
+Documented selection separates measured from unmeasured delivery. Unmeasured placement selection uses eligibility and placement weight without recording a delivery counter. For consented accounts, measurement receipts authorize viewable impressions/clicks and bounded active duration; measured events support pacing/frequency caps. Sponsor events do not feed organic ranking.
+
+Pseudocode:
+
+```text
+select eligible campaign using placement weight
+if user has current Sponsor measurement consent:
+    attach server-issued measurement receipt
+else:
+    return placement without a measurement receipt
+client records view only after visibility threshold and active-page checks
+server verifies consent, receipt, event bounds, and idempotency before accepting
+frequency/pacing use only qualifying consented measurements
+```
+
+Required tests: no event on unmeasured delivery; no click without a qualifying view; invalid/expired/reused receipt rejection; duplicate event idempotency; consent withdrawal and account switch; caps under concurrent requests; and no sponsor signal entering organic recommendation calculations. Sponsor dashboards must label measured counts and must not imply total delivery, reach, or all-visitor CTR.
+
+### Feed card/session mapping and native parity
+
+The product documentation describes a session mapping for topic order, comment groups, sponsor placements, cadence, and reserved comment IDs. Back/forward navigation and loops reuse the mapping; reload/account change starts a new one. Native catalogue updates should append unseen IDs without replacing loaded history or changing the active topic.
+
+Required regression tests include signed out, signed in, each analytics consent combination, offline/online transition, account switch, repeated back/forward, loop boundary, newly appended catalogue items, and card cadence collisions. The previously reported Android swipe lag was later considered possibly transient by the user; do not attribute it to a code defect without reproduction. Confirm parity by comparing state transitions and card order, not only screenshots.
+
+### Moderation and undo/redo
+
+The existing moderation procedures cover comment bans, appeal decisions, and report reviews. Ban operations can create hidden-comment records; approving an appeal can unban and optionally restore those comments. These are multi-record effects.
+
+The report-review undo/redo feature records before/after report and comment-deletion state, applies changes transactionally, and checks for stale state. Undo/redo must compare every field it intends to restore, not merely report status; otherwise it could overwrite a later moderator note or reviewer change. The current implementation was hardened to compare status, note, reviewer, review timestamp, and comment deletion state. Null directions must be rejected.
+
+Do not use one generic history stack for bans and appeals. If those actions become reversible, implement separate domain-specific history records and transactions:
+- Ban history must capture the exact ban row and each comment changed by that ban, distinguishing comments already deleted from comments newly hidden. Undo/redo must not restore comments changed by a later moderator or another ban.
+- Appeal history must capture appeal status/review fields, linked ban state, and any comments restored by approval. It must reject reversal if the ban or affected comments have since changed.
+- Each stack needs actor scoping, row locks, expected-state conflict checks, audit events, branching rules, and tests for repeated undo/redo, intervening actions, concurrent requests, and transaction rollback.
+- Irreversible account deletion or external side effects require a recovery workflow, not generic undo.
+
+### Security and data integrity
+
+Review all SECURITY DEFINER functions for a fixed safe search path, explicit role checks, input bounds, row locks where concurrent writes can conflict, and narrow EXECUTE grants. API routes should authenticate before performing privileged actions, apply rate limits, validate bounded request bodies, avoid returning internal errors, and use no-store responses for admin data.
+
+For every RPC that accepts an actor/user ID, verify that the caller cannot impersonate another actor. A service-role route must derive the actor from authenticated identity rather than trust a body-supplied ID. Verify private-schema grants and RLS, and ensure service-role functions remain inaccessible to anon/authenticated roles.
+
+## Pseudocode and design-document quality
+
+Pseudocode should describe the algorithm's purpose, inputs, outputs, state, invariants, and failure/termination behavior. The recommendation and consent/sponsor algorithms above are useful design-level descriptions, but they must be reconciled with the candidate's original pseudocode and actual source before submission. Avoid comments that merely narrate syntax. Link each non-trivial algorithm to a source location and tests that demonstrate its edge cases.
+
+## Verification matrix — required, not claimed as executed
+
+| Area | Test | Expected result |
 |---|---|---|
-| Permissions | unauthenticated/non-admin undo or redo | Denied; no state/history change |
-| Atomicity | failure after mutation | Entire transaction rolls back |
-| Undo/redo | undo then redo | Exact recorded report/comment states restored |
-| Branching | undo then new action | Redo of the older action is blocked |
-| Conflict | moderator changes target afterward | Operation refuses; no overwrite |
-| Scope | unsupported action | Rejected without mutation |
-| Repeat | undo/redo twice | No duplicated effects; invalid repeat rejected |
-| Report hide | comment already deleted before review | Undo does not make it visible |
-| Ban restore | another action changed hidden comment | Restoration does not override later state |
-| Cursor | malformed, oversized, duplicate, wrong-user | Rejected |
-| Pagination | stable dataset across pages | No duplicates; deterministic ordering |
-| Consent | absent/false/outdated personalization consent | Baseline ranking; no personal signals |
+| Authorization | unauthenticated/non-admin moderation history request | Denied; no mutation |
+| Actor integrity | body attempts another admin's ID | Ignored/rejected; authenticated actor used |
+| Atomicity | injected failure during undo/redo | All database changes roll back |
+| Undo/redo | review → undo → redo | Recorded state restored exactly |
+| Branching | undo then new review | stale redo is unavailable |
+| Conflict | report/comment changed after review | operation refuses without overwrite |
+| Report hide | comment already deleted before review | undo does not reveal it |
+| Ban | ban hides comments, then another moderator changes one | undo refuses unsafe restoration |
+| Appeal | approve restores comments, then comment changes | undo refuses unsafe restoration |
+| Cursor | malformed, oversized, wrong-user, duplicate category | rejected safely |
+| Pagination | stable catalogue over multiple pages | deterministic order without duplicates |
+| Ranking | absent/false/outdated personalization consent | baseline path; no private signals |
+| Consent withdrawal | online and offline/native | no future collection; local/server state reconciles safely |
+| Sponsor | unmeasured placement | no measurement event/counter |
+| Sponsor | invalid receipt, duplicate event, click before view | rejected/idempotent as specified |
+| Native parity | web/native with same account/consent state | same topic/card ordering and state transitions |
+| UX regression | account analytics/footer and admin report/appeal cards | requested spacing and matching visual structure |
 
-## Comments and pseudocode
+## Release and evidence gate
 
-Use pseudocode comments for algorithms, invariants, state transitions, and non-obvious security decisions. Comments should explain intent, not restate syntax. Keep algorithm descriptions in design documentation and connect them to tests; avoid repetitive comments on straightforward JSX or CRUD.
+Before merge/release, run repository lint, type-check, tests, and build through the configured pipelines; inspect their actual results. Validate the one-time production SQL against a disposable database matching the deployed PostgreSQL/Supabase schema and version, including upgrade from the real current schema. Then separately verify production schema and smoke-test the deployed behavior. This audit does not claim those executions have passed.
 
-## Release gate
-
-Run the repository's lint, type-check, tests, and build scripts; inspect CI; validate the production-upgrade SQL against a disposable database matching the supported PostgreSQL/Supabase version; then verify deployed schema separately. This source review did not execute those checks and does not claim they pass.
+For the NEA, the candidate must still provide their own objective-linked evidence, complete design artefacts, executed test results, and evaluation. This file is a technical review aid, not a completed candidate submission.
