@@ -128,7 +128,7 @@ export function AnalyticsConsentSettingsPanel({
     <section id="analytics-choices" className="border-border mt-6 scroll-mt-8 border-t pt-5">
       <h3 className="font-semibold">Analytics choices</h3>
       <p className="text-text-muted mt-1 text-sm leading-relaxed">
-        Optional. Change anytime. Sponsor delivery is unaffected. <Link href="/privacy" className="text-accent underline">Privacy details</Link>.
+        Optional. Change anytime. <Link href="/privacy" className="text-accent underline">Details</Link>.
       </p>
 
       <div className="mt-4 space-y-3">
@@ -146,7 +146,7 @@ export function AnalyticsConsentSettingsPanel({
           <span className="min-w-0">
             <span className="text-text-primary block text-sm font-semibold">Service improvement analytics</span>
             <span className="text-text-secondary mt-1 block text-sm leading-relaxed">
-              Measure engagement and site performance. May inform shared topic ordering. Personalisation also enables this setting.
+              Measure engagement and performance. <Link href="/privacy" className="text-accent underline">Details</Link>.
             </span>
           </span>
         </label>
@@ -165,7 +165,7 @@ export function AnalyticsConsentSettingsPanel({
           <span className="min-w-0">
             <span className="text-text-primary block text-sm font-semibold">Sponsor measurement</span>
             <span className="text-text-secondary mt-1 block text-sm leading-relaxed">
-              Measure sponsor views, clicks and frequency. Sponsors still appear when off.
+              Measure sponsor views and clicks. <Link href="/privacy" className="text-accent underline">Details</Link>.
             </span>
           </span>
         </label>
@@ -173,7 +173,7 @@ export function AnalyticsConsentSettingsPanel({
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-text-muted text-xs">
-          {!personalizationStatusKnown ? 'Service improvement is unavailable until Personalisation status loads. Sponsor measurement can still be changed.' : 'Personalisation enables Service improvement analytics. Turn off Personalisation to withdraw it. Sponsor measurement is separate.'}
+          {!personalizationStatusKnown ? 'Service improvement unlocks when Personalisation status loads. Sponsor measurement is separate.' : 'Personalisation also enables Service improvement. Sponsor measurement is separate.'}
         </p>
         <button
           type="button"
