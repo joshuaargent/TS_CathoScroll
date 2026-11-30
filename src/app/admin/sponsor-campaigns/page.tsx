@@ -67,7 +67,7 @@ export default async function AdminSponsorCampaignsPage() {
         <h1 className="mt-2 text-4xl font-extrabold md:text-5xl">Sponsor campaigns</h1>
         <p className="text-text-secondary mt-4 max-w-3xl">
           Create campaigns, set targeting and paid delivery weight, and configure frequency and
-          viewable-impression caps. These caps apply only to opted-in Sponsor measurement events,
+          viewable-impression caps. These caps apply only to measured Sponsor measurement events,
           not to all sponsor deliveries. Approval requires an active sponsor with payment recorded
           as received.
         </p>
