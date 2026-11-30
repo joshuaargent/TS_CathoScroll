@@ -15,9 +15,11 @@
 --     the same PostgreSQL major version as the source project.
 --   * pg_cron and permission to create the ensure_rls event trigger are required.
 --
--- Production inventory (2026-11-20): 53 tables, 106 unique functions,
--- 34 application/Auth triggers, 32 policies, 95 explicit indexes,
--- 15 categories and 86 topics. Constraint-backed indexes are additional.
+-- Baseline production inventory (2026-11-20, before the appended release-specific
+-- upgrades below): 53 tables, 106 unique functions, 34 application/Auth triggers,
+-- 32 policies, 95 explicit indexes, 15 categories and 86 topics. These counts are
+-- historical baseline metadata, not the final object counts of this full bootstrap.
+-- Constraint-backed indexes are additional.
 --
 BEGIN;
 
