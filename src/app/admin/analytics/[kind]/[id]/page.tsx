@@ -26,12 +26,12 @@ function TrendChart({ kind, series }: { kind: 'sponsors' | 'comments'; series: R
   const chartHeight = height - padding.top - padding.bottom;
   const lines = kind === 'sponsors'
     ? [
-        { key: 'viewable_impressions', label: 'Opted-in viewable impressions', color: 'stroke-emerald-600 dark:stroke-emerald-400', dot: 'bg-emerald-600 dark:bg-emerald-400' },
-        { key: 'clicks', label: 'Opted-in clicks', color: 'stroke-sky-600 dark:stroke-sky-400', dot: 'bg-sky-600 dark:bg-sky-400' },
+        { key: 'viewable_impressions', label: 'Viewable impressions', color: 'stroke-emerald-600 dark:stroke-emerald-400', dot: 'bg-emerald-600 dark:bg-emerald-400' },
+        { key: 'clicks', label: 'Clicks', color: 'stroke-sky-600 dark:stroke-sky-400', dot: 'bg-sky-600 dark:bg-sky-400' },
       ]
     : [
         { key: 'impressions', label: 'Opted-in impressions', color: 'stroke-accent', dot: 'bg-accent' },
-        { key: 'viewable_impressions', label: 'Opted-in viewable impressions', color: 'stroke-emerald-600 dark:stroke-emerald-400', dot: 'bg-emerald-600 dark:bg-emerald-400' },
+        { key: 'viewable_impressions', label: 'Viewable impressions', color: 'stroke-emerald-600 dark:stroke-emerald-400', dot: 'bg-emerald-600 dark:bg-emerald-400' },
       ];
   const values = series.flatMap((row) => lines.map((line) => Number(row[line.key] ?? 0)));
   const max = Math.max(1, ...values);
@@ -114,8 +114,8 @@ export default async function AdminAnalyticsEntityPage({ params, searchParams }:
       <Link key={value} href={`/admin/analytics/${kind}/${id}?period=${value}`} className={`rounded-lg border px-4 py-2 text-sm ${period === value ? 'border-accent bg-accent-light text-accent font-semibold' : 'border-border text-text-secondary'}`}>{value}</Link>)}</div>
     <div className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {kind === 'sponsors' ? <>
-        <Metric label="Opted-in viewable impressions" value={fmt(totals.viewable_impressions)} detail="Signed-in users who enabled Sponsor measurement" />
-        <Metric label="Opted-in clicks" value={fmt(totals.clicks)} detail="Clicks on opted-in viewable sponsor placements" />
+        <Metric label="Viewable impressions" value={fmt(totals.viewable_impressions)} detail="Signed-in users who enabled Sponsor measurement" />
+        <Metric label="Clicks" value={fmt(totals.clicks)} detail="Clicks on opted-in viewable sponsor placements" />
         <Metric label="Opted-in active time" value={Math.round(Number(totals.active_duration_ms ?? 0) / 1000) + ' sec'} detail="Time on viewable sponsor placements" />
         <Metric label="Active campaigns" value={fmt(totals.active_campaigns)} detail="Campaigns with opted-in measured activity" />
       </> : <>
