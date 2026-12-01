@@ -23,6 +23,9 @@ CREATE TABLE IF NOT EXISTS catho_private.admin_moderation_history (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
+ALTER TABLE catho_private.admin_moderation_history
+  ADD COLUMN IF NOT EXISTS redo_invalidated_at timestamptz;
+
 CREATE INDEX IF NOT EXISTS admin_moderation_history_actor_stack_idx
   ON catho_private.admin_moderation_history(actor_user_id, id DESC);
 
