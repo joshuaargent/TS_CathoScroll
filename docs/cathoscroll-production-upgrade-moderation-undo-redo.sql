@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS catho_private.admin_moderation_history (
   undone_by uuid REFERENCES auth.users(id) ON DELETE RESTRICT,
   redone_at timestamptz,
   redone_by uuid REFERENCES auth.users(id) ON DELETE RESTRICT,
+  redo_invalidated_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
@@ -83,6 +84,12 @@ BEGIN
     RETURNING to_jsonb(comment_reports) INTO report_after;
   SELECT c.is_deleted INTO comment_after FROM public.comments c WHERE c.id = target_comment_id;
 
+  -- A new review permanently abandons this actor's undone redo branch.
+  UPDATE catho_private.admin_moderation_history
+    SET redo_invalidated_at = now()
+    WHERE actor_user_id = reviewer_user_id AND undone_at IS NOT NULL
+      AND redone_at IS NULL AND redo_invalidated_at IS NULL;
+
   INSERT INTO catho_private.admin_moderation_history
     (actor_user_id, action_type, report_id, before_report, after_report,
      comment_id, before_comment_deleted, after_comment_deleted)
@@ -122,7 +129,7 @@ BEGIN
   ELSE
     SELECT * INTO h FROM catho_private.admin_moderation_history
       WHERE actor_user_id = p_actor_user_id AND undone_at IS NOT NULL
-        AND redone_at IS NULL
+        AND redone_at IS NULL AND redo_invalidated_at IS NULL
         AND NOT EXISTS (SELECT 1 FROM catho_private.admin_moderation_history newer WHERE newer.actor_user_id = p_actor_user_id AND newer.id > catho_private.admin_moderation_history.id AND newer.undone_at IS NULL)
       ORDER BY id DESC LIMIT 1 FOR UPDATE;
   END IF;
