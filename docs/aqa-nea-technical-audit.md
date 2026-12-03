@@ -61,6 +61,27 @@ else:
     deliver eligible sponsor placements without creating measurement records
 ```
 
+The derived interest-profile algorithm in `catho_private.refresh_user_interest_profile` uses separate short- and long-term decay windows, per-signal caps, explicit account actions, and a repeated-skip penalty. Its implementation-level pseudocode is:
+
+```text
+require current Personalisation consent and a valid account
+require current Service improvement consent before reading passive events
+IF profile was refreshed within five minutes: return existing profile count
+read passive events from the last 90 days, after both relevant consent timestamps
+for each topic:
+    calculate decayed view, duration, swipe-depth, completion and return-visit scores
+    cap each passive signal contribution at its defined maximum
+    group skips by session and apply a bounded penalty only after repeated skips
+    read explicit progress, bookmark, like, comment and eligible comment-card actions
+    calculate 14-day short-term and 90-day long-term weighted scores
+    combine short-term and long-term scores using 0.35 and 0.65 weights
+    clamp the final topic score to [-4, 8]
+upsert scores only for currently published topics
+remove stale profile rows and record the refresh timestamp
+```
+
+Passive reading signals are excluded unless Service improvement consent is active; explicit account actions remain the separate direct-interest inputs while Personalisation is enabled. The category scheduler consumes the resulting category weights using a bounded square-root transform, then applies served-count fairness in the recommendation-page algorithm. Source locations: `catho_private.refresh_user_interest_profile`, `catho_private.get_user_recommendation_category_weights`, and `public.get_my_recommendation_page` in the bootstrap SQL. The tests in `tests/personalization-analytics.test.mjs` cover consent gating, deletion and version invalidation; they do not by themselves prove the statistical quality of the ranking model.
+
 Audit risks:
 - Client state is not authoritative; API/RPC must re-check consent and version.
 - Withdrawal must stop future collection, clear relevant local queues/profile data as specified, and safely handle offline withdrawal/retry.
