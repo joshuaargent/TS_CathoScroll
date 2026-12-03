@@ -42,7 +42,11 @@ test('review writes and undo/redo share the same actor-scoped transaction lock',
 
 test('redo selects the oldest eligible undone action and abandoned branches stay invalid', () => {
   const history = extractLastFunction(upgrade, 'CREATE OR REPLACE FUNCTION public.admin_undo_redo_comment_report(');
-  const redoBranch = history.slice(history.indexOf('  ELSE\n    SELECT * INTO h'), history.indexOf('  END IF;'));
+  const redoStart = history.indexOf(' ELSE SELECT * INTO h');
+  const redoEnd = history.indexOf(' END IF;', redoStart);
+  assert.notEqual(redoStart, -1);
+  assert.notEqual(redoEnd, -1);
+  const redoBranch = history.slice(redoStart, redoEnd);
   assert.match(redoBranch, /redone_at IS NULL AND redo_invalidated_at IS NULL/);
   assert.match(redoBranch, /newer\.undone_at IS NULL/);
   assert.match(redoBranch, /ORDER BY id ASC LIMIT 1 FOR UPDATE/);
