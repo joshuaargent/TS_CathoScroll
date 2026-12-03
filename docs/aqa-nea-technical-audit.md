@@ -215,26 +215,32 @@ The moderation history is a persistent, actor-scoped stack implemented in the da
 Pseudocode matching the implemented report-review stack:
 
 ```text
-PUSH_REVIEW(actor, report, before, after, commentBefore, commentAfter):
+PUSH_REVIEW(actor, report, action):
     ACQUIRE transaction-scoped advisory lock for actor
-    INSERT history(actor, report, before, after, commentBefore, commentAfter)
-    // transaction commits with the report review
+    LOCK report and its linked comment
+    REQUIRE report is pending and action is valid
+    capture minimal before-state
+    apply dismiss/resolve/hide and comment-deletion change
+    capture after-state and append history record
+    COMMIT report change and history together
 
 UNDO(actor):
     ACQUIRE the same transaction-scoped advisory lock for actor
-    h ← newest history for actor where undone_at is NULL
+    h ← newest applied history for actor
     IF no h: RETURN unchanged
-    LOCK h, h.report, h.comment
+    LOCK h, h.report, and the recorded comment
     IF current report/comment ≠ h.after state: REJECT conflict
     RESTORE h.before report fields and comment deletion state
-    SET h.undone_at and h.undone_by
-    CLEAR redo metadata
+    SET undone_at and undone_by; clear redone_at and redone_by
     COMMIT atomically
 
 REDO(actor):
-    h ← oldest eligible undone history for actor
+    ACQUIRE the same transaction-scoped advisory lock for actor
+    h ← oldest history for actor where undone_at is set,
+         redone_at is NULL, redo_invalidated_at is NULL,
+         and no newer action is currently applied
     IF no h: RETURN unchanged
-    LOCK h, h.report, h.comment
+    LOCK h, h.report, and the recorded comment
     IF current report/comment ≠ h.before state: REJECT conflict
     RESTORE h.after report fields and comment deletion state
     CLEAR undone metadata; SET redone metadata
