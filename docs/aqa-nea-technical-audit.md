@@ -119,6 +119,7 @@ Pseudocode should describe the algorithm's purpose, inputs, outputs, state, inva
 | Actor integrity | body attempts another admin's ID | Ignored/rejected; authenticated actor used |
 | Atomicity | injected failure during undo/redo | All database changes roll back |
 | Undo/redo | review → undo → redo | Recorded state restored exactly |
+| Multi-action order | review A → review B → undo twice → redo twice | A is redone before B, preserving stack order |
 | Branching | undo then new review | old redo branch is permanently invalidated |
 | Concurrency | simultaneous review and undo/redo requests by one actor | actor-scoped history mutations serialize; no interleaved stack state |
 | Conflict | report/comment changed after review | operation refuses without overwrite |
@@ -158,7 +159,7 @@ This confirms production definitions and privilege state only. It does not subst
 
 AQA 7517 Technical Solution separates completeness (15 marks) from techniques (27 marks). The top techniques band is not awarded merely for naming a Group A technique: the program must demonstrate proficiency, and the exact mark also depends on how well the criteria are met, coding style, and solution effectiveness. AQA's Group A examples explicitly include stacks and stack operations. The relevant source is the AQA 7517 specification, section 4.14.3.3: https://www.aqa.org.uk/subjects/computer-science/a-level/computer-science-7517/specification/subject-content/non-exam-assessment-the-computing-practical-project
 
-The moderation history is a persistent, actor-scoped stack implemented in the database rather than an in-memory UI-only stack. Each successful report review appends a snapshot record (push). Undo selects the latest non-undone record for that moderator (peek/selection), verifies the current report and comment still match the recorded post-action state, restores the pre-action state, and marks the record undone (pop-like state transition). Redo selects the latest eligible undone record, verifies the pre-action state still matches, reapplies the recorded post-action state, and marks it redone. A new review after undo permanently invalidates that actor’s abandoned redo branch using `redo_invalidated_at`; redo also refuses to cross a newer applied action. Row locks and transaction scope protect each state transition. Both review writes and undo/redo acquire the same transaction-scoped advisory lock keyed by administrator before touching history, so simultaneous requests by one administrator cannot interleave stack mutations.
+The moderation history is a persistent, actor-scoped stack implemented in the database rather than an in-memory UI-only stack. Each successful report review appends a snapshot record (push). Undo selects the latest non-undone record for that moderator (peek/selection), verifies the current report and comment still match the recorded post-action state, restores the pre-action state, and marks the record undone (pop-like state transition). Redo selects the oldest eligible undone record (the next action in the redo stack), verifies the pre-action state still matches, reapplies the recorded post-action state, and marks it redone. A new review after undo permanently invalidates that actor’s abandoned redo branch using `redo_invalidated_at`; redo also refuses to cross a newer applied action. Row locks and transaction scope protect each state transition. Both review writes and undo/redo acquire the same transaction-scoped advisory lock keyed by administrator before touching history, so simultaneous requests by one administrator cannot interleave stack mutations.
 
 Pseudocode matching the implemented report-review stack:
 
@@ -180,7 +181,7 @@ UNDO(actor):
     COMMIT atomically
 
 REDO(actor):
-    h ← newest eligible undone history for actor
+    h ← oldest eligible undone history for actor
     IF no h: RETURN unchanged
     LOCK h, h.report, h.comment
     IF current report/comment ≠ h.before state: REJECT conflict
