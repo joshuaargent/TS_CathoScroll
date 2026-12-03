@@ -7,7 +7,7 @@ BEGIN;
 
 CREATE TABLE IF NOT EXISTS catho_private.admin_moderation_history (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  actor_user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
+  actor_user_id uuid NOT NULL,  -- Retained as an audit identifier; must not block account deletion.
   action_type text NOT NULL CHECK (action_type = 'comment_report_review'),
   report_id bigint NOT NULL,
   before_report jsonb NOT NULL,
@@ -16,12 +16,19 @@ CREATE TABLE IF NOT EXISTS catho_private.admin_moderation_history (
   before_comment_deleted boolean,
   after_comment_deleted boolean,
   undone_at timestamptz,
-  undone_by uuid REFERENCES auth.users(id) ON DELETE RESTRICT,
+  undone_by uuid,
   redone_at timestamptz,
-  redone_by uuid REFERENCES auth.users(id) ON DELETE RESTRICT,
+  redone_by uuid,
   redo_invalidated_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- History stores actor UUIDs as immutable audit identifiers. Foreign keys with
+-- ON DELETE RESTRICT would prevent an administrator account from being deleted.
+ALTER TABLE catho_private.admin_moderation_history
+  DROP CONSTRAINT IF EXISTS admin_moderation_history_actor_user_id_fkey,
+  DROP CONSTRAINT IF EXISTS admin_moderation_history_undone_by_fkey,
+  DROP CONSTRAINT IF EXISTS admin_moderation_history_redone_by_fkey;
 
 ALTER TABLE catho_private.admin_moderation_history
   ADD COLUMN IF NOT EXISTS redo_invalidated_at timestamptz;
