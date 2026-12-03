@@ -6,7 +6,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
 test('signed-out home feed uses the general ranking RPC', () => {
   const page = read('../src/app/page.tsx');
-  assert.match(page, /getPublicGeneralTopicPage\(null, 50\)/);
+  assert.match(page, /getPublicGeneralTopicPage\(null, 24\)/);
   assert.match(page, /generalRanked/);
   assert.doesNotMatch(page, /getPublishedTopicPage/);
 });
