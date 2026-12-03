@@ -51,6 +51,7 @@ test('redo selects the oldest eligible undone action and abandoned branches stay
   assert.match(redoBranch, /newer\.undone_at IS NULL/);
   assert.match(redoBranch, /ORDER BY id ASC LIMIT 1 FOR UPDATE/);
   assert.doesNotMatch(redoBranch, /ORDER BY id DESC/);
+  const review = extractLastFunction(upgrade, 'CREATE OR REPLACE FUNCTION public.admin_review_comment_report(');
   assert.match(history, /current_report->'comment_id' IS DISTINCT FROM h\.after_report->'comment_id'/);
   assert.match(history, /current_report->'comment_id' IS DISTINCT FROM h\.before_report->'comment_id'/);
   assert.match(review, /jsonb_build_object\(\s*'status', r\.status, 'admin_note', r\.admin_note/);
@@ -58,7 +59,6 @@ test('redo selects the oldest eligible undone action and abandoned branches stay
   assert.match(review, /'comment_id', comment_reports\.comment_id/);
   assert.doesNotMatch(review, /to_jsonb\(r\)|to_jsonb\(comment_reports\)/);
 
-  const review = extractLastFunction(upgrade, 'CREATE OR REPLACE FUNCTION public.admin_review_comment_report(');
   assert.match(review, /SET redo_invalidated_at = now\(\)/);
   assert.match(review, /redone_at IS NULL AND redo_invalidated_at IS NULL/);
 });
