@@ -186,8 +186,10 @@ REDO(actor):
     COMMIT atomically
 
 ON_NEW_REVIEW(actor):
-    APPEND a new history record
-    DO NOT replay an older redo branch across this new action
+    FOR each history record for actor where undone_at is set,
+        redone_at is NULL, and redo_invalidated_at is NULL:
+        SET redo_invalidated_at to the current timestamp
+    APPEND the new history record in the same transaction
 ```
 
 The stack's practical purpose is moderator error recovery: reversing a mistaken dismiss/resolve/hide decision without silently overwriting another moderator's subsequent work. Its scope is deliberately limited. Ban and appeal actions affect multiple records and are not safely represented by this report-review stack; they require separate domain-specific history and conflict rules before reversibility is added.
