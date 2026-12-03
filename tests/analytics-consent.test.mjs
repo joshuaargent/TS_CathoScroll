@@ -297,6 +297,7 @@ test('privacy assessment distinguishes special-category risk and enforces the pe
   assert.ok(assessment.includes('religious or philosophical beliefs'));
   assert.ok(assessment.includes('not a legal opinion'));
   assert.ok(manager.includes('Personalisation also enables Service improvement analytics.'));
+  assert.doesNotMatch(manager, /setVisible\(true\)/, 'no first-visit analytics consent popup is opened');
   assert.ok(account.includes('personalization'));
   assert.ok(account.includes('AnalyticsConsentSettingsPanel'));
   assert.ok(account.includes('I consent to using my account activity, selected interests and eligible reading signals to personalise recommendations'));
