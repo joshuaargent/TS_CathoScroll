@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { getRecommendationPage } from '@/lib/recommendations-server';
+import { isRecommendationCursor } from '@/lib/recommendation-cursor';
 import { getAuthenticatedUserFromRequest, isSameOriginOrNativeRequest, nativeApiCorsHeaders } from '@/lib/supabase/admin';
 import { readBoundedJson } from '@/lib/http/read-json';
 import { checkApiRateLimit, rateLimitResponseHeaders } from '@/lib/security/api-rate-limit';
@@ -42,16 +43,14 @@ export async function POST(request: Request) {
   if (
     cursorValue !== null &&
     (
-      typeof cursorValue !== 'object' ||
-      Array.isArray(cursorValue) ||
-      JSON.stringify(cursorValue).length > 4096
+      !isRecommendationCursor(cursorValue) ||
+      cursorValue.userId !== user.id
     )
   ) {
     return respond(request, { error: 'Invalid recommendation cursor.' }, 400);
   }
-  // The database RPC validates the full cursor schema, account binding,
-  // category keysets, numeric bounds and model version. The API enforces a
-  // bounded JSON object here rather than incorrectly requiring a string.
+  // The database RPC repeats this validation and remains authoritative for
+  // account binding, category keysets and current personalization settings.
   const cursor = cursorValue;
 
   const rateLimit = await checkApiRateLimit({
