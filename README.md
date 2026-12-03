@@ -109,7 +109,7 @@ By combining educational content, planned structured learning, and community dis
 
 ### Requirements
 
-- Node.js 20.19+ within the 20.x release line, or Node.js 22.12+
+- Node.js 22.12 or newer
 - npm
 
 ### Setup
@@ -136,7 +136,7 @@ http://localhost:3000
 
 The Android app bundles its interface and published topic catalogue. Install
 dependencies, put the public Supabase URL and anonymous/publishable key in
-`.env.local`, and use Node.js 22.13 or newer. Then build and open the project:
+`.env.local`, and use Node.js 22.12 or newer. Then build and open the project:
 
 ```bash
 npm run cap:open:android
