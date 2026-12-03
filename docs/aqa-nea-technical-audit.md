@@ -91,6 +91,24 @@ Required tests: no event on unmeasured delivery; no click without a qualifying v
 
 The product documentation describes a session mapping for topic order, comment groups, sponsor placements, cadence, and reserved comment IDs. Back/forward navigation and loops reuse the mapping; reload/account change starts a new one. Native catalogue updates should append unseen IDs without replacing loaded history or changing the active topic.
 
+The shared placement algorithm in `src/lib/feed-entry-system.ts` is a separate deterministic algorithm from topic ranking. It validates rule identifiers/intervals/cadence, sorts rules by priority with a stable ID tie-break, then advances each rule's own cadence at every topic boundary. A due rule may return no entry when inventory is empty; that due boundary is still consumed, so later placements do not drift. The per-boundary cadence snapshot allows a newly appended page to resume from the previous page's exact state. Pseudocode:
+
+```text
+validate every rule and its initial cadence
+sort rules by priority, then stable identifier
+FOR each topic in original order:
+    append the topic entry
+    FOR each rule:
+        advance only that rule's cadence modulo its interval
+        IF due:
+            create the card entry
+            IF inventory exists: append the card
+    store this boundary's cadence snapshot
+RETURN ordered boundaries and final cadence
+```
+
+The comment and sponsor rules are registered separately in `src/lib/feed-card-placement-registry.ts`; comments reserve IDs before later groups are assigned, and sponsor inventory may be pending, ready, or confirmed empty. Stable navigation cursors in `src/lib/feed-entry-cursor.ts` resolve by entry key and fall back to the topic anchor if an optional card disappears. The refresh coordinator in `src/lib/feed-refresh-coordinator.ts` coalesces concurrent requests, applies a cooldown, and permits one forced retry after a reconnect races an in-flight failure. Regression coverage is in `tests/feed-entry-system.test.mjs`, `tests/feed-entry-map.test.mjs`, and the feed-entry runtime/integration tests.
+
 Required regression tests include signed out, signed in, each analytics consent combination, offline/online transition, account switch, repeated back/forward, loop boundary, newly appended catalogue items, and card cadence collisions. The previously reported Android swipe lag was later considered possibly transient by the user; do not attribute it to a code defect without reproduction. Confirm parity by comparing state transitions and card order, not only screenshots.
 
 ### Moderation and undo/redo
