@@ -80,7 +80,7 @@ upsert scores only for currently published topics
 remove stale profile rows and record the refresh timestamp
 ```
 
-Passive reading signals are excluded unless Service improvement consent is active; explicit account actions remain the separate direct-interest inputs while Personalisation is enabled. The category scheduler consumes the resulting category weights using a bounded square-root transform, then applies served-count fairness in the recommendation-page algorithm. Source locations: `catho_private.refresh_user_interest_profile`, `catho_private.get_user_recommendation_category_weights`, and `public.get_my_recommendation_page` in the bootstrap SQL. The tests in `tests/personalization-analytics.test.mjs` cover consent gating, deletion and version invalidation; they do not by themselves prove the statistical quality of the ranking model.
+Passive reading signals are excluded unless Service improvement consent is active; explicit account actions remain the separate direct-interest inputs while Personalisation is enabled. The category scheduler consumes the resulting category weights using a square-root transform, then applies served-count fairness in the recommendation-page algorithm. Source locations: `catho_private.refresh_user_interest_profile`, `catho_private.get_user_recommendation_category_weights`, and `public.get_my_recommendation_page` in the bootstrap SQL. The tests in `tests/personalization-analytics.test.mjs` cover consent gating, deletion and version invalidation; they do not by themselves prove the statistical quality of the ranking model.
 
 Audit risks:
 - Client state is not authoritative; API/RPC must re-check consent and version.
