@@ -32,6 +32,8 @@ return items and updated cursor
 
 The client carries this cursor as a structured JSON object. The continuation API validates the bounded object shape, checks that its `userId` matches the authenticated account, and then passes it to the database RPC, which repeats the authoritative schema and account checks. A source audit found that the API had incorrectly required a string even though the client and RPC used an object; this caused personalised pagination requests after the first page to be rejected. The route now accepts the actual contract, with structural validation in `src/lib/recommendation-cursor.ts` and regression coverage in `tests/recommendation-cursor.test.mjs`.
 
+The feed parity audit found that signed-out visitors and signed-in users without Personalisation already shared the same public general-feed query, `TopicFeed` component, ranked-feed mode and continuation API. However, the initial server page loaded 50 topics for signed-out visitors and 24 for signed-in baseline users. This meant the signed-out client mounted twice as many initial topic records despite using the same renderer. Both paths now request 24 topics, matching the personalised initial window; `tests/no-anonymous-analytics.test.mjs` locks this parity down. Analytics remains gated separately by account identity and explicit consent.
+
 Risks and required tests:
 - Stable data should not duplicate items across pages; concurrent inserts/reorders may alter later pages and need explicit expected semantics.
 - Weight must be positive and bounded; zero/invalid weights must not divide or starve categories.
