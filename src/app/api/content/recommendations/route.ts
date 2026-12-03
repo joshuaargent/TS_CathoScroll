@@ -29,23 +29,30 @@ export async function POST(request: Request) {
     return respond(request, { error: 'Sign in to load recommendations.' }, 401);
   }
 
-  const parsed = await readBoundedJson(request, 2048);
+  const parsed = await readBoundedJson(request, 8192);
   if (!parsed.ok) {
     return respond(request, { error: parsed.error }, parsed.status);
   }
   const body = parsed.value;
 
-  if (!body || typeof body !== 'object') {
-    return respond(request, { error: 'Invalid recommendation cursor.' }, 400);
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return respond(request, { error: 'Invalid recommendation request.' }, 400);
   }
   const cursorValue = 'cursor' in body ? body.cursor : null;
   if (
     cursorValue !== null &&
-    (typeof cursorValue !== 'string' || cursorValue.length < 1 || cursorValue.length > 512)
+    (
+      typeof cursorValue !== 'object' ||
+      Array.isArray(cursorValue) ||
+      JSON.stringify(cursorValue).length > 4096
+    )
   ) {
     return respond(request, { error: 'Invalid recommendation cursor.' }, 400);
   }
-  const cursor: string | null = typeof cursorValue === 'string' ? cursorValue : null;
+  // The database RPC validates the full cursor schema, account binding,
+  // category keysets, numeric bounds and model version. The API enforces a
+  // bounded JSON object here rather than incorrectly requiring a string.
+  const cursor = cursorValue;
 
   const rateLimit = await checkApiRateLimit({
     scope: 'recommendations:user',
