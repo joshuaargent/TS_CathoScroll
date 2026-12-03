@@ -187,7 +187,7 @@ test('admin analytics keeps consented charts, deep dives and aggregate engagemen
 test('personalisation consent is opt-in and versioned', () => {
   assert.match(bootstrap, /user_personalization_consents[\s\S]*enabled boolean NOT NULL DEFAULT false/);
   assert.match(bootstrap, /consent_version/);
-  assert.match(settings, /This is optional and off until you enable it/);
+  assert.match(settings, /Personalisation is optional and off by default/);
   assert.match(settings, /The withdrawal could not be confirmed on this device/);
   assert.doesNotMatch(settings, /Personalisation is disabled locally, but the server could not confirm/);
   assert.match(settings, /Personalisation is optional and off by default/);
