@@ -51,6 +51,8 @@ test('redo selects the oldest eligible undone action and abandoned branches stay
   assert.match(redoBranch, /newer\.undone_at IS NULL/);
   assert.match(redoBranch, /ORDER BY id ASC LIMIT 1 FOR UPDATE/);
   assert.doesNotMatch(redoBranch, /ORDER BY id DESC/);
+  assert.match(history, /current_report->'comment_id' IS DISTINCT FROM h\.after_report->'comment_id'/);
+  assert.match(history, /current_report->'comment_id' IS DISTINCT FROM h\.before_report->'comment_id'/);
 
   const review = extractLastFunction(upgrade, 'CREATE OR REPLACE FUNCTION public.admin_review_comment_report(');
   assert.match(review, /SET redo_invalidated_at = now\(\)/);

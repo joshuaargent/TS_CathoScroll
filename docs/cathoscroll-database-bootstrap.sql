@@ -9483,6 +9483,7 @@ BEGIN
     desired_report := h.before_report;
     desired_deleted := h.before_comment_deleted;
     IF current_report->'status' IS DISTINCT FROM h.after_report->'status'
+       OR current_report->'comment_id' IS DISTINCT FROM h.after_report->'comment_id'
        OR current_report->'admin_note' IS DISTINCT FROM h.after_report->'admin_note'
        OR current_report->'reviewed_by' IS DISTINCT FROM h.after_report->'reviewed_by'
        OR current_report->'reviewed_at' IS DISTINCT FROM h.after_report->'reviewed_at'
@@ -9502,6 +9503,7 @@ BEGIN
     desired_report := h.after_report;
     desired_deleted := h.after_comment_deleted;
     IF current_report->'status' IS DISTINCT FROM h.before_report->'status'
+       OR current_report->'comment_id' IS DISTINCT FROM h.before_report->'comment_id'
        OR current_report->'admin_note' IS DISTINCT FROM h.before_report->'admin_note'
        OR current_report->'reviewed_by' IS DISTINCT FROM h.before_report->'reviewed_by'
        OR current_report->'reviewed_at' IS DISTINCT FROM h.before_report->'reviewed_at'
