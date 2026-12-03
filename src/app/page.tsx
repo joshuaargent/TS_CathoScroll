@@ -47,7 +47,7 @@ async function HomeFeed() {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    const { topics, nextCursor } = await getPublicGeneralTopicPage(null, 50);
+    const { topics, nextCursor } = await getPublicGeneralTopicPage(null, 24);
     return (
       <div className="h-[calc(100vh-4rem)] overflow-hidden">
         <TopicFeed topics={topics} nextCursor={nextCursor} userId={null} generalRanked />
