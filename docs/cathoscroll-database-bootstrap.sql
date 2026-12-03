@@ -9375,6 +9375,11 @@ BEGIN
     RAISE EXCEPTION 'Admin role required' USING ERRCODE = '42501';
   END IF;
 
+  -- Serialize this administrator's history mutations across concurrent requests.
+  PERFORM pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(reviewer_user_id::text, 0)
+  );
+
   SELECT to_jsonb(r), r.comment_id, r.status
     INTO report_before, target_comment_id, current_status
     FROM public.comment_reports r
@@ -9441,6 +9446,11 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Admin role required' USING ERRCODE = '42501';
   END IF;
+
+  -- Use the same actor lock as review writes to preserve one linear history stack.
+  PERFORM pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(p_actor_user_id::text, 0)
+  );
 
   IF p_direction = 'undo' THEN
     SELECT * INTO h FROM catho_private.admin_moderation_history
