@@ -30,7 +30,7 @@ export async function POST(request: Request) {
     return respond(request, { error: 'Sign in to load recommendations.' }, 401);
   }
 
-  const parsed = await readBoundedJson(request, 8192);
+  const parsed = await readBoundedJson(request, 65_536);
   if (!parsed.ok) {
     return respond(request, { error: parsed.error }, parsed.status);
   }
