@@ -70,7 +70,11 @@ BEGIN
     pg_catalog.hashtextextended(reviewer_user_id::text, 0)
   );
 
-  SELECT to_jsonb(r), r.comment_id, r.status
+  SELECT jsonb_build_object(
+      'status', r.status, 'admin_note', r.admin_note,
+      'reviewed_by', r.reviewed_by, 'reviewed_at', r.reviewed_at,
+      'comment_id', r.comment_id
+    ), r.comment_id, r.status
     INTO report_before, target_comment_id, current_status
     FROM public.comment_reports r
     WHERE r.id = target_report_id
@@ -96,7 +100,13 @@ BEGIN
         reviewed_by = reviewer_user_id,
         reviewed_at = now()
     WHERE id = target_report_id
-    RETURNING to_jsonb(comment_reports) INTO report_after;
+    RETURNING jsonb_build_object(
+      'status', comment_reports.status,
+      'admin_note', comment_reports.admin_note,
+      'reviewed_by', comment_reports.reviewed_by,
+      'reviewed_at', comment_reports.reviewed_at,
+      'comment_id', comment_reports.comment_id
+    ) INTO report_after;
   SELECT c.is_deleted INTO comment_after FROM public.comments c WHERE c.id = target_comment_id;
 
   -- A new review permanently abandons this actor's undone redo branch.
