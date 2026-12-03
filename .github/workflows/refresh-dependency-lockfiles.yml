@@ -23,6 +23,7 @@ jobs:
         with:
           ref: ux-consent-copy-admin-undo
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
@@ -36,7 +37,8 @@ jobs:
       - name: Apply non-breaking security fixes to Electron dependencies
         run: npm --prefix electron audit fix --no-fund --no-progress
 
-      - name: Refuse manifest changes and commit generated lockfiles
+      - name: Prepare generated lockfile commit
+        id: refresh
         shell: bash
         run: |
           set -euo pipefail
@@ -47,13 +49,24 @@ jobs:
           fi
           git add package-lock.json electron/package-lock.json
           if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "No lockfile changes were generated."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "fix: update vulnerable dependency lockfiles"
-          git push origin HEAD:ux-consent-copy-admin-undo
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Push generated lockfile commit
+        if: steps.refresh.outputs.changed == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          AUTH_HEADER="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
+          git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $AUTH_HEADER" push origin HEAD:ux-consent-copy-admin-undo
 
       - name: Verify clean installs and dependency audit
         run: |
