@@ -27,6 +27,7 @@ module.exports = {
     artifactName: '${productName}-${version}-${arch}.${ext}',
   },
   linux: {
+    syncDesktopName: true,
     icon: '../assets/logo.png',
     category: 'Education',
     maintainer: 'Joshua Argent <argentjackjoshua@gmail.com>',
