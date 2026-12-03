@@ -131,7 +131,7 @@ For every RPC that accepts an actor/user ID, verify that the caller cannot imper
 
 ## Pseudocode and design-document quality
 
-Pseudocode should describe the algorithm's purpose, inputs, outputs, state, invariants, and failure/termination behavior. The recommendation and consent/sponsor algorithms above are useful design-level descriptions, but they must be reconciled with the candidate's original pseudocode and actual source before submission. Avoid comments that merely narrate syntax. Link each non-trivial algorithm to a source location and tests that demonstrate its edge cases.
+Pseudocode should describe the algorithm's purpose, inputs, outputs, state, invariants, and failure/termination behavior. The recommendation, consent/sponsor, feed-placement/refresh, and persistent moderation-stack pseudocode above is linked to implementation locations and regression tests; it must still be reconciled with the candidate's own design and explanation before submission. Avoid comments that merely narrate syntax. Link each non-trivial algorithm to a source location and tests that demonstrate its edge cases.
 
 ## Verification matrix — required, not claimed as executed
 
