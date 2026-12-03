@@ -366,7 +366,7 @@ test('all recommendation history signals are opt-in and withdrawal neutralises a
 test('web and native account/settings screens reuse the same components', () => {
   assert.match(accountView, /PersonalizationAccountSection/);
   assert.match(accountSection, /set_my_personalization_consent/);
-  assert.match(accountSection, /I consent to using my account activity, selected interests and eligible reading signals to personalise recommendations/);
+  assert.match(accountSection, /I consent to using my activity, interests and reading signals to personalise recommendations/);
   assert.match(accountSection, /this also enables Service improvement analytics/);
   assert.match(accountSection, /p_consent_version: '2026-11-22-v7'/);
   assert.doesNotMatch(accountSection, /Enable and synchronise Service improvement analytics before enabling Personalisation/);
