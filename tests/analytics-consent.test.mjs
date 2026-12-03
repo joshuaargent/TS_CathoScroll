@@ -30,9 +30,9 @@ test('optional analytics consent is explicit, purpose-specific and off by defaul
   assert.match(consent, /parsed\.version !== analyticsConsentVersion/);
   assert.match(consent, /parsed\.version !== analyticsConsentVersion[\s\S]*?removeItem\(storageKey\)/);
   assert.match(manager, /version: analyticsConsentVersion/);
-  assert.ok(manager.includes('Optional account-linked analytics measure engagement and performance; Catholic-content activity may reveal beliefs.'));
-  assert.ok(manager.includes('Sponsor measurement counts viewable sponsor views and clicks.'));
-  assert.ok(manager.includes('Details in the Privacy Policy.'));
+  assert.ok(manager.includes('Optional account-linked analytics improve CathoScroll and measure sponsor engagement.'));
+  assert.ok(manager.includes('Personalisation also enables Service improvement analytics; Sponsor measurement is separate.'));
+  assert.ok(manager.includes('See the Privacy Policy.'));
   assert.doesNotMatch(manager, /consented aggregates may inform shared topic ordering without profiling individual readers/);
   assert.doesNotMatch(manager, /version: 1,/);
   assert.match(consent, /startsWith\(legacyPrefix \+ '\.account\.'/);
