@@ -373,7 +373,7 @@ export function PersonalizationAccountSection({ client }: { client: SupabaseClie
 
         <div className="border-border bg-bg-secondary/30 mt-6 rounded-xl border p-4">
           <p className="font-semibold text-sm leading-relaxed">
-            I consent to using my account activity, selected interests and eligible reading signals to personalise recommendations; this also enables Service improvement analytics. See the <Link href="/privacy" className="text-accent underline">Privacy Policy</Link>.
+            I consent to using my activity, interests and reading signals to personalise recommendations; this also enables Service improvement analytics. <Link href="/privacy" className="text-accent underline">Privacy Policy</Link>
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             {!serviceImprovementEnabled && !status.enabled && (
