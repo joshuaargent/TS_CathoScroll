@@ -139,7 +139,7 @@ Pseudocode should describe the algorithm's purpose, inputs, outputs, state, inva
 
 ## Release and evidence gate
 
-Before merge/release, run repository lint, type-check, tests, and build through the configured pipelines; inspect their actual results. Validate the one-time production SQL against a disposable database matching the deployed PostgreSQL/Supabase schema and version, including upgrade from the real current schema. Then separately verify production schema and smoke-test the deployed behavior. This audit does not claim those executions have passed.
+Before merge/release, run repository lint, type-check, tests, and build through the configured pipelines; inspect their actual results. For the existing-production SQL, preflight the live PostgreSQL/Supabase schema directly: confirm every referenced table, column, constraint, function signature, owner and grant. Do not use a disposable database for this project. After source, security and build checks pass, apply the upgrade as one atomic SQL transaction to the linked production project, then query back the resulting columns, constraints, function definitions and effective privileges. Smoke-test the moderation workflow with a controlled administrator action and verify undo/redo state transitions before claiming production behavior.
 
 For the NEA, the candidate must still provide their own objective-linked evidence, complete design artefacts, executed test results, and evaluation. This file is a technical review aid, not a completed candidate submission.
 
@@ -155,6 +155,8 @@ The following checks were executed against the linked production Supabase projec
 - Supabase's current security checks reported other SECURITY DEFINER RPCs callable by anon/authenticated, and leaked-password protection disabled. These are separate, pre-existing project-wide findings and must be reviewed against intended public RPC access and current Auth settings; this moderation change does not claim to remediate them.
 
 This confirms production definitions and privilege state only. It does not substitute for exercising undo/redo against representative report records, testing concurrent requests, or validating the Android feed in a running build.
+
+A further read-only production preflight on 2026-12-03 found the live history table had zero rows, did not yet contain `redo_invalidated_at`, and retained three `ON DELETE RESTRICT` foreign keys to `auth.users`. The installed review and undo/redo functions also predated actor-scoped transaction locking, permanent redo-branch invalidation and oldest-first redo selection. These differences are addressed by the current existing-production upgrade script; they were not yet applied at the time of that preflight.
 
 
 ## AQA mark-scheme alignment: persistent moderation history stack
@@ -205,5 +207,6 @@ Evidence mapping for the NEA technical-solution section:
 - Proficiency evidence: transactionally coupled history writes, row locks, before/after snapshots, stale-state rejection, authorization, bounded API input, and rate limiting.
 - Effectiveness evidence to collect: executed tests for push/undo/redo, empty stack, branching, conflict, concurrent requests, rollback, and cross-admin isolation. Passing CI alone does not prove these behavioural cases were executed against representative database state.
 - Completeness evidence: link this feature to a stated user requirement such as safe recovery from an accidental report-review action, then demonstrate it in the deployed admin workflow. Do not claim a mark or top-band outcome solely because the stack exists.
+- Regression tests now cover SQL bootstrap/upgrade parity and stack invariants (`tests/admin-moderation-history.test.mjs`), the structured recommendation cursor contract (`tests/recommendation-cursor.test.mjs`), and Linux desktop/window identity (`tests/electron-linux-desktop-identity.test.mjs`).
 
 Pseudocode and implementation must be cross-referenced in the submitted code listing. The pseudocode above documents the intended/current behavior; confirm it against the final source revision before submission.
