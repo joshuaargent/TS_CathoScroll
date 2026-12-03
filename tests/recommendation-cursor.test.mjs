@@ -77,7 +77,7 @@ test('rejects out-of-range scheduler values and oversized cursors', () => {
   }), false);
   assert.equal(isRecommendationCursor({
     ...validCursor(),
-    categories: Array.from({ length: 200 }, (_, index) => ({
+    categories: Array.from({ length: 201 }, (_, index) => ({
       slug: `category-${index}`,
       weight: 1,
       served: 0,
