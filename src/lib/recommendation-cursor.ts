@@ -13,11 +13,11 @@ export function isRecommendationCursor(value: unknown): value is RecommendationC
   if (!isRecord(value)) return false;
 
   const serialized = JSON.stringify(value);
-  if (new TextEncoder().encode(serialized).byteLength > 4096) return false;
+  if (typeof serialized !== 'string' || new TextEncoder().encode(serialized).byteLength > 64_000) return false;
 
   if (
     typeof value.userId !== 'string' ||
-    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value.userId) ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value.userId) ||
     !Array.isArray(value.categories) ||
     value.categories.length > 200 ||
     !(value.last === null || (
