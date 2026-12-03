@@ -330,6 +330,7 @@ test('personalisation settings disclose the profile purpose and sponsor isolatio
   assert.match(settings, /Turn off and delete profile/);
   assert.match(settings, /eligible reading signals/);
   assert.match(settings, /href="\/privacy"/);
+  assert.match(settings, /href="\/terms"/);
 });
 
 test('signup collects separate, unchecked explicit consent on web and native', () => {
