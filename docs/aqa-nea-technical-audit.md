@@ -30,6 +30,8 @@ while page has capacity and an eligible category remains:
 return items and updated cursor
 ```
 
+The client carries this cursor as a structured JSON object. The continuation API validates the bounded object shape, checks that its `userId` matches the authenticated account, and then passes it to the database RPC, which repeats the authoritative schema and account checks. A source audit found that the API had incorrectly required a string even though the client and RPC used an object; this caused personalised pagination requests after the first page to be rejected. The route now accepts the actual contract, with structural validation in `src/lib/recommendation-cursor.ts` and regression coverage in `tests/recommendation-cursor.test.mjs`.
+
 Risks and required tests:
 - Stable data should not duplicate items across pages; concurrent inserts/reorders may alter later pages and need explicit expected semantics.
 - Weight must be positive and bounded; zero/invalid weights must not divide or starve categories.
