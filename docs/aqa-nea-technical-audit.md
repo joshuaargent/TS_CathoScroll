@@ -97,7 +97,7 @@ Required regression tests include signed out, signed in, each analytics consent 
 
 The existing moderation procedures cover comment bans, appeal decisions, and report reviews. Ban operations can create hidden-comment records; approving an appeal can unban and optionally restore those comments. These are multi-record effects.
 
-The report-review undo/redo feature records before/after report and comment-deletion state, applies changes transactionally, and checks for stale state. Undo/redo must compare every field it intends to restore, not merely report status; otherwise it could overwrite a later moderator note or reviewer change. The current implementation was hardened to compare status, note, reviewer, review timestamp, and comment deletion state. Null directions must be rejected.
+The report-review undo/redo feature records the minimum before/after report fields required for restoration plus the comment's prior deletion state, applies changes transactionally, and checks for stale state. Undo/redo compares report status, admin note, reviewer, review timestamp, linked comment ID, and comment deletion state; it therefore refuses to overwrite a later note/reviewer change or silently act on a different comment. Null directions must be rejected.
 
 Do not use one generic history stack for bans and appeals. If those actions become reversible, implement separate domain-specific history records and transactions:
 - Ban history must capture the exact ban row and each comment changed by that ban, distinguishing comments already deleted from comments newly hidden. Undo/redo must not restore comments changed by a later moderator or another ban.
