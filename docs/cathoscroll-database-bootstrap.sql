@@ -9461,7 +9461,7 @@ BEGIN
       WHERE actor_user_id = p_actor_user_id AND undone_at IS NOT NULL
         AND redone_at IS NULL AND redo_invalidated_at IS NULL
         AND NOT EXISTS (SELECT 1 FROM catho_private.admin_moderation_history newer WHERE newer.actor_user_id = p_actor_user_id AND newer.id > catho_private.admin_moderation_history.id AND newer.undone_at IS NULL)
-      ORDER BY id DESC LIMIT 1 FOR UPDATE;
+      ORDER BY id ASC LIMIT 1 FOR UPDATE;
   END IF;
   IF NOT FOUND THEN RETURN jsonb_build_object('changed', false, 'direction', p_direction); END IF;
 
