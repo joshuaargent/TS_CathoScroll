@@ -190,8 +190,8 @@ test('personalisation consent is opt-in and versioned', () => {
   assert.match(settings, /This is optional and off until you enable it/);
   assert.match(settings, /The withdrawal could not be confirmed on this device/);
   assert.doesNotMatch(settings, /Personalisation is disabled locally, but the server could not confirm/);
-  assert.match(settings, /your account actions and selected categories are used/);
-  assert.match(settings, /Enabling Personalisation also enables Service improvement analytics, which remains enabled while Personalisation is active/);
+  assert.match(settings, /Personalisation is optional and off by default/);
+  assert.match(settings, /enabling it also enables Service improvement analytics/);
   assert.match(bootstrap, /capture_signup_personalization_consent/);
   assert.match(bootstrap, /NEW\.raw_user_meta_data ->> 'personalization_consent' = 'true'/);
   assert.match(bootstrap, /AFTER INSERT ON auth\.users/);
@@ -322,13 +322,14 @@ test('Service improvement cannot be withdrawn while Personalisation is enabled',
   assert.match(consent, /p_service_improvement IS NOT TRUE AND EXISTS[\s\S]*?user_personalization_consents/);
   assert.match(consent, /Turn off Personalisation before withdrawing Service improvement analytics/);
   assert.match(refresh, /v_service_improvement IS TRUE/);
-  assert.match(settings, /Enabling Personalisation also enables Service improvement analytics, which remains enabled while Personalisation is active/);
+  assert.match(settings, /enabling it also enables Service improvement analytics/);
 });
 
 test('personalisation settings disclose the profile purpose and sponsor isolation', () => {
   assert.match(settings, /not shown on your public profile or used for sponsor targeting/);
   assert.match(settings, /Turn off and delete profile/);
-  assert.match(settings, /may reveal religious or philosophical beliefs/);
+  assert.match(settings, /eligible reading signals/);
+  assert.match(settings, /href="\/privacy"/);
 });
 
 test('signup collects separate, unchecked explicit consent on web and native', () => {
@@ -365,8 +366,8 @@ test('all recommendation history signals are opt-in and withdrawal neutralises a
 test('web and native account/settings screens reuse the same components', () => {
   assert.match(accountView, /PersonalizationAccountSection/);
   assert.match(accountSection, /set_my_personalization_consent/);
-  assert.match(accountSection, /I explicitly consent to CathoScroll using my account actions and selected interests to personalise my recommendations/);
-  assert.match(accountSection, /Enabling Personalisation also enables Service improvement analytics, which remains enabled while Personalisation is active/);
+  assert.match(accountSection, /I consent to using my account activity, selected interests and eligible reading signals to personalise recommendations/);
+  assert.match(accountSection, /this also enables Service improvement analytics/);
   assert.match(accountSection, /p_consent_version: '2026-11-22-v7'/);
   assert.doesNotMatch(accountSection, /Enable and synchronise Service improvement analytics before enabling Personalisation/);
   assert.match(accountSection, /analyticsConsentSyncEvent/);

@@ -299,6 +299,6 @@ test('privacy assessment distinguishes special-category risk and enforces the pe
   assert.ok(manager.includes('Personalisation also enables Service improvement analytics.'));
   assert.ok(account.includes('personalization'));
   assert.ok(account.includes('AnalyticsConsentSettingsPanel'));
-  assert.ok(account.includes('I explicitly consent to CathoScroll using my account actions and selected interests to personalise my recommendations'));
+  assert.ok(account.includes('I consent to using my account activity, selected interests and eligible reading signals to personalise recommendations'));
   assert.ok(analyticsSettings.includes('Personalisation also enables Service improvement.'));
 });
