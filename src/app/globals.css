@@ -297,17 +297,18 @@ a:hover {
 }
 
 /*
- * Keep page-level headings at one consistent vertical position on mobile,
- * desktop, and native shells. NavbarView supplies the shared 4rem navbar
- * spacer; this fixes the content offset at 3rem and removes page-specific
- * mt-8/mt-12/mt-16 offsets from the first heading block.
+ * Standardise page-title placement on desktop web only. Mobile web retains
+ * its existing spacing, and the native shell opts out through its root class.
+ * NavbarView reserves 4rem for the fixed navbar; page content starts 3rem later.
  */
-:is(main, div).container:has(> :first-child h1) {
-  padding-top: 3rem !important;
-}
+@media (min-width: 768px) {
+  html:not(.native-app) :is(main, div).container:has(> :first-child h1) {
+    padding-top: 3rem !important;
+  }
 
-:is(main, div).container > :first-child:has(h1) {
-  margin-block-start: 0 !important;
+  html:not(.native-app) :is(main, div).container > :first-child:has(h1) {
+    margin-block-start: 0 !important;
+  }
 }
 
 @media (min-width: 640px) {

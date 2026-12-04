@@ -1518,9 +1518,6 @@ function App() {
                   <button type="button" className="bg-accent rounded-lg px-5 py-3 text-sm font-semibold text-white" onClick={() => { setFeedLoadError(''); setFeedAttempt((value) => value + 1); }}>Retry feed</button>
                 </section>
               )}
-              {!error && route?.kind === 'search' && !catalogue && (
-                <NativeGridSkeleton label="Loading search" />
-              )}
               {!error && route?.kind === 'categories' && !catalogue && (
                 <NativeCategorySkeleton label="Loading categories" />
               )}
@@ -1715,6 +1712,7 @@ class NativeErrorBoundary extends Component<
 
 const root = document.getElementById('root');
 if (!root) throw new Error('The application root is missing.');
+document.documentElement.classList.add('native-app');
 createRoot(root).render(
   <NativeErrorBoundary>
     <App />
