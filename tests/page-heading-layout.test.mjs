@@ -15,18 +15,16 @@ test('search route does not render a route-level skeleton on initial navigation'
   );
 });
 
-test('website page headers use the same top offset across both page structures', async () => {
+test('website page headers use the native container offset across route structures', async () => {
   assert.ok(navbarView.includes('{showSpacer && <div className="h-16" />}'));
 
-  // The outer app shell renders each route inside a main element. Some routes
-  // put the padded container on that route main; others render it one level in.
-  assert.match(styles, /body > main\.flex-1 > main\.container\.py-12/);
-  assert.match(styles, /body > main\.flex-1 > main > \.container\.py-12/);
+  // Route content is nested under the flex app shell, but individual pages
+  // introduce different numbers of main/component wrappers. The selector
+  // must therefore target padded containers by ancestry, not exact depth.
+  assert.match(styles, /html:not\(\.native-app\) body main\.flex-1 \.container\.py-12/);
   assert.match(styles, /padding-top: 3rem !important;/);
-  assert.match(styles, /main\.container\.py-12 > :first-child,[\s\S]*main > \.container\.py-12 > :first-child\s*\{\s*margin-top: 0 !important;/);
+  assert.match(styles, /html:not\(\.native-app\) body main\.flex-1 \.container\.py-12 > :first-child\s*\{\s*margin-top: 0 !important;/);
 
-  // Verify the routes called out for inconsistent spacing use one of the two
-  // structures covered by the selectors.
   const [search, categories, signin, signup, download, learn] = await Promise.all([
     read('src/app/search/page.tsx'),
     read('src/app/categories/page.tsx'),
@@ -41,9 +39,8 @@ test('website page headers use the same top offset across both page structures',
     assert.match(page, /className="container py-12"/);
   }
 
-  // Contact's PageHeader uses its own vertical padding, so remove that padding
-  // in addition to the page container's standard 3rem offset.
-  assert.match(styles, /main\.container\.py-12 > header\.py-12\s*\{\s*padding-top: 0 !important;/);
+  // Contact uses PageHeader's own vertical padding inside the page container.
+  assert.match(styles, /\.container\.py-12 > header\.py-12\s*\{\s*padding-top: 0 !important;/);
 
   assert.ok(nativeStyles.includes('.native-content > .container.py-12 > :first-child'));
   assert.ok(nativeStyles.includes('.native-content > .container.py-12 > header.py-12'));
