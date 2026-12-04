@@ -1502,7 +1502,9 @@ function App() {
             <NativeNavbar pathname={route?.pathname ?? '/'} userId={user?.id ?? null} />
             <main className="native-content">
               {route?.kind === 'feed' && !error && !feedLoadError && !firstPage && (
-                <FeedLoadingSkeleton />
+                <div className="h-[calc(100vh-4rem)] overflow-hidden">
+                  <FeedLoadingSkeleton />
+                </div>
               )}
               {error && (
                 <section className="mx-auto flex min-h-[55vh] max-w-xl flex-col items-center justify-center gap-4 px-6 text-center" role="alert">
