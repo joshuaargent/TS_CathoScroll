@@ -22,7 +22,7 @@ test('website page headers use the native container offset across route structur
   // introduce different numbers of main/component wrappers. The selector
   // must therefore target padded containers by ancestry, not exact depth.
   assert.match(styles, /html:not\(\.native-app\) body main\.flex-1 \.container\.py-12/);
-  assert.match(styles, /padding-top: 4\.5rem !important;/);
+  assert.match(styles, /padding-top: 6rem !important;/);
   assert.match(styles, /html:not\(\.native-app\) body main\.flex-1 \.container\.py-12 > :first-child\s*\{\s*margin-top: 0 !important;/);
 
   const [search, categories, signin, signup, download, learn] = await Promise.all([
