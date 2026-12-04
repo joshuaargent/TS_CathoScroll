@@ -2,6 +2,7 @@ import { Component, createContext, useCallback, useContext, useEffect, useRef, u
 import { createRoot } from 'react-dom/client';
 import { CommentSection } from '@/components/comments/CommentSection';
 import { TopicFeedCore } from '@/components/topic/TopicFeedCore';
+import { FeedLoadingSkeleton } from '@/components/topic/FeedLoadingSkeleton';
 import { TopicSwipeViewer } from '@/components/topic/TopicSwipeViewer';
 import { TopicArticle, TopicArticleHeader } from '@/components/topic/TopicArticle';
 import { CategoriesPage, CategoryPage, SearchPage } from './catalogue-pages';
@@ -18,7 +19,6 @@ import { NativeSignup } from './signup';
 import {
   NativeArticleSkeleton,
   NativeCategorySkeleton,
-  NativeFeedSkeleton,
   NativeGridSkeleton,
 } from './skeletons';
 import { AccountPageSkeleton } from '@/components/account/AccountPageView';
@@ -1502,7 +1502,7 @@ function App() {
             <NativeNavbar pathname={route?.pathname ?? '/'} userId={user?.id ?? null} />
             <main className="native-content">
               {route?.kind === 'feed' && !error && !feedLoadError && !firstPage && (
-                <NativeFeedSkeleton />
+                <FeedLoadingSkeleton />
               )}
               {error && (
                 <section className="mx-auto flex min-h-[55vh] max-w-xl flex-col items-center justify-center gap-4 px-6 text-center" role="alert">
