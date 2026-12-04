@@ -40,8 +40,8 @@ test('2.5.0 native release versions remain aligned across package, lockfiles and
 
 test('README release instructions push the exact tag they create', async () => {
   const readme = await read('../README.md');
-  assert.match(readme, /git tag -a v2\\.5\\.0 -m "CathoScroll v2\\.5\\.0"\\s+git push origin v2\\.5\\.0/);
-  assert.doesNotMatch(readme, /git tag -a v2\\.5\\.0[\\s\\S]{0,100}git push origin v2\\.4\\.0/);
+  assert.match(readme, /git tag -a v2\.5\.0 -m "CathoScroll v2\.5\.0"\s+git push origin v2\.5\.0/);
+  assert.doesNotMatch(readme, /git tag -a v2\.5\.0[\s\S]{0,100}git push origin v2\.4\.0/);
 });
 
 test('desktop updates use automatic delivery only on supported package formats', async () => {
