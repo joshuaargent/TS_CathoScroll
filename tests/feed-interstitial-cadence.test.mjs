@@ -104,7 +104,7 @@ test('topic, comment and sponsor cards use the same shared base card', () => {
   for (const source of [topicCard, topCommentCard, sponsorCard, sponsorLoadingCard]) {
     assert.match(source, /<BaseFeedCard/);
   }
-  assert.match(baseFeedCard, /flex h-full w-full flex-col px-6 py-6 md:px-8 md:py-8/);
+  assert.match(baseFeedCard, /flex h-full w-full flex-col px-6 pt-3 pb-6 md:px-8 md:pt-4 md:pb-8/);
   assert.match(baseFeedCard, /cardClassName/);
   assert.match(baseFeedCard, /flex items-center justify-between/);
   assert.match(baseFeedCard, /flex flex-1 items-center justify-center/);
