@@ -854,7 +854,35 @@ export function TopicFeedCore({
     if (entry.type === 'topic') {
       activateInterstitialTopic(null);
       const index = feedTopics.findIndex((topic) => topic.id === entry.topicId);
-      if (index >= 0) setTopicIndex(index);
+      if (index >= 0) {
+        setTopicIndex(index);
+
+        // Interstitial navigation can arrive here after a reverse traversal.
+        // Resolve the exact adjacent topic rather than incrementing topicIndex:
+        // topicIndex may still point at the topic the reader just swiped back from.
+        if (direction === 'next') {
+          const boundaries = feedEntryMapRef.current?.boundaries ?? [];
+          const targetBoundaryIndex = boundaries.findIndex(
+            (boundary) => boundary.topicId === entry.topicId
+          );
+          const nextSponsorBoundary = boundaries
+            .slice(Math.max(0, targetBoundaryIndex))
+            .find((boundary) => boundary.entries.some((item) => item.type === 'sponsor'));
+          const nextSponsorEntry = nextSponsorBoundary?.entries.find(
+            (item) => item.type === 'sponsor'
+          );
+          if (
+            nextSponsorBoundary &&
+            nextSponsorEntry?.type === 'sponsor' &&
+            nextSponsorEntry.status === 'pending'
+          ) {
+            prefetchMappedSponsor(nextSponsorBoundary.topicId);
+          }
+          if (index >= feedTopics.length - 3 && nextCursor) {
+            void loadMoreTopics();
+          }
+        }
+      }
       return;
     }
 
@@ -1021,18 +1049,9 @@ export function TopicFeedCore({
       return;
     }
 
-    if (adjacent.entry.type === 'topic') {
-      if (direction === 'next') {
-        advanceToNextTopic();
-      } else {
-        setActiveFeedEntryKey(getFeedEntryKey(adjacent.entry));
-        activateInterstitialTopic(null);
-        const index = feedTopics.findIndex((topic) => topic.id === adjacent.entry.topicId);
-        if (index >= 0) setTopicIndex(index);
-      }
-      return;
-    }
-
+    // Always activate the exact adjacent entry. Incrementing topicIndex here
+    // is unsafe after reverse navigation from a topic into its interstitial:
+    // the index can still refer to the topic beyond that interstitial.
     await activateFeedEntry(adjacent.entry, direction, entries);
   };
 
