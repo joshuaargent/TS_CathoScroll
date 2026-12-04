@@ -1,11 +1,8 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { SigninForm } from '@/components/auth/SigninForm';
 
 export default function SigninPage() {
-  const router = useRouter();
-
   function onSignedIn() {
     const requestedPath = new URLSearchParams(window.location.search).get('next');
     const destination =
@@ -14,7 +11,11 @@ export default function SigninPage() {
       !requestedPath.includes('\\')
         ? requestedPath
         : '/account';
-    router.replace(destination);
+
+    // Use a document navigation so the newly established Supabase cookie is
+    // read by the destination route and the account page cannot remain stale
+    // in the App Router's client-side cache.
+    window.location.replace(destination);
   }
 
   return (
