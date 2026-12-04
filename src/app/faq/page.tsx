@@ -12,7 +12,7 @@ export const metadata = createPageMetadata({
 export default function FAQPage() {
   return (
     <main className="container py-12">
-      <div className="mt-8 mb-24">
+      <div className="mb-24">
         <h1 className="text-5xl font-extrabold md:text-7xl">Frequently Asked Questions</h1>
 
         <p className="text-text-secondary mt-6 max-w-3xl text-xl">
