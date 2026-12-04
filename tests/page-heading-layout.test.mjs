@@ -34,6 +34,24 @@ test('website page headers use the native container offset across route structur
     read('src/components/learn/LearnContent.tsx'),
   ]);
   assert.match(search, /<main className="container py-12">/);
+  const [about, faq, cookies, privacy, terms, sponsor] = await Promise.all([
+    read('src/app/about/page.tsx'),
+    read('src/app/faq/page.tsx'),
+    read('src/app/cookies/page.tsx'),
+    read('src/app/privacy/page.tsx'),
+    read('src/app/terms/page.tsx'),
+    read('src/app/sponsor/page.tsx'),
+  ]);
+
+  // Match Search's container offset: no first-child mt-* margin is added.
+  for (const page of [categories, signin, signup, download, learn, about, faq, cookies, privacy, terms, sponsor]) {
+    assert.doesNotMatch(
+      page,
+      /<(?:div|section) className="mt-(?:2|4|6|8|10|12|16)\b/,
+      'page heading wrappers must not add top margin beyond the shared container padding'
+    );
+  }
+
   assert.match(categories, /<main className="container py-12">/);
   for (const page of [signin, signup, download, learn]) {
     assert.match(page, /className="container py-12"/);
