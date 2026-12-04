@@ -109,7 +109,7 @@ By combining educational content, planned structured learning, and community dis
 
 ### Requirements
 
-- Node.js 20.19+ within the 20.x release line, or Node.js 22.12+
+- Node.js 22.12 or newer
 - npm
 
 ### Setup
@@ -136,7 +136,7 @@ http://localhost:3000
 
 The Android app bundles its interface and published topic catalogue. Install
 dependencies, put the public Supabase URL and anonymous/publishable key in
-`.env.local`, and use Node.js 22.13 or newer. Then build and open the project:
+`.env.local`, and use Node.js 22.12 or newer. Then build and open the project:
 
 ```bash
 npm run cap:open:android
@@ -204,13 +204,13 @@ CathoScroll uses two separate GitHub Actions workflows:
 
 ### Triggering a release
 
-Create and push an annotated version tag from the merged `main` commit. For example, for the current 2.4.0 package version:
+Create and push an annotated version tag from the merged `main` commit. For example, for the prepared 2.5.0 release candidate:
 
 ```bash
 git checkout main
 git pull origin main
-git tag -a v2.4.0 -m "CathoScroll v2.4.0"
-git push origin v2.4.0
+git tag -a v2.5.0 -m "CathoScroll v2.5.0"
+git push origin v2.5.0
 ```
 
 The tag push starts the release workflow. Do not create a separate manual release or upload build files yourself; the workflow creates/updates the GitHub release and publishes it after the platform builds and asset checks succeed. The workflow generates GitHub release notes automatically from the changes since the previous release.

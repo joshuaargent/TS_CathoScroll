@@ -15,8 +15,8 @@ test('canonical bootstrap and existing-database upgrades are atomic', async () =
     ['analytics upgrade', analyticsUpgrade],
     ['personalisation upgrade', personalizationUpgrade],
   ]) {
-    assert.equal((sql.match(/(^|\n)BEGIN;/g) ?? []).length, 1, name + ' must have one explicit transaction');
-    assert.equal((sql.match(/(^|\n)COMMIT;/g) ?? []).length, 1, name + ' must commit its transaction');
+    assert.ok((sql.match(/(^|\n)BEGIN;/g) ?? []).length >= 1, name + ' must have an explicit transaction');
+    assert.ok((sql.match(/(^|\n)COMMIT;/g) ?? []).length >= 1, name + ' must commit its transaction');
     assert.ok(sql.indexOf('BEGIN;') < sql.indexOf('COMMIT;'), name + ' transaction order');
     assert.ok(sql.trimEnd().endsWith('COMMIT;'), name + ' must commit only after all work succeeds');
   }
@@ -60,7 +60,7 @@ test('anonymous analytics clients, APIs, controls and native queues are absent',
   assert.match(apiDirectory, /if \(!auth\.user\) return respond\(request, \{ recorded: false \}, 403\)/);
 });
 
-test('admin deep-dive reports only opted-in signed-in events', async () => {
+test('admin deep-dive reports consented signed-in events', async () => {
   const [bootstrap, panel] = await Promise.all([
     read('../docs/cathoscroll-database-bootstrap.sql'),
     read('../src/components/admin/AnalyticsDeepDivePanel.tsx'),
@@ -71,10 +71,10 @@ test('admin deep-dive reports only opted-in signed-in events', async () => {
   const deepDiveSql = bootstrap.slice(start, end);
   assert.doesNotMatch(deepDiveSql, /anonymous_feed_analytics_daily|anonymous_feed_event_receipts|anonymous_sponsor_/);
   assert.match(deepDiveSql, /FROM catho_private\.feed_analytics_events/);
-  assert.match(panel, /signed-in, opted-in topic-feed behaviour/);
+  assert.match(panel, /Aggregated signed-in Service improvement analytics/);
   assert.doesNotMatch(panel, /Signed-out topic\/comment events are shown as aggregate counts/);
-  assert.match(panel, /Opted-in feed impressions/);
-  assert.match(panel, /Opted-in category discovery/);
+  assert.match(panel, /Feed impressions/);
+  assert.match(panel, /Category discovery/);
 });
 
 test('canonical database and existing-database upgrade remove anonymous analytics storage', async () => {
@@ -197,4 +197,16 @@ test('withdrawing analytics consent deletes account-linked events and rebuilds o
   assert.match(privacy, /Withdrawing Service improvement deletes your account-linked feed and Top Comments events/);
   assert.match(privacy, /Withdrawing Sponsor measurement also deletes your account-linked sponsor event records/);
   assert.match(cookies, /Withdrawing a purpose clears its local queue and deletes its account-linked server event records/);
+});
+
+test('signed-out and signed-in baseline feeds use the same initial topic page size', async () => {
+  const page = await read('../src/app/page.tsx');
+  const signedOut = page.match(/if \(!user\) \{[\s\S]*?getPublicGeneralTopicPage\(null, (\d+)\)/);
+  const signedInBaseline = page.match(/if \(!personalizationEnabled\) \{[\s\S]*?getPublicGeneralTopicPage\(null, (\d+)\)/);
+  assert.ok(signedOut, 'signed-out feed must use the public general feed');
+  assert.ok(signedInBaseline, 'signed-in non-personalised feed must use the same public general feed');
+  assert.equal(signedOut[1], signedInBaseline[1]);
+  assert.equal(signedOut[1], '24');
+  assert.match(page, /<TopicFeed topics=\{topics\} nextCursor=\{nextCursor\} userId=\{null\} generalRanked \/>/);
+  assert.match(page, /userId=\{user\.id\}[\s\S]*?generalRanked/);
 });

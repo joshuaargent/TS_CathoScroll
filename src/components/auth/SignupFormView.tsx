@@ -137,8 +137,8 @@ export function SignupFormView({
                   className="accent-accent mt-0.5 h-4 w-4 shrink-0"
                 />
                 <span className="text-text-secondary text-xs leading-relaxed">
-                  <span className="text-text-primary font-semibold">Personalised recommendations — I explicitly consent</span>
-                  {' '}to using my account actions and chosen interests to build a private recommendation profile. This may reveal religious or philosophical beliefs. Selecting Personalisation also enables Service improvement analytics, which remains enabled while Personalisation is active. Turn off Personalisation before withdrawing Service improvement. It is optional and can be withdrawn in Account settings.
+                  <span className="text-text-primary font-semibold">Personalised recommendations</span>
+                  {' '}Use my activity for recommendations. <Link href="/privacy" className="text-accent underline">Details</Link>.
                 </span>
               </label>
 
@@ -154,8 +154,8 @@ export function SignupFormView({
                   className="accent-accent mt-0.5 h-4 w-4 shrink-0"
                 />
                 <span className="text-text-secondary text-xs leading-relaxed">
-                  <span className="text-text-primary font-semibold">Service improvement analytics — I explicitly consent</span>
-                  {' '}— optional account-linked measurement of signed-in topic/comment engagement and site performance. Aggregated results may inform shared topic ordering for all readers, without profiling you individually. Activity may reveal religious or philosophical interests. This choice must remain enabled while Personalisation is active. Reading signals inform recommendations only while Personalisation is enabled too.
+                  <span className="text-text-primary font-semibold">Service improvement analytics</span>
+                  {' '}Measure engagement and performance. <Link href="/privacy" className="text-accent underline">Details</Link>.
                 </span>
               </label>
               {personalizationConsent && (
@@ -174,13 +174,13 @@ export function SignupFormView({
                   className="accent-accent mt-0.5 h-4 w-4 shrink-0"
                 />
                 <span className="text-text-secondary text-xs leading-relaxed">
-                  <span className="text-text-primary font-semibold">Sponsor measurement — I explicitly consent</span>
-                  {' '}— optional account-linked viewability, click and frequency measurement. Placement context may reveal religious or philosophical interests. Sponsor placements still appear if this is off.
+                  <span className="text-text-primary font-semibold">Sponsor measurement</span>
+                  {' '}Measure sponsor views and clicks. <Link href="/privacy" className="text-accent underline">Details</Link>.
                 </span>
               </label>
 
               <p className="text-text-muted text-xs leading-relaxed">
-                All choices are optional and can be changed later. Enabling Personalisation also enables Service improvement analytics; turn off Personalisation before withdrawing Service improvement. Sponsor measurement remains separate. See the{' '}
+                Optional; change anytime in Account settings. See the{' '}
                 <Link href="/privacy" className="text-accent font-medium underline">Privacy Policy</Link>.
               </p>
             </div>

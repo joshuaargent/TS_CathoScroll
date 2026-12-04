@@ -87,7 +87,7 @@ function DailyOverviewChart({ series }: { series: AnalyticsDay[] }) {
     <div><h2 className="text-xl font-bold">Daily feed activity</h2><p className="text-text-muted mt-1 text-sm">Separate daily trends for learning topics, paid sponsor delivery and Top Comments.</p></div>
     <div className="mt-5 flex flex-wrap gap-4 text-xs">
       <span className="text-text-secondary inline-flex items-center gap-2"><span className="bg-accent h-2.5 w-2.5 rounded-full" /> Signed-in topic impressions</span>
-      <span className="text-text-secondary inline-flex items-center gap-2"><span className="bg-emerald-600 h-2.5 w-2.5 rounded-full" /> Opted-in sponsor viewable impressions</span>
+      <span className="text-text-secondary inline-flex items-center gap-2"><span className="bg-emerald-600 h-2.5 w-2.5 rounded-full" /> Sponsor viewable impressions</span>
       <span className="text-text-secondary inline-flex items-center gap-2"><span className="bg-sky-600 h-2.5 w-2.5 rounded-full" /> Signed-in comment-card impressions</span>
     </div>
     {series.length ? <svg viewBox={'0 0 ' + width + ' ' + height} className="mt-3 h-auto w-full" role="img" aria-label="Daily topic, sponsor and comment card activity">
@@ -144,27 +144,27 @@ export function AdminAnalyticsHub({ overview, period, section = 'overview', seri
     </nav>
 
     <section className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <Metric label="Tracked feed exposures" value={number(totalExposures)} detail="Topic and Top Comments impressions plus opted-in sponsor viewability; no delivery totals are collected" icon={Activity} />
+      <Metric label="Tracked feed exposures" value={number(totalExposures)} detail="Topic and Top Comments impressions plus measured sponsor viewability; no delivery totals are collected" icon={Activity} />
       <Metric label="Topic impressions" value={number(t.topic_impressions)} detail={number(t.topic_viewable_impressions) + ' viewable · ' + duration(t.topic_active_duration_ms) + ' active time'} icon={BookOpen} />
-      <Metric label="Sponsor viewable impressions" value={number(t.sponsor_viewable_impressions)} detail={number(t.sponsor_clicks) + " clicks from opted-in viewable placements"} icon={Megaphone} />
+      <Metric label="Sponsor viewable impressions" value={number(t.sponsor_viewable_impressions)} detail={number(t.sponsor_clicks) + " clicks from viewable placements"} icon={Megaphone} />
       <Metric label="Top Comments exposure" value={number(t.comment_card_impressions)} detail={number(t.comment_card_viewable_impressions) + ' viewable · ' + number(t.comment_card_opens) + ' discussion opens'} icon={MessageCircle} />
     </section>
 
     <section className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      <Metric label="Topic viewability" value={t.topic_impressions ? ((t.topic_viewable_impressions / t.topic_impressions) * 100).toFixed(1) + '%' : '—'} detail="Viewable impressions ÷ opted-in impressions" icon={Activity} />
-      <Metric label="Topic completion rate" value={t.topic_impressions ? ((t.topic_completions / t.topic_impressions) * 100).toFixed(1) + '%' : '—'} detail="Completions ÷ opted-in impressions" icon={BookOpen} />
-      <Metric label="Sponsor click-through" value={t.sponsor_viewable_impressions ? ((t.sponsor_clicks / t.sponsor_viewable_impressions) * 100).toFixed(2) + '%' : '—'} detail="Clicks ÷ opted-in viewable impressions" icon={Megaphone} />
-      <Metric label="Sponsor active time" value={duration(t.sponsor_active_duration_ms)} detail="Measured time on opted-in viewable sponsor cards" icon={Megaphone} />
-      <Metric label="Comment-card viewability" value={t.comment_card_impressions ? ((t.comment_card_viewable_impressions / t.comment_card_impressions) * 100).toFixed(1) + '%' : '—'} detail="Viewable impressions ÷ opted-in impressions" icon={MessageCircle} />
-      <Metric label="Comment active time" value={t.comment_card_viewable_impressions ? duration(t.comment_card_active_duration_ms / t.comment_card_viewable_impressions) : '—'} detail="Average active time per opted-in viewable card" icon={MessageCircle} />
-      <Metric label="Discussion open rate" value={t.comment_card_impressions ? ((t.comment_card_opens / t.comment_card_impressions) * 100).toFixed(1) + '%' : '—'} detail="Opens ÷ opted-in Top Comments impressions" icon={MessageCircle} />
+      <Metric label="Topic viewability" value={t.topic_impressions ? ((t.topic_viewable_impressions / t.topic_impressions) * 100).toFixed(1) + '%' : '—'} detail="Viewable impressions ÷ impressions" icon={Activity} />
+      <Metric label="Topic completion rate" value={t.topic_impressions ? ((t.topic_completions / t.topic_impressions) * 100).toFixed(1) + '%' : '—'} detail="Completions ÷ impressions" icon={BookOpen} />
+      <Metric label="Sponsor click-through" value={t.sponsor_viewable_impressions ? ((t.sponsor_clicks / t.sponsor_viewable_impressions) * 100).toFixed(2) + '%' : '—'} detail="Clicks ÷ measured viewable impressions" icon={Megaphone} />
+      <Metric label="Sponsor active time" value={duration(t.sponsor_active_duration_ms)} detail="Measured time on viewable sponsor cards" icon={Megaphone} />
+      <Metric label="Comment-card viewability" value={t.comment_card_impressions ? ((t.comment_card_viewable_impressions / t.comment_card_impressions) * 100).toFixed(1) + '%' : '—'} detail="Viewable impressions ÷ impressions" icon={MessageCircle} />
+      <Metric label="Comment active time" value={t.comment_card_viewable_impressions ? duration(t.comment_card_active_duration_ms / t.comment_card_viewable_impressions) : '—'} detail="Average active time per viewable card" icon={MessageCircle} />
+      <Metric label="Discussion open rate" value={t.comment_card_impressions ? ((t.comment_card_opens / t.comment_card_impressions) * 100).toFixed(1) + '%' : '—'} detail="Opens ÷ Top Comments impressions" icon={MessageCircle} />
     </section>
 
     <DailyOverviewChart series={series} />
     <AnalyticsDeepDivePanel data={deepDive} />
 
     <section className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <Metric label="Unique signed-in viewers" value={number(t.unique_feed_viewers)} detail={'Distinct opted-in accounts · ' + number(t.unique_topic_viewers) + ' topic · ' + number(t.unique_sponsor_viewers) + ' sponsor · ' + number(t.unique_comment_viewers) + ' comment viewers'} icon={Users} />
+      <Metric label="Unique signed-in viewers" value={number(t.unique_feed_viewers)} detail={'Distinct accounts with measurement enabled · ' + number(t.unique_topic_viewers) + ' topic · ' + number(t.unique_sponsor_viewers) + ' sponsor · ' + number(t.unique_comment_viewers) + ' comment viewers'} icon={Users} />
       <Metric label="Topic likes" value={number(t.topic_likes)} detail="Topic likes created in this period" icon={Heart} />
       <Metric label="Bookmarks" value={number(t.bookmarks)} detail="Topic bookmarks created in this period" icon={BookOpen} />
       <Metric label="Completed topics" value={number(t.completed_topics)} detail="Topic completions recorded in this period" icon={CheckCircle2} />
@@ -176,18 +176,18 @@ export function AdminAnalyticsHub({ overview, period, section = 'overview', seri
       <Metric label="Top Comments opens" value={number(t.comment_card_opens)} detail="Discussion opens from a feed comment card" icon={MessageCircle} />
     </section>
     <section className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      <Metric label="Topic skip rate" value={t.topic_impressions ? ((t.topic_skips / t.topic_impressions) * 100).toFixed(1) + '%' : '—'} detail="Opted-in skips ÷ topic impressions" icon={Activity} />
-      <Metric label="Comment active time" value={t.comment_card_viewable_impressions ? duration(t.comment_card_active_duration_ms / t.comment_card_viewable_impressions) : '—'} detail="Average active time per opted-in viewable card" icon={MessageCircle} />
-      <Metric label="Discussion open rate" value={t.comment_card_impressions ? ((t.comment_card_opens / t.comment_card_impressions) * 100).toFixed(1) + '%' : '—'} detail="Opens ÷ opted-in Top Comments impressions" icon={MessageCircle} />
+      <Metric label="Topic skip rate" value={t.topic_impressions ? ((t.topic_skips / t.topic_impressions) * 100).toFixed(1) + '%' : '—'} detail="Measured skips ÷ topic impressions" icon={Activity} />
+      <Metric label="Comment active time" value={t.comment_card_viewable_impressions ? duration(t.comment_card_active_duration_ms / t.comment_card_viewable_impressions) : '—'} detail="Average active time per viewable card" icon={MessageCircle} />
+      <Metric label="Discussion open rate" value={t.comment_card_impressions ? ((t.comment_card_opens / t.comment_card_impressions) * 100).toFixed(1) + '%' : '—'} detail="Opens ÷ Top Comments impressions" icon={MessageCircle} />
     </section>
 
     <section className="mt-10 grid gap-5 lg:grid-cols-2">
       {(section === 'overview' || section === 'categories') && <SectionCard title="Categories" description="Compare category reach and topic coverage." count={number(t.category_count)} href={sectionHref('categories')} icon={BarChart3}>
-        {categories.map((item) => <EntityLink key={item.slug} href={`/categories/${encodeURIComponent(item.slug)}/analytics?period=${period}`} title={item.name} detail={number(item.topic_count) + ' topics'} metric={number(item.impressions) + ' opted-in impressions'} />)}
+        {categories.map((item) => <EntityLink key={item.slug} href={`/categories/${encodeURIComponent(item.slug)}/analytics?period=${period}`} title={item.name} detail={number(item.topic_count) + ' topics'} metric={number(item.impressions) + ' impressions'} />)}
         {categories.length === 0 && <p className="text-text-muted text-sm">No categories available.</p>}
       </SectionCard>}
       {(section === 'overview' || section === 'topics') && <SectionCard title="Topics" description="Inspect individual learning content and reading behaviour." count={number(t.topic_count)} href={sectionHref('topics')} icon={BookOpen}>
-        {topics.map((item) => <EntityLink key={item.id} href={`/topic/${encodeURIComponent(item.slug)}/analytics?period=${period}`} title={item.question} detail={item.category_slug} metric={number(item.impressions) + ' opted-in impressions'} />)}
+        {topics.map((item) => <EntityLink key={item.id} href={`/topic/${encodeURIComponent(item.slug)}/analytics?period=${period}`} title={item.question} detail={item.category_slug} metric={number(item.impressions) + ' impressions'} />)}
         {topics.length === 0 && <p className="text-text-muted text-sm">No topics available.</p>}
       </SectionCard>}
       {(section === 'overview' || section === 'sponsors') && <SectionCard title="Sponsors" description="Track paid delivery, viewability and campaign clicks." count={number(t.sponsor_count)} href={sectionHref('sponsors')} icon={Megaphone}>
@@ -195,12 +195,12 @@ export function AdminAnalyticsHub({ overview, period, section = 'overview', seri
         {sponsors.length === 0 && <p className="text-text-muted text-sm">No sponsors available.</p>}
       </SectionCard>}
       {(section === 'overview' || section === 'comments') && <SectionCard title="Comments" description="Measure Top Comments card exposure separately from likes and replies." count={number(t.comment_count)} href={sectionHref('comments')} icon={MessageCircle}>
-        {comments.map((item) => <EntityLink key={item.id} href={`/admin/analytics/comments/${item.id}?period=${period}`} title={item.topic_question ?? 'Comment #' + item.id} detail={number(item.likes) + ' likes · ' + number(item.replies) + ' replies'} metric={number(item.impressions) + ' opted-in impressions'} />)}
+        {comments.map((item) => <EntityLink key={item.id} href={`/admin/analytics/comments/${item.id}?period=${period}`} title={item.topic_question ?? 'Comment #' + item.id} detail={number(item.likes) + ' likes · ' + number(item.replies) + ' replies'} metric={number(item.impressions) + ' impressions'} />)}
         {comments.length === 0 && <p className="text-text-muted text-sm">No comments available.</p>}
       </SectionCard>}
     </section>
     <Card padding="md" className="mt-8"><p className="text-text-secondary text-sm">Measurement notes</p>
-      <p className="text-text-muted mt-2 text-xs leading-relaxed">Topic feed impressions, sponsor viewability/click events and Top Comments card exposures are separate opted-in event streams. Unique viewers count signed-in accounts only. Comment likes and replies are shown as community interactions and are not added to feed impressions. Comment-card exposure tracking begins when the new client instrumentation is deployed; historical exposure cannot be reconstructed.</p>
+      <p className="text-text-muted mt-2 text-xs leading-relaxed">Topic feed impressions, sponsor viewability/click events and Top Comments card exposures are separate consented event streams. Unique viewers count signed-in accounts only. Comment likes and replies are shown as community interactions and are not added to feed impressions. Comment-card exposure tracking begins when the new client instrumentation is deployed; historical exposure cannot be reconstructed.</p>
     </Card>
   </main>;
 }

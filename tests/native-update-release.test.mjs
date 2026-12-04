@@ -4,7 +4,7 @@ import test from 'node:test';
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 
-test('2.4.0 native release versions remain aligned across package, lockfiles and Android', async () => {
+test('2.5.0 native release versions remain aligned across package, lockfiles and Android', async () => {
   const [root, rootLock, electron, electronLock, gradle, releaseWorkflow] = await Promise.all([
     read('../package.json').then(JSON.parse),
     read('../package-lock.json').then(JSON.parse),
@@ -14,14 +14,14 @@ test('2.4.0 native release versions remain aligned across package, lockfiles and
     read('../.github/workflows/desktop-release.yml'),
   ]);
 
-  assert.equal(root.version, '2.4.0');
-  assert.equal(rootLock.version, '2.4.0');
-  assert.equal(rootLock.packages[''].version, '2.4.0');
-  assert.equal(electron.version, '2.4.0');
-  assert.equal(electronLock.version, '2.4.0');
-  assert.equal(electronLock.packages[''].version, '2.4.0');
-  assert.match(gradle, /versionCode \(System\.getenv\("ANDROID_VERSION_CODE"\)\?\.toInteger\(\) \?: 2004000\)/);
-  assert.match(gradle, /versionName \(System\.getenv\("CATHOSCROLL_VERSION"\)\?\.replaceFirst\(\/\^v\/, ''\) \?: "2\.4\.0"\)/);
+  assert.equal(root.version, '2.5.0');
+  assert.equal(rootLock.version, '2.5.0');
+  assert.equal(rootLock.packages[''].version, '2.5.0');
+  assert.equal(electron.version, '2.5.0');
+  assert.equal(electronLock.version, '2.5.0');
+  assert.equal(electronLock.packages[''].version, '2.5.0');
+  assert.match(gradle, /versionCode \(System\.getenv\("ANDROID_VERSION_CODE"\)\?\.toInteger\(\) \?: 2005000\)/);
+  assert.match(gradle, /versionName \(System\.getenv\("CATHOSCROLL_VERSION"\)\?\.replaceFirst\(\/\^v\/, ''\) \?: "2\.5\.0"\)/);
   assert.match(releaseWorkflow, /root\.version !== tagVersion/);
   assert.match(releaseWorkflow, /electron\.version !== tagVersion/);
   assert.match(releaseWorkflow, /major \* 1000000 \+ minor \* 1000 \+ patch/);
@@ -36,6 +36,12 @@ test('2.4.0 native release versions remain aligned across package, lockfiles and
   assert.match(releaseWorkflow, /git merge-base --is-ancestor/);
   assert.match(releaseWorkflow, /fetch-depth: 0/);
   assert.match(releaseWorkflow, /refs\/remotes\/origin\/main/);
+});
+
+test('README release instructions push the exact tag they create', async () => {
+  const readme = await read('../README.md');
+  assert.match(readme, /git tag -a v2\.5\.0 -m "CathoScroll v2\.5\.0"\s+git push origin v2\.5\.0/);
+  assert.doesNotMatch(readme, /git tag -a v2\.5\.0[\s\S]{0,100}git push origin v2\.4\.0/);
 });
 
 test('desktop updates use automatic delivery only on supported package formats', async () => {
@@ -72,7 +78,7 @@ test('Android update checker only offers a matching stable APK from the latest p
 
 test('release notes and download page document platform-specific update behaviour', async () => {
   const [notes, downloadContent] = await Promise.all([
-    read('../docs/releases/2.4.0.md'),
+    read('../docs/releases/2.5.0.md'),
     read('../src/components/download/DownloadContent.tsx'),
   ]);
   assert.match(notes, /Windows and Linux AppImage Electron builds use `electron-updater`/);

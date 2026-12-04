@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { AdminModerationHistoryControls } from '@/components/admin/AdminModerationHistoryControls';
 import { AdminAppealList } from '@/components/admin/AdminAppealList';
 import { AdminNavigation } from '@/components/admin/AdminNavigation';
 import { AdminReportListClient } from '@/components/admin/AdminReportListClient';
@@ -39,6 +40,8 @@ export default async function AdminPage() {
           </Link>
         </div>
       )}
+
+      <AdminModerationHistoryControls />
 
       <section className="mb-8 rounded-2xl border border-border bg-bg-card p-6 shadow-sm">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">

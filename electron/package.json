@@ -2,7 +2,7 @@
   "name": "cathoscroll-electron",
   "productName": "CathoScroll",
   "private": true,
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "Learn Catholic teaching one swipe at a time",
   "author": "Joshua Argent",
   "main": "build/main.js",
@@ -22,6 +22,11 @@
   "homepage": "https://www.cathoscroll.com",
   "overrides": {
     "minimatch@9.0.9": "11.0.8",
-    "minimatch@10.2.6": "11.0.8"
-  }
+    "minimatch@10.2.6": "11.0.8",
+    "tar": "8.1.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "desktopName": "com.joshuaargent.cathoscroll.desktop"
 }

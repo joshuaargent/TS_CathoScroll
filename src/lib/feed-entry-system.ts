@@ -31,6 +31,17 @@ export type OrderedFeedSequence<TTopic extends FeedTopicLike, TEntry> = {
 /**
  * Generic placement engine for the single ordered feed.
  *
+ * AQA-style pseudocode:
+ * validate unique rule IDs, positive intervals, priorities and initial cadence
+ * sort rules by priority, then stable ID
+ * FOR each topic in the supplied order:
+ *   append the topic entry
+ *   FOR each ordered rule:
+ *     advance its independent cadence modulo its interval
+ *     IF due, create its entry and append it when inventory exists
+ *   save a cadence snapshot for this topic boundary
+ * RETURN ordered boundaries and final cadence
+ *
  * Topics always remain in their supplied order. Card rules own their cadence,
  * inventory decision and priority; the engine owns deterministic ordering.
  * A missing inventory item consumes that rule's due boundary but creates no

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { ShieldCheck, Sparkles } from 'lucide-react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -343,7 +344,7 @@ export function PersonalizationAccountSection({ client }: { client: SupabaseClie
   }
 
   return (
-    <section id="personalization" className="mt-10 w-full scroll-mt-8">
+    <section id="personalization" className="mt-10 w-full scroll-mt-8 pb-16">
       <div className="border-border bg-bg-card rounded-2xl border p-5 shadow-sm sm:p-6">
         <div className="flex items-start gap-3">
           <span className="bg-accent-light text-accent rounded-xl p-3">
@@ -365,17 +366,14 @@ export function PersonalizationAccountSection({ client }: { client: SupabaseClie
               </span>
             </div>
             <p className="text-text-secondary mt-2 text-sm leading-relaxed">
-              Build a private interest profile to tailor your topic recommendations. This is optional and off until you enable it; your account actions and selected categories are used. Enabling Personalisation also enables Service improvement analytics, which remains enabled while Personalisation is active. Turn off Personalisation before withdrawing Service improvement.
+              Personalisation is optional and off by default. It uses your account actions and selected interests to tailor recommendations; enabling it also enables Service improvement analytics.
             </p>
           </div>
         </div>
 
         <div className="border-border bg-bg-secondary/30 mt-6 rounded-xl border p-4">
           <p className="font-semibold text-sm leading-relaxed">
-            I explicitly consent to CathoScroll using my account actions and selected interests to personalise my recommendations. Enabling Personalisation also enables Service improvement analytics, which remains enabled while Personalisation is active; turn off Personalisation before withdrawing that choice. While Personalisation is active, eligible reading signals (including views, reading duration, swipes and skips) may also inform recommendations. These signals may reveal religious or philosophical beliefs; they are used to rank content, not to label my beliefs.
-          </p>
-          <p className="text-text-muted mt-2 text-sm leading-relaxed">
-            Your recommendations use your explicit account actions and selected categories. Passive reading signals such as viewable impressions, reading time, swipes, skips and completions contribute only while Service improvement analytics is separately enabled too. The profile is private, never used for sponsor targeting, and can be deleted by withdrawing Personalisation consent.
+            I consent to using my activity, interests and reading signals to personalise recommendations; this also enables Service improvement analytics. <Link href="/privacy" className="text-accent underline">Privacy Policy</Link> · <Link href="/terms" className="text-accent underline">Terms</Link>
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             {!serviceImprovementEnabled && !status.enabled && (

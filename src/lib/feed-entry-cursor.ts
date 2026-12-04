@@ -17,6 +17,14 @@ export function findFeedEntryCursor<TEntry extends FeedEntryLike>(
   return index < 0 ? null : { key, index };
 }
 
+/**
+ * AQA-style pseudocode:
+ * find the current entry by its stable type/topic key
+ * IF missing: return no adjacent entry
+ * add +1 for next or -1 for previous
+ * IF that index exists: return the entry and its new stable cursor
+ * ELSE: return no adjacent entry
+ */
 export function getAdjacentFeedEntry<TEntry extends FeedEntryLike>(
   entries: readonly TEntry[],
   cursorKey: string,

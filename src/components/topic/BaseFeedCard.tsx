@@ -37,7 +37,7 @@ export function BaseFeedCard({
   className,
 }: BaseFeedCardProps) {
   return (
-    <div className={cn('flex h-full w-full flex-col px-6 py-6 md:px-8 md:py-8', className, cardClassName)}>
+    <div className={cn('flex h-full w-full flex-col px-6 pt-3 pb-6 md:px-8 md:pt-4 md:pb-8', className, cardClassName)}>
       {progress && <div className="shrink-0 pb-4">{progress}</div>}
       <div className="flex items-center justify-between">
         {header ?? (

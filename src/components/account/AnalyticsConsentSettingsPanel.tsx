@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
   analyticsConsentChangeEvent,
   analyticsConsentSyncEvent,
@@ -127,7 +128,7 @@ export function AnalyticsConsentSettingsPanel({
     <section id="analytics-choices" className="border-border mt-6 scroll-mt-8 border-t pt-5">
       <h3 className="font-semibold">Analytics choices</h3>
       <p className="text-text-muted mt-1 text-sm leading-relaxed">
-        Optional. Change these settings at any time. Sponsor delivery is unaffected.
+        Optional. Change anytime. <Link href="/privacy" className="text-accent underline">Details</Link>.
       </p>
 
       <div className="mt-4 space-y-3">
@@ -143,9 +144,9 @@ export function AnalyticsConsentSettingsPanel({
             className="accent-accent mt-1 h-4 w-4 shrink-0"
           />
           <span className="min-w-0">
-            <span className="text-text-primary block text-sm font-semibold">I explicitly consent to Service improvement analytics</span>
+            <span className="text-text-primary block text-sm font-semibold">Service improvement analytics</span>
             <span className="text-text-secondary mt-1 block text-sm leading-relaxed">
-              Measures account-linked topic/comment engagement and site performance. Aggregated results may inform shared topic ordering for all readers, without profiling you individually. Activity may reveal religious or philosophical interests. This choice must remain enabled while Personalisation is active; turn off Personalisation first to withdraw it. Passive reading signals inform recommendations while Personalisation is enabled.
+              Measure engagement and performance. <Link href="/privacy" className="text-accent underline">Details</Link>.
             </span>
           </span>
         </label>
@@ -162,9 +163,9 @@ export function AnalyticsConsentSettingsPanel({
             className="accent-accent mt-1 h-4 w-4 shrink-0"
           />
           <span className="min-w-0">
-            <span className="text-text-primary block text-sm font-semibold">I explicitly consent to Sponsor measurement</span>
+            <span className="text-text-primary block text-sm font-semibold">Sponsor measurement</span>
             <span className="text-text-secondary mt-1 block text-sm leading-relaxed">
-              Measures account-linked viewable sponsor placements, clicks on those placements and frequency. Placement context may reveal religious or philosophical interests. Sponsor placements still appear when this is off.
+              Measure sponsor views and clicks. <Link href="/privacy" className="text-accent underline">Details</Link>.
             </span>
           </span>
         </label>
@@ -172,7 +173,7 @@ export function AnalyticsConsentSettingsPanel({
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-text-muted text-xs">
-          {!personalizationStatusKnown ? 'Service improvement can be changed only after Personalisation status is confirmed. Sponsor measurement can still be changed or withdrawn.' : 'Enabling Personalisation automatically enables Service improvement analytics, which remains enabled while Personalisation is active. Turn off Personalisation before withdrawing it. Sponsor measurement remains separate.'}
+          {!personalizationStatusKnown ? 'Service improvement unlocks when Personalisation status loads. Sponsor measurement is separate.' : 'Personalisation also enables Service improvement. Sponsor measurement is separate.'}
         </p>
         <button
           type="button"

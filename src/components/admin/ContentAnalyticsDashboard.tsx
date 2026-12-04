@@ -95,10 +95,10 @@ function LineChart({ series }: { series: DailyContentAnalytics[] }) {
   }));
   return <div className="w-full">
     <div className="mb-4 flex flex-wrap gap-4 text-sm">
-      <span className="text-text-secondary inline-flex items-center gap-2"><span className="bg-accent h-2.5 w-2.5 rounded-full" /> Opted-in impressions</span>
-      <span className="text-text-secondary inline-flex items-center gap-2"><span className="bg-emerald-600 dark:bg-emerald-400 h-2.5 w-2.5 rounded-full" /> Opted-in viewable impressions</span>
+      <span className="text-text-secondary inline-flex items-center gap-2"><span className="bg-accent h-2.5 w-2.5 rounded-full" /> Impressions</span>
+      <span className="text-text-secondary inline-flex items-center gap-2"><span className="bg-emerald-600 dark:bg-emerald-400 h-2.5 w-2.5 rounded-full" /> Viewable impressions</span>
     </div>
-    <svg viewBox={`0 0 ${width} ${height}`} className="h-auto w-full overflow-visible" role="img" aria-label="Daily opted-in impressions and viewability">
+    <svg viewBox={`0 0 ${width} ${height}`} className="h-auto w-full overflow-visible" role="img" aria-label="Daily impressions and viewability">
       {gridValues.map((grid) => <g key={grid.fraction}>
         <line x1={padding.left} y1={grid.y} x2={width - padding.right} y2={grid.y} className="stroke-border" strokeDasharray="4 5" />
         <text x={padding.left - 10} y={grid.y + 4} textAnchor="end" className="fill-text-muted" fontSize="11">{formatNumber(grid.value)}</text>
@@ -161,13 +161,13 @@ export function ContentAnalyticsDashboard({
 
   const eventMetrics = [
     {
-      label: 'Opted-in impressions',
+      label: 'Impressions',
       value: hasTelemetry ? formatNumber(events.impressions) : '—',
       detail: 'Topic feed cards displayed',
       icon: BarChart3,
     },
     {
-      label: 'Opted-in viewable impressions',
+      label: 'Viewable impressions',
       value: hasTelemetry ? formatNumber(events.viewable_impressions) : '—',
       detail: 'At least 50% visible for one second',
       icon: Users,
@@ -320,7 +320,7 @@ export function ContentAnalyticsDashboard({
           <CardHeader>
             <CardTitle>Daily feed activity</CardTitle>
             <CardDescription>
-              event telemetry is retained for 180 days and includes only opted-in account-linked activity.
+              event telemetry is retained for 180 days and includes only account-linked activity.
             </CardDescription>
           </CardHeader>
           <CardContent className="pt-6">
@@ -331,7 +331,7 @@ export function ContentAnalyticsDashboard({
                 <BarChart3 className="text-text-muted mx-auto h-8 w-8" aria-hidden="true" />
                 <p className="text-text-primary mt-3 font-semibold">No feed activity to chart yet</p>
                 <p className="text-text-secondary mx-auto mt-1 max-w-xl text-sm">
-                  This chart includes only opted-in account-linked activity.
+                  This chart includes only account-linked activity.
                 </p>
               </div>
             )}
@@ -415,7 +415,7 @@ export function ContentAnalyticsDashboard({
                       </div>
                       <div className="text-text-muted mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
                         <span>
-                          {hasTelemetry ? formatNumber(topic.impressions) : '—'} opted-in impressions
+                          {hasTelemetry ? formatNumber(topic.impressions) : '—'} impressions
                         </span>
                         <span>{formatNumber(topic.likes)} likes</span>
                         <span>{formatNumber(topic.bookmarks)} bookmarks</span>

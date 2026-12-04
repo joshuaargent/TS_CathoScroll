@@ -26,12 +26,12 @@ function TrendChart({ kind, series }: { kind: 'sponsors' | 'comments'; series: R
   const chartHeight = height - padding.top - padding.bottom;
   const lines = kind === 'sponsors'
     ? [
-        { key: 'viewable_impressions', label: 'Opted-in viewable impressions', color: 'stroke-emerald-600 dark:stroke-emerald-400', dot: 'bg-emerald-600 dark:bg-emerald-400' },
-        { key: 'clicks', label: 'Opted-in clicks', color: 'stroke-sky-600 dark:stroke-sky-400', dot: 'bg-sky-600 dark:bg-sky-400' },
+        { key: 'viewable_impressions', label: 'Viewable impressions', color: 'stroke-emerald-600 dark:stroke-emerald-400', dot: 'bg-emerald-600 dark:bg-emerald-400' },
+        { key: 'clicks', label: 'Clicks', color: 'stroke-sky-600 dark:stroke-sky-400', dot: 'bg-sky-600 dark:bg-sky-400' },
       ]
     : [
-        { key: 'impressions', label: 'Opted-in impressions', color: 'stroke-accent', dot: 'bg-accent' },
-        { key: 'viewable_impressions', label: 'Opted-in viewable impressions', color: 'stroke-emerald-600 dark:stroke-emerald-400', dot: 'bg-emerald-600 dark:bg-emerald-400' },
+        { key: 'impressions', label: 'Impressions', color: 'stroke-accent', dot: 'bg-accent' },
+        { key: 'viewable_impressions', label: 'Viewable impressions', color: 'stroke-emerald-600 dark:stroke-emerald-400', dot: 'bg-emerald-600 dark:bg-emerald-400' },
       ];
   const values = series.flatMap((row) => lines.map((line) => Number(row[line.key] ?? 0)));
   const max = Math.max(1, ...values);
@@ -42,14 +42,14 @@ function TrendChart({ kind, series }: { kind: 'sponsors' | 'comments'; series: R
   }).join(' ');
   return <Card padding="lg" className="mt-8">
     <h2 className="text-xl font-bold">Daily performance</h2>
-    <p className="text-text-muted mt-1 text-sm">Daily opted-in account-linked activity across the selected reporting window.</p>
+    <p className="text-text-muted mt-1 text-sm">Daily account-linked activity across the selected reporting window.</p>
     <div className="mt-5 flex flex-wrap gap-4 text-xs">{lines.map((line) => <span key={line.key} className="text-text-secondary inline-flex items-center gap-2"><span className={'h-2.5 w-2.5 rounded-full ' + line.dot} />{line.label}</span>)}</div>
-    {series.length ? <svg viewBox={'0 0 ' + width + ' ' + height} className="mt-3 h-auto w-full" role="img" aria-label="Daily opted-in analytics trend">
+    {series.length ? <svg viewBox={'0 0 ' + width + ' ' + height} className="mt-3 h-auto w-full" role="img" aria-label="Daily analytics trend">
       {[0,0.5,1].map((fraction) => <g key={fraction}><line x1={padding.left} y1={padding.top+chartHeight*(1-fraction)} x2={width-padding.right} y2={padding.top+chartHeight*(1-fraction)} className="stroke-border" strokeDasharray="4 5" /><text x={padding.left-9} y={padding.top+chartHeight*(1-fraction)+4} textAnchor="end" className="fill-text-muted" fontSize="11">{fmt(Math.round(max*fraction))}</text></g>)}
       {lines.map((line) => <polyline key={line.key} points={points(line.key)} fill="none" className={line.color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />)}
       <text x={padding.left} y={height-8} className="fill-text-muted" fontSize="11">{String(series[0].event_date ?? '')}</text>
       <text x={width-padding.right} y={height-8} textAnchor="end" className="fill-text-muted" fontSize="11">{String(series[series.length-1].event_date ?? '')}</text>
-    </svg> : <p className="text-text-muted mt-6 text-sm">No opted-in analytics have been recorded in this period.</p>}
+    </svg> : <p className="text-text-muted mt-6 text-sm">No analytics have been recorded in this period.</p>}
   </Card>;
 }
 
@@ -114,13 +114,13 @@ export default async function AdminAnalyticsEntityPage({ params, searchParams }:
       <Link key={value} href={`/admin/analytics/${kind}/${id}?period=${value}`} className={`rounded-lg border px-4 py-2 text-sm ${period === value ? 'border-accent bg-accent-light text-accent font-semibold' : 'border-border text-text-secondary'}`}>{value}</Link>)}</div>
     <div className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {kind === 'sponsors' ? <>
-        <Metric label="Opted-in viewable impressions" value={fmt(totals.viewable_impressions)} detail="Signed-in users who enabled Sponsor measurement" />
-        <Metric label="Opted-in clicks" value={fmt(totals.clicks)} detail="Clicks on opted-in viewable sponsor placements" />
-        <Metric label="Opted-in active time" value={Math.round(Number(totals.active_duration_ms ?? 0) / 1000) + ' sec'} detail="Time on viewable sponsor placements" />
-        <Metric label="Active campaigns" value={fmt(totals.active_campaigns)} detail="Campaigns with opted-in measured activity" />
+        <Metric label="Viewable impressions" value={fmt(totals.viewable_impressions)} detail="Signed-in users who enabled Sponsor measurement" />
+        <Metric label="Clicks" value={fmt(totals.clicks)} detail="Clicks on measured viewable sponsor placements" />
+        <Metric label="Measured active time" value={Math.round(Number(totals.active_duration_ms ?? 0) / 1000) + ' sec'} detail="Time on viewable sponsor placements" />
+        <Metric label="Active campaigns" value={fmt(totals.active_campaigns)} detail="Campaigns with measured activity" />
       </> : <>
-        <Metric label="Opted-in card impressions" value={fmt(totals.impressions)} detail="Top Comments cards shown to opted-in signed-in users" />
-        <Metric label="Opted-in viewable" value={fmt(totals.viewable_impressions)} detail="At least 50% visible for one second" />
+        <Metric label="Measured card impressions" value={fmt(totals.impressions)} detail="Top Comments cards shown to signed-in users with measurement enabled" />
+        <Metric label="Measured viewable" value={fmt(totals.viewable_impressions)} detail="At least 50% visible for one second" />
         <Metric label="Active time" value={Math.round(Number(totals.active_duration_ms ?? 0) / 1000) + ' sec'} detail="Time while visible and active" />
         <Metric label="Discussion opens" value={fmt(totals.opens)} detail="Open-comment actions" />
         <Metric label="Skips" value={fmt(totals.skips)} detail="Cards left before meaningful viewing time" />
@@ -131,7 +131,7 @@ export default async function AdminAnalyticsEntityPage({ params, searchParams }:
     {kind === 'sponsors' && <Card padding="lg" className="mt-8"><h2 className="text-xl font-bold">Campaigns</h2><p className="text-text-muted mt-1 text-sm">Campaigns belonging to this sponsor.</p><div className="mt-4 divide-border divide-y">{campaigns.map((campaign) => <div key={campaign.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><span className="text-text-primary text-sm font-semibold">{campaign.name}</span><Badge variant="outline">{campaign.status}</Badge></div>)}</div>{campaigns.length === 0 && <p className="text-text-muted mt-4 text-sm">No campaigns are associated with this sponsor.</p>}</Card>}
     <Card padding="lg" className="mt-8"><h2 className="text-xl font-bold">Daily activity</h2>
       <p className="text-text-muted mt-1 text-sm">Daily aggregate rows for the selected reporting period.</p>
-      {series.length ? <div className="mt-4 divide-border divide-y">{series.map((row, index) => <div key={String(row.event_date ?? index)} className="flex flex-wrap justify-between gap-3 py-3 text-sm"><span className="text-text-secondary">{String(row.event_date ?? '')}</span><span className="text-text-primary tabular-nums">{kind === 'sponsors' ? fmt(row.viewable_impressions) + ' measured viewable · ' + fmt(row.clicks) + ' clicks' : fmt(row.impressions) + ' impressions · ' + fmt(row.viewable_impressions) + ' viewable'}</span></div>)}</div> : <p className="text-text-muted mt-5 text-sm">No opted-in analytics have been recorded for this item in the selected period.</p>}
+      {series.length ? <div className="mt-4 divide-border divide-y">{series.map((row, index) => <div key={String(row.event_date ?? index)} className="flex flex-wrap justify-between gap-3 py-3 text-sm"><span className="text-text-secondary">{String(row.event_date ?? '')}</span><span className="text-text-primary tabular-nums">{kind === 'sponsors' ? fmt(row.viewable_impressions) + ' measured viewable · ' + fmt(row.clicks) + ' clicks' : fmt(row.impressions) + ' impressions · ' + fmt(row.viewable_impressions) + ' viewable'}</span></div>)}</div> : <p className="text-text-muted mt-5 text-sm">No analytics have been recorded for this item in the selected period.</p>}
     </Card>
     <p className="text-text-muted mt-6 text-xs">No user identifiers or raw event records are exposed on this page.</p>
   </main>;

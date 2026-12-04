@@ -12,6 +12,7 @@ export interface RecommendationCursor {
   last: string | null;
   streak: number;
   includeCompleted: boolean;
+  personalizationModelVersion?: string | null;
 }
 
 export interface RecommendationPage {

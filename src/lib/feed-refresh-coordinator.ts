@@ -9,6 +9,16 @@ export interface FeedRefreshCoordinator {
 /**
  * Coalesces overlapping refreshes and rate-limits ordinary foreground refreshes.
  * A reconnect during an in-flight failed request schedules exactly one immediate retry.
+ *
+ * AQA-style pseudocode:
+ * IF disposed: stop
+ * IF a request is active: mark one forced retry when reconnecting; reuse active request
+ * ELSE IF ordinary request is inside cooldown: stop
+ * run task and treat thrown errors as failure
+ * when complete, clear active request
+ * IF a reconnect was queued and the task failed: clear cooldown and retry once
+ *
+ * The retry flag is cleared before starting the retry, so repeated reconnects cannot queue a chain.
  */
 export function createFeedRefreshCoordinator(
   task: FeedRefreshTask,

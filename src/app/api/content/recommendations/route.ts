@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { getRecommendationPage } from '@/lib/recommendations-server';
+import { isRecommendationCursor } from '@/lib/recommendation-cursor';
 import { getAuthenticatedUserFromRequest, isSameOriginOrNativeRequest, nativeApiCorsHeaders } from '@/lib/supabase/admin';
 import { readBoundedJson } from '@/lib/http/read-json';
 import { checkApiRateLimit, rateLimitResponseHeaders } from '@/lib/security/api-rate-limit';
@@ -29,23 +30,28 @@ export async function POST(request: Request) {
     return respond(request, { error: 'Sign in to load recommendations.' }, 401);
   }
 
-  const parsed = await readBoundedJson(request, 2048);
+  const parsed = await readBoundedJson(request, 65_536);
   if (!parsed.ok) {
     return respond(request, { error: parsed.error }, parsed.status);
   }
   const body = parsed.value;
 
-  if (!body || typeof body !== 'object') {
-    return respond(request, { error: 'Invalid recommendation cursor.' }, 400);
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return respond(request, { error: 'Invalid recommendation request.' }, 400);
   }
   const cursorValue = 'cursor' in body ? body.cursor : null;
   if (
     cursorValue !== null &&
-    (typeof cursorValue !== 'string' || cursorValue.length < 1 || cursorValue.length > 512)
+    (
+      !isRecommendationCursor(cursorValue) ||
+      cursorValue.userId !== user.id
+    )
   ) {
     return respond(request, { error: 'Invalid recommendation cursor.' }, 400);
   }
-  const cursor: string | null = typeof cursorValue === 'string' ? cursorValue : null;
+  // The database RPC repeats this validation and remains authoritative for
+  // account binding, category keysets and current personalization settings.
+  const cursor = cursorValue;
 
   const rateLimit = await checkApiRateLimit({
     scope: 'recommendations:user',
