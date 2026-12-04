@@ -210,7 +210,7 @@ Create and push an annotated version tag from the merged `main` commit. For exam
 git checkout main
 git pull origin main
 git tag -a v2.5.0 -m "CathoScroll v2.5.0"
-git push origin v2.4.0
+git push origin v2.5.0
 ```
 
 The tag push starts the release workflow. Do not create a separate manual release or upload build files yourself; the workflow creates/updates the GitHub release and publishes it after the platform builds and asset checks succeed. The workflow generates GitHub release notes automatically from the changes since the previous release.
