@@ -304,15 +304,15 @@ a:hover {
  * different component structures. The native shell applies this same
  * first-child margin reset to each .container.py-12 inside .native-content.
  *
- * The website navbar reserves 4rem before the route content; each page
- * container contributes 3rem of top padding. Route-specific mt-* classes on
- * the first content block must not add another offset.
+ * The website navbar reserves 4rem before route content. The website then
+ * applies a deliberate 6rem title offset so page headings sit lower than the
+ * default container padding. Route-specific mt-* classes must not compound it.
  *
  * Native styling remains owned by native/style.css.
  */
 html:not(.native-app) body main.flex-1 .container.py-12 {
-  /* The web shell needs a full 72px content offset below the 64px fixed navbar. */
-  padding-top: 4.5rem !important;
+  /* Keep a clear 96px gap below the fixed navbar before the page heading. */
+  padding-top: 6rem !important;
 }
 
 html:not(.native-app) body main.flex-1 .container.py-12 > :first-child {
