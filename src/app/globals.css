@@ -296,6 +296,20 @@ a:hover {
   padding-right: 1rem;
 }
 
+/*
+ * Keep page-level headings at one consistent vertical position on mobile,
+ * desktop, and native shells. NavbarView supplies the shared 4rem navbar
+ * spacer; this fixes the content offset at 3rem and removes page-specific
+ * mt-8/mt-12/mt-16 offsets from the first heading block.
+ */
+:is(main, div).container:has(> :first-child h1) {
+  padding-top: 3rem !important;
+}
+
+:is(main, div).container > :first-child:has(h1) {
+  margin-block-start: 0 !important;
+}
+
 @media (min-width: 640px) {
   .container {
     padding-left: 1.5rem;
