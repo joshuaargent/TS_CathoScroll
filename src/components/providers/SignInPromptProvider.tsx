@@ -6,7 +6,7 @@ import { X } from 'lucide-react';
 
 import { Button } from '@/components/ui/Button';
 
-type SignInPrompt = { action: string; returnTo: string };
+type SignInPrompt = { action: string };
 const SignInPromptContext = createContext<((action: string) => void) | null>(null);
 
 function SignInDialog({ prompt, onDismiss }: { prompt: SignInPrompt; onDismiss: () => void }) {
@@ -46,11 +46,7 @@ function SignInDialog({ prompt, onDismiss }: { prompt: SignInPrompt; onDismiss: 
         Sign in to {prompt.action} and keep your activity linked to your account.
       </p>
       <Button asChild className="mt-6 w-full">
-        <Link
-          href={`/signin?next=${encodeURIComponent(prompt.returnTo)}`}
-          onClick={onDismiss}
-          style={{ color: 'var(--color-bg-primary)' }}
-        >
+        <Link href="/signin" onClick={onDismiss} style={{ color: 'var(--color-bg-primary)' }}>
           Sign in
         </Link>
       </Button>
@@ -62,10 +58,7 @@ export function SignInPromptProvider({ children }: { children: React.ReactNode }
   const [prompt, setPrompt] = useState<SignInPrompt | null>(null);
 
   function requestSignIn(action: string) {
-    setPrompt({
-      action,
-      returnTo: `${window.location.pathname}${window.location.search}${window.location.hash}`,
-    });
+    setPrompt({ action });
   }
 
   return (

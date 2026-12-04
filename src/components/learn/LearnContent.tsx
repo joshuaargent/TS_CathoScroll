@@ -3,7 +3,7 @@ import { Badge } from '@/components/ui/Badge';
 export function LearnContent() {
   return (
     <div className="container py-12">
-      <div className="mt-16 mb-16">
+      <div className="mb-16">
         <h1 className="text-5xl font-extrabold md:text-7xl">Learn</h1>
 
         <p className="text-text-secondary mt-6 max-w-3xl text-xl">

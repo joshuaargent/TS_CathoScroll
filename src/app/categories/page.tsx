@@ -80,7 +80,7 @@ export default function CategoriesPage() {
 
   return (
     <main className="container py-12">
-      <div className="mt-8 mb-16">
+      <div className="mb-16">
         <h1 className="text-5xl font-extrabold md:text-7xl">Categories</h1>
         <p className="text-text-secondary mt-4 text-lg">Browse the Catholic faith by topic.</p>
         <Suspense fallback={<CategoriesCountSkeleton />}>

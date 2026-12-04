@@ -296,6 +296,34 @@ a:hover {
   padding-right: 1rem;
 }
 
+/*
+ * Match the native shell's page-container spacing on every website route.
+ *
+ * Do not depend on the exact number of wrapper elements between the app shell
+ * and a page container: authentication, marketing, and catalogue routes use
+ * different component structures. The native shell applies this same
+ * first-child margin reset to each .container.py-12 inside .native-content.
+ *
+ * The website navbar reserves 4rem before route content. The website then
+ * applies a deliberate 6rem title offset so page headings sit lower than the
+ * default container padding. Route-specific mt-* classes must not compound it.
+ *
+ * Native styling remains owned by native/style.css.
+ */
+html:not(.native-app) body main.flex-1 .container.py-12 {
+  /* Keep a clear 96px gap below the fixed navbar before the page heading. */
+  padding-top: 6rem !important;
+}
+
+html:not(.native-app) body main.flex-1 .container.py-12 > :first-child {
+  margin-top: 0 !important;
+}
+
+/* Contact uses PageHeader's own top padding rather than a margin wrapper. */
+html:not(.native-app) body main.flex-1 .container.py-12 > header.py-12 {
+  padding-top: 0 !important;
+}
+
 @media (min-width: 640px) {
   .container {
     padding-left: 1.5rem;

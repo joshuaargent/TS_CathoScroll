@@ -67,3 +67,19 @@ test('ordered cursor traversal is shared by feed navigation', () => {
   assert.match(cursor, /export function getAdjacentFeedEntry/);
   assert.match(cursor, /export function reconcileFeedEntryCursor/);
 });
+
+test('interstitial-to-topic navigation activates the exact adjacent topic after reverse traversal', () => {
+  const activation = core.match(/const activateFeedEntry = async \([\s\S]*?\n  const loadSponsorEntry = async/);
+  assert.ok(activation, 'feed entry activation function must exist');
+  assert.match(activation[0], /if \(entry\.type === 'topic'\)/);
+  assert.match(activation[0], /setTopicIndex\(index\)/);
+  assert.match(activation[0], /targetBoundaryIndex/);
+  assert.match(core, /await activateFeedEntry\(adjacent\.entry, direction, entries\)/);
+  const navigation = core.match(/const navigateFeedEntry = async[\s\S]*?\n  const nextTopic =/);
+  assert.ok(navigation, 'single feed-entry navigation function must exist');
+  assert.doesNotMatch(
+    navigation[0],
+    /if \(adjacent\.entry\.type === 'topic'\)[\s\S]*?advanceToNextTopic\(\)/,
+    'an adjacent topic must not be reached by incrementing a potentially stale topic index'
+  );
+});

@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+
+const read = (path) => readFile(new URL('../' + path, import.meta.url), 'utf8');
+
+test('report review undo and redo controls appear directly beneath the latest reports heading and privacy note', async () => {
+  const page = await read('src/app/admin/page.tsx');
+  const heading = page.indexOf('<h2 className="text-2xl font-bold">Latest comment reports</h2>');
+  const privacyNote = page.indexOf('Reporter identities are visible only here.', heading);
+  const controls = page.indexOf('<AdminModerationHistoryControls />', heading);
+  const reportList = page.indexOf('<AdminReportListClient', heading);
+
+  assert.ok(heading >= 0);
+  assert.ok(privacyNote > heading);
+  assert.ok(controls > privacyNote);
+  assert.ok(reportList > controls);
+  assert.ok(page.indexOf('<AdminModerationHistoryControls />') === controls, 'controls must not appear above the reports section');
+
+  const component = await read('src/components/admin/AdminModerationHistoryControls.tsx');
+  assert.match(component, /Undo latest report review/);
+  assert.match(component, /Redo report review/);
+  assert.match(component, /Undo\/redo applies to your report-review actions only/);
+  assert.match(component, /There is no report review to redo\./);
+});
+
+test('ordinary sign-in prompts lead to the account page while protected-route redirects remain supported', async () => {
+  const prompt = await read('src/components/providers/SignInPromptProvider.tsx');
+  const signInPage = await read('src/app/signin/page.tsx');
+
+  assert.match(prompt, /<Link href="\/signin"/);
+  assert.doesNotMatch(prompt, /returnTo|\?next=/);
+  assert.match(signInPage, /requestedPath/);
+  assert.match(signInPage, /: '\/account'/);
+  assert.match(signInPage, /window\.location\.replace\(destination\)/);
+  assert.doesNotMatch(signInPage, /router\.replace/);
+});
