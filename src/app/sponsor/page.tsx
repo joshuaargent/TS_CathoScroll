@@ -89,7 +89,7 @@ export default async function SponsorPortalPage() {
 
   return (
     <main className="container py-12">
-      <div className="">
+      <div>
         <p className="text-accent text-sm font-semibold tracking-wider uppercase">Partner area</p>
         <h1 className="text-4xl font-extrabold md:text-5xl">Sponsor portal</h1>
         <p className="text-text-secondary mt-4 max-w-3xl">
