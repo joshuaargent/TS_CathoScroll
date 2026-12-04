@@ -311,7 +311,8 @@ a:hover {
  * Native styling remains owned by native/style.css.
  */
 html:not(.native-app) body main.flex-1 .container.py-12 {
-  padding-top: 3rem !important;
+  /* The web shell needs a full 72px content offset below the 64px fixed navbar. */
+  padding-top: 4.5rem !important;
 }
 
 html:not(.native-app) body main.flex-1 .container.py-12 > :first-child {
