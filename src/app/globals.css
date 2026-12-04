@@ -297,21 +297,28 @@ a:hover {
 }
 
 /*
- * Mirror the native shell's page-title offset without changing native styles.
- * NavbarView contributes its existing 4rem spacer; page containers contribute
- * the same 3rem top padding as native .container.py-12. Reset only the first
- * content block's top margin, matching native/style.css exactly.
+ * Match the native page-title offset across both supported website page
+ * structures: pages whose own <main> is the padded container, and pages whose
+ * page component renders a padded container inside its <main>.
+ *
+ * NavbarView contributes the shared 4rem spacer. The page container then
+ * contributes 3rem of top padding. Remove the heading wrapper's route-specific
+ * mt-* class so it cannot add a second, inconsistent offset.
+ *
+ * Keep every rule website-only: native/style.css owns native title spacing.
  */
-html:not(.native-app) body > main.flex-1 > .container.py-12 {
+html:not(.native-app) body > main.flex-1 > main.container.py-12,
+html:not(.native-app) body > main.flex-1 > main > .container.py-12 {
   padding-top: 3rem !important;
 }
 
-html:not(.native-app) body > main.flex-1 > .container.py-12 > :first-child {
+html:not(.native-app) body > main.flex-1 > main.container.py-12 > :first-child,
+html:not(.native-app) body > main.flex-1 > main > .container.py-12 > :first-child {
   margin-top: 0 !important;
 }
 
 /* Contact uses PageHeader's own top padding rather than a margin wrapper. */
-html:not(.native-app) body > main.flex-1 > .container.py-12 > header.py-12 {
+html:not(.native-app) body > main.flex-1 > main.container.py-12 > header.py-12 {
   padding-top: 0 !important;
 }
 
