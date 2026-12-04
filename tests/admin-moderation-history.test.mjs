@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-const [upgrade, bootstrap] = await Promise.all([
+const [upgrade, bootstrap, route] = await Promise.all([
   readFile(new URL('../docs/cathoscroll-production-upgrade-moderation-undo-redo.sql', import.meta.url), 'utf8'),
   readFile(new URL('../docs/cathoscroll-database-bootstrap.sql', import.meta.url), 'utf8'),
+  readFile(new URL('../src/app/api/admin/moderation-history/route.ts', import.meta.url), 'utf8'),
 ]);
 
 function extractLastFunction(source, signature) {
@@ -75,4 +76,24 @@ test('moderation history preserves audit identifiers without blocking account de
   assert.match(upgrade, /DROP CONSTRAINT IF EXISTS admin_moderation_history_actor_user_id_fkey/);
   assert.match(upgrade, /DROP CONSTRAINT IF EXISTS admin_moderation_history_undone_by_fkey/);
   assert.match(upgrade, /DROP CONSTRAINT IF EXISTS admin_moderation_history_redone_by_fkey/);
+});
+
+test('moderation history is isolated by the authenticated administrator identity', () => {
+  const review = extractLastFunction(upgrade, 'CREATE OR REPLACE FUNCTION public.admin_review_comment_report(');
+  const history = extractLastFunction(upgrade, 'CREATE OR REPLACE FUNCTION public.admin_undo_redo_comment_report(');
+
+  assert.match(review, /reviewer_user_id IS NULL OR NOT EXISTS[\\s\\S]*?admin_users WHERE user_id = reviewer_user_id/);
+  assert.match(review, /hashtextextended\\(reviewer_user_id::text, 0\\)/);
+  assert.match(review, /WHERE actor_user_id = reviewer_user_id AND undone_at IS NOT NULL/);
+  assert.match(review, /VALUES\\s*\\(\\s*reviewer_user_id,/);
+
+  assert.match(history, /p_actor_user_id IS NULL OR NOT EXISTS[\\s\\S]*?admin_users WHERE user_id = p_actor_user_id/);
+  assert.match(history, /hashtextextended\\(p_actor_user_id::text, 0\\)/);
+  assert.equal((history.match(/WHERE actor_user_id = p_actor_user_id/g) ?? []).length, 2);
+  assert.match(history, /undone_by = p_actor_user_id/);
+  assert.match(history, /redone_by = p_actor_user_id/);
+
+  assert.match(route, /getAdminSessionFromRequest\\(request\\)/);
+  assert.match(route, /p_actor_user_id: user\\.id/);
+  assert.doesNotMatch(route, /p_actor_user_id:\\s*parsed\\.value/);
 });
