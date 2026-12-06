@@ -302,7 +302,7 @@ a:hover {
  * Do not depend on the exact number of wrapper elements between the app shell
  * and a page container: authentication, marketing, and catalogue routes use
  * different component structures. The native shell applies this same
- * first-child margin reset to each .container.py-12 inside .native-content.
+ * first-child margin reset to each padded page container inside .native-content.
  *
  * The website navbar reserves 4rem before route content. The website then
  * applies a deliberate 7rem title offset so page headings sit lower than the
