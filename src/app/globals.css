@@ -310,7 +310,7 @@ a:hover {
  *
  * Native styling remains owned by native/style.css.
  */
-html:not(.native-app) body main.flex-1 .container.py-12 {
+html:not(.native-app) body main.flex-1 .container.py-12:not(.search-page-container) {
   /* Keep a clear 112px gap below the fixed navbar before the page heading. */
   padding-top: 7rem !important;
 }
