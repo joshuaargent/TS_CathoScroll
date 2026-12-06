@@ -65,7 +65,7 @@ test('website page headers use the native container offset across route structur
   }
 
   // Contact uses PageHeader's own vertical padding inside the page container.
-  assert.match(styles, /\.container\.py-12 > header\.py-12\s*\{\s*padding-top: 0 !important;/);
+  assert.match(styles, /\.container:is\(\.py-12, \.pt-12\) > header\.py-12\s*\{\s*padding-top: 0 !important;/);
 
   assert.ok(nativeStyles.includes('.native-content > .container.py-12 > :first-child'));
   assert.ok(nativeStyles.includes('.native-content > .container.py-12 > header.py-12'));
