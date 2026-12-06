@@ -310,17 +310,17 @@ a:hover {
  *
  * Native styling remains owned by native/style.css.
  */
-html:not(.native-app) body main.flex-1 .container.py-12:not(.search-page-container) {
+html:not(.native-app) body main.flex-1 .container:is(.py-12, .pt-12) {
   /* Keep a clear 112px gap below the fixed navbar before the page heading. */
   padding-top: 7rem !important;
 }
 
-html:not(.native-app) body main.flex-1 .container.py-12 > :first-child {
+html:not(.native-app) body main.flex-1 .container:is(.py-12, .pt-12) > :first-child {
   margin-top: 0 !important;
 }
 
 /* Contact uses PageHeader's own top padding rather than a margin wrapper. */
-html:not(.native-app) body main.flex-1 .container.py-12 > header.py-12 {
+html:not(.native-app) body main.flex-1 .container:is(.py-12, .pt-12) > header.py-12 {
   padding-top: 0 !important;
 }
 
