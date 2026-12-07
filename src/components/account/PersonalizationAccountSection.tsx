@@ -387,7 +387,7 @@ export function PersonalizationAccountSection({ client }: { client: SupabaseClie
               disabled={loading || saving || savingInterests || !personalizationStatusKnown || status.enabled || Boolean(error)}
               onClick={() => void updateConsent(true)}
             >
-              {saving && !status.enabled ? 'Saving…' : 'I explicitly consent — enable personalisation'}
+              {saving && !status.enabled ? 'Saving…' : 'I explicitly consent - enable personalisation'}
             </Button>
             <Button
               type="button"
@@ -445,11 +445,11 @@ export function PersonalizationAccountSection({ client }: { client: SupabaseClie
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
           <div className="bg-bg-secondary/60 rounded-xl p-4">
             <p className="text-text-muted text-xs font-medium uppercase tracking-wide">Topic interests stored</p>
-            <p className="mt-2 text-2xl font-bold tabular-nums">{loading || !categoryInterestsLoaded ? '—' : status.topic_interests}</p>
+            <p className="mt-2 text-2xl font-bold tabular-nums">{loading || !categoryInterestsLoaded ? '-' : status.topic_interests}</p>
           </div>
           <div className="bg-bg-secondary/60 rounded-xl p-4">
             <p className="text-text-muted text-xs font-medium uppercase tracking-wide">Category interests stored</p>
-            <p className="mt-2 text-2xl font-bold tabular-nums">{loading || !categoryInterestsLoaded ? '—' : status.category_interests}</p>
+            <p className="mt-2 text-2xl font-bold tabular-nums">{loading || !categoryInterestsLoaded ? '-' : status.category_interests}</p>
           </div>
         </div>
 
