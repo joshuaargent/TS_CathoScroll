@@ -21,9 +21,9 @@ test('website page headers use the native container offset across route structur
   // Route content is nested under the flex app shell, but individual pages
   // introduce different numbers of main/component wrappers. The selector
   // must therefore target padded containers by ancestry, not exact depth.
-  assert.match(styles, /html:not\(\.native-app\) body main\.flex-1 \.container:is\(\.py-12, \.pt-12\)/);
+  assert.match(styles, /html:not\(\.native-app\) body \.container:is\(\.py-12, \.pt-12\)/);
   assert.match(styles, /padding-top: 7rem !important;/);
-  assert.match(styles, /html:not\(\.native-app\) body main\.flex-1 \.container:is\(\.py-12, \.pt-12\) > :first-child\s*\{\s*margin-top: 0 !important;/);
+  assert.match(styles, /html:not\(\.native-app\) body \.container:is\(\.py-12, \.pt-12\) > :first-child\s*\{\s*margin-top: 0 !important;/);
 
   const [search, categories, signin, signup, download, learn] = await Promise.all([
     read('src/app/search/page.tsx'),
