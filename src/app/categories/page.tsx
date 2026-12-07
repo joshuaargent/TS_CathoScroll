@@ -79,7 +79,7 @@ export default function CategoriesPage() {
   const topicCountPromise = getPublishedTopicCount();
 
   return (
-    <main className="container py-12">
+    <div className="container py-12">
       <div className="mb-16">
         <h1 className="text-5xl font-extrabold md:text-7xl">Categories</h1>
         <p className="text-text-secondary mt-4 text-lg">Browse the Catholic faith by topic.</p>
@@ -103,6 +103,6 @@ export default function CategoriesPage() {
           Explore the Feed →
         </Link>
       </section>
-    </main>
+    </div>
   );
 }
