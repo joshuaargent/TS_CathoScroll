@@ -58,6 +58,30 @@ export interface ActivityPushResult {
   deferred: boolean;
 }
 
+/**
+ * Coordinates the durable offline activity outbox and account activity inbox.
+ *
+ * AQA-style pseudocode - PUSH:
+ * REQUIRE the account store is bootstrapped and no sync is already running
+ * WHILE the operation limit has not been reached:
+ *   read the next ordered operations (up to 100 when batching is supported)
+ *   send them and validate every receipt against operation ID and account ID
+ *   acknowledge applied operations; reject unavailable topics permanently
+ *   stop without acknowledging a rate-limited operation
+ * RETURN the number sent and whether the queue was deferred
+ *
+ * AQA-style pseudocode - PULL:
+ * REQUIRE the account store is bootstrapped and no sync is already running
+ * REPEAT up to the page limit:
+ *   read the saved account cursor and request the next page
+ *   validate account ownership and page structure
+ *   apply the page transactionally to the local store
+ *   stop when the server reports no further page
+ *
+ * Both directions share one in-flight guard so push and pull cannot interleave.
+ * Server operation IDs make retries idempotent; local acknowledgements are
+ * written only after a matching server receipt has been validated.
+ */
 export class OfflineActivitySync {
   private running: Promise<number | ActivityPushResult> | null = null;
 
