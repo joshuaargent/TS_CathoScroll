@@ -1,8 +1,8 @@
 # Dependency audit exceptions
 
-## GHSA-fc5q-39xc-vjpf — picomatch ReDoS
+## GHSA-fc5q-39xc-vjpf - picomatch ReDoS
 
-High severity — accepted temporarily
+High severity - accepted temporarily
 
 As of 18 November 2026, GitHub's advisory reports picomatch versions through 4.0.7 as affected by a regular-expression denial-of-service condition involving repeated single-branch extglobs. The advisory does not publish a patched version. The current dependency trees include picomatch transitively through build and lint tooling, including Next PWA/Workbox, Vite and TypeScript ESLint.
 
