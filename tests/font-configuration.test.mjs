@@ -9,6 +9,6 @@ const [fontConfig, globalStyles] = await Promise.all([
 
 test('JetBrains Mono uses a distinct Next.js font variable and Tailwind token', () => {
   assert.match(fontConfig, /variable: '--font-jetbrains-mono'/);
-  assert.match(globalStyles, /--font-mono: var\\(--font-jetbrains-mono\\), monospace;/);
-  assert.doesNotMatch(globalStyles, /--font-mono: var\\(--font-mono\\)/);
+  assert.match(globalStyles, /--font-mono: var\(--font-jetbrains-mono\), monospace;/);
+  assert.doesNotMatch(globalStyles, /--font-mono: var\(--font-mono\)/);
 });
