@@ -1,6 +1,6 @@
 # CathoScroll analytics data protection impact assessment
 
-**Working DPIA — controller approval required**
+**Working DPIA - controller approval required**
 
 This is not a legal opinion.
 
