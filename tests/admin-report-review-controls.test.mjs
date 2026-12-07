@@ -22,6 +22,7 @@ test('report review undo and redo controls appear directly beneath the latest re
   assert.match(component, /Redo report review/);
   assert.match(component, /Undo\/redo applies to your report-review actions only/);
   assert.match(component, /There is no report review to redo\./);
+  assert.match(component, /className="mt-4 mb-6"/);
 });
 
 test('ordinary sign-in prompts lead to the account page while protected-route redirects remain supported', async () => {
