@@ -9,6 +9,21 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * passed to the database. The RPC remains authoritative for account binding
  * and repeats the full validation before using any cursor values.
  */
+/**
+ * Validate the untrusted continuation cursor before it reaches the RPC.
+ *
+ * AQA-style pseudocode:
+ * REQUIRE a plain object within the 64 KB serialized-size limit
+ * CHECK the account ID, page state and optional model version
+ * FOR each category cursor:
+ *   validate its slug, weight, served count and keyset pair
+ *   reject duplicate category slugs or values outside their bounds
+ * RETURN true only when every field satisfies the cursor contract
+ *
+ * The Set provides expected O(1) duplicate checks, making validation O(C)
+ * time and O(C) additional space for C category entries. The RPC repeats
+ * authoritative validation and binds the cursor to auth.uid().
+ */
 export function isRecommendationCursor(value: unknown): value is RecommendationCursor {
   if (!isRecord(value)) return false;
 
