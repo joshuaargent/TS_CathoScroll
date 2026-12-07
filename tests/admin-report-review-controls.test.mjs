@@ -35,3 +35,16 @@ test('ordinary sign-in prompts lead to the account page while protected-route re
   assert.match(signInPage, /window\.location\.replace\(destination\)/);
   assert.doesNotMatch(signInPage, /router\.replace/);
 });
+
+
+test('download and notification navbar icons inherit theme-aware text colours', async () => {
+  const navbar = await read('src/components/layout/NavbarView.tsx');
+  const notification = await read('src/components/notifications/NotificationBellLink.tsx');
+
+  assert.match(navbar, /<Download className="text-text-primary h-5 w-5" \/>/);
+  assert.match(navbar, /font-medium text-text-primary transition-colors/);
+  assert.match(navbar, /!text-text-primary transition-colors/);
+  assert.doesNotMatch(navbar, /<Download className="[^"]*text-white/);
+  assert.doesNotMatch(navbar, /font-medium text-white transition-colors/);
+  assert.match(notification, /<Bell className="text-text-primary h-5 w-5" aria-hidden="true" \/>/);
+});
