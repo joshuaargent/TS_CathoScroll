@@ -11,7 +11,7 @@ export type AnalyticsDeepDiveData = {
 };
 
 const fmt = (value: number) => new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 }).format(value);
-const pct = (numerator: number, denominator: number) => denominator > 0 ? (numerator / denominator * 100).toFixed(1) + '%' : '—';
+const pct = (numerator: number, denominator: number) => denominator > 0 ? (numerator / denominator * 100).toFixed(1) + '%' : '-';
 
 function Stat({ label, value, detail, icon: Icon }: { label: string; value: string; detail: string; icon: typeof Activity }) {
   return <div className="border-border rounded-xl border p-4">
@@ -68,7 +68,7 @@ export function AnalyticsDeepDivePanel({ data }: { data: AnalyticsDeepDiveData }
       {data.retention.length ? <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[520px] text-left text-sm">
           <thead><tr className="border-border text-text-muted border-b text-xs"><th className="py-2 pr-4">Cohort</th><th className="py-2 pr-4">Accounts</th><th className="py-2 pr-4">7-day return</th><th className="py-2">30-day return</th></tr></thead>
-          <tbody>{data.retention.map((row) => <tr key={row.cohort_date} className="border-border border-b last:border-0"><td className="py-3 pr-4 tabular-nums">{row.cohort_date}</td><td className="py-3 pr-4 tabular-nums">{fmt(row.users)}</td><td className="py-3 pr-4 tabular-nums">{row.retention_7d === null ? '—' : fmt(row.retention_7d) + '%'}</td><td className="py-3 tabular-nums">{row.retention_30d === null ? '—' : fmt(row.retention_30d) + '%'}</td></tr>)}</tbody>
+          <tbody>{data.retention.map((row) => <tr key={row.cohort_date} className="border-border border-b last:border-0"><td className="py-3 pr-4 tabular-nums">{row.cohort_date}</td><td className="py-3 pr-4 tabular-nums">{fmt(row.users)}</td><td className="py-3 pr-4 tabular-nums">{row.retention_7d === null ? '-' : fmt(row.retention_7d) + '%'}</td><td className="py-3 tabular-nums">{row.retention_30d === null ? '-' : fmt(row.retention_30d) + '%'}</td></tr>)}</tbody>
         </table>
       </div> : <p className="text-text-muted mt-4 text-sm">No mature feed cohorts in this period yet.</p>}
     </Card>
