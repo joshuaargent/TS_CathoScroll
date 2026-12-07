@@ -9,7 +9,6 @@ const baseCard = await readFile(new URL('src/components/topic/BaseFeedCard.tsx',
 const progress = await readFile(new URL('src/components/topic/FeedProgress.tsx', root), 'utf8');
 const home = await readFile(new URL('src/app/page.tsx', root), 'utf8');
 const native = await readFile(new URL('native/main.tsx', root), 'utf8');
-const nativeSkeletons = await readFile(new URL('native/skeletons.tsx', root), 'utf8');
 
 test('home feed skeleton shares the live feed progress component and initial progress state', () => {
   assert.match(skeleton, /import \{ FeedProgress \} from '\.\/FeedProgress'/);
