@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic';
 
 export default function SearchPage() {
   return (
-    <div className="container py-12">
+    <div className="container py-12 search-page-container">
       <section className="mb-12">
         <h1 className="text-5xl font-extrabold md:text-7xl">Search</h1>
 
