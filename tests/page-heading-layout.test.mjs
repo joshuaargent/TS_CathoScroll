@@ -33,7 +33,8 @@ test('website page headers use the native container offset across route structur
     read('src/components/download/DownloadContent.tsx'),
     read('src/components/learn/LearnContent.tsx'),
   ]);
-  assert.match(search, /<main className="container py-12">/);
+  assert.match(search, /<div className="container py-12">/);
+  assert.doesNotMatch(search, /<main className="container py-12">/);
   const [about, faq, cookies, privacy, terms, sponsor] = await Promise.all([
     read('src/app/about/page.tsx'),
     read('src/app/faq/page.tsx'),
@@ -54,7 +55,8 @@ test('website page headers use the native container offset across route structur
   assert.doesNotMatch(sponsor, /className="mt-8"/);
   assert.doesNotMatch(sponsor, /className="mt-2 text-4xl/);
 
-  assert.match(categories, /<main className="container py-12">/);
+  assert.match(categories, /<div className="container py-12">/);
+  assert.doesNotMatch(categories, /<main className="container py-12">/);
   const accountView = await read('src/components/account/AccountPageView.tsx');
   assert.match(accountView, /container pt-12 pb-0/);
   assert.match(accountView, /container py-12/);
