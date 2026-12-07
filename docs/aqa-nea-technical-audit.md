@@ -178,6 +178,28 @@ Pseudocode should describe the algorithm's purpose, inputs, outputs, state, inva
 | Native parity | web/native with same account/consent state | same topic/card ordering and state transitions |
 | UX regression | account analytics/footer and admin report/appeal cards | requested spacing and matching visual structure |
 
+
+## Source-code annotation and NEA cross-reference
+
+Comments are deliberately concentrated around decisions that are difficult to infer from syntax: algorithm steps, data-structure invariants, security boundaries, concurrency, persistence, failure recovery and complexity. Routine JSX, imports, simple assignments and self-explanatory getters should not receive line-by-line comments. Repeating the code in prose makes maintenance harder and does not demonstrate understanding.
+
+The following implementation files contain the corresponding algorithm explanations and should be cross-referenced from the candidate's final code listing:
+
+| Technique / algorithm | Implementation | Evidence to explain |
+| --- | --- | --- |
+| Independent feed-card cadence and deterministic ordering | `src/lib/feed-entry-system.ts`, `src/lib/feed-entry-map.ts` | Rule validation, priority tie-break, modulo cadence, boundary snapshots and empty-inventory behaviour |
+| Stable feed navigation cursor | `src/lib/feed-entry-cursor.ts` | Stable keys, adjacent-entry lookup and topic-anchor fallback after inventory changes |
+| Recommendation cursor validation | `src/lib/recommendation-cursor.ts`, `src/app/api/content/recommendations/route.ts` | Bounded input, Set-based duplicate detection, account binding and database revalidation |
+| Weighted recommendation scheduling | `docs/cathoscroll-database-bootstrap.sql`, recommendation RPCs | Category fairness, served counts, keyset pagination, cursor ownership and bounded weights |
+| Offline activity outbox/inbox synchronization | `src/lib/offline/activity-sync.ts`, `src/lib/offline/activity-store.ts` | Ordered batches, idempotency IDs, receipts, cursor pagination, cancellation and single-flight concurrency |
+| Incremental offline catalogue refresh | `src/lib/offline/catalogue-refresh.ts` | Revision checks, staged snapshot, completeness validation and atomic promotion |
+| Persistent undo/redo stack | `docs/cathoscroll-database-bootstrap.sql`, `src/app/api/admin/moderation-history/route.ts`, `src/components/admin/AdminModerationHistoryControls.tsx` | Push/undo/redo, actor-scoped locking, branch invalidation and stale-state conflict rejection |
+| Consent and data-processing gate | `src/lib/analytics-consent.ts`, `src/lib/analytics-consent-server.ts`, consent RPCs | Versioned choices, server authority, withdrawal and separation of processing purposes |
+| Administrator authorization | `src/lib/moderation/require-admin.ts`, `src/app/api/admin/moderation-history/route.ts` | Server-side role check, safe return path, request validation and least-privilege RPC boundary |
+
+The code comments explain intent and invariants; the tests demonstrate selected executable cases; this document records the algorithm design. They are complementary evidence, not substitutes for one another. Before submission, the candidate should be able to trace each pseudocode step to the final source and explain why the data structure or algorithm was selected, its time/space costs, edge cases and test evidence in their own words.
+
+
 ## Release and evidence gate
 
 Before merge/release, run repository lint, type-check, tests, and build through the configured pipelines; inspect their actual results. For the existing-production SQL, preflight the live PostgreSQL/Supabase schema directly: confirm every referenced table, column, constraint, function signature, owner and grant. Do not use a disposable database for this project. After source, security and build checks pass, apply the upgrade as one atomic SQL transaction to the linked production project, then query back the resulting columns, constraints, function definitions and effective privileges. Smoke-test the moderation workflow with a controlled administrator action and verify undo/redo state transitions before claiming production behavior.
