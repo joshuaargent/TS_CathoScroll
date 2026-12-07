@@ -33,7 +33,7 @@ export function AdminModerationHistoryControls() {
   }
 
   return (
-    <div className="mt-4">
+    <div className="mt-4 mb-6">
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={() => void apply('undo')} disabled={busy !== null}
           className="border-border rounded-lg border px-3 py-2 text-sm disabled:opacity-50">
