@@ -36,6 +36,7 @@ Whether you're exploring Catholicism for the first time, returning to the faith,
 - **Bookmarks** - save topics to revisit later.
 - **Progress tracking** - keep track of completed topics and learning streaks.
 - **Community discussion** - comment, reply, like contributions, and engage with other learners.
+- **Admin moderation** - review private comment reports and appeals, with a conflict-safe undo/redo history for report-review actions.
 - **Public profiles** - view user profiles, progress, activity, and community contributions.
 - **Structured learning** - planned learning paths that guide users through key areas of Catholic teaching; all learning tools are free.
 - **Audio lessons** - planned narrated audio versions of topics, free to all users.
@@ -743,7 +744,7 @@ Before deploying, configure the required environment variables in both Vercel an
 
 ### Supabase database recovery and bootstrap
 
-[`docs/cathoscroll-database-bootstrap.sql`](docs/cathoscroll-database-bootstrap.sql) is the consolidated snapshot of CathoScroll's application-owned PostgreSQL schema. Sponsor organisation access, campaign submissions, invoice records and direct-bank-transfer reconciliation are described in [`docs/sponsor-platform.md`](docs/sponsor-platform.md). It recreates 51 application tables, constraints, 93 explicit indexes (plus constraint indexes), 106 unique functions, 34 application/Auth triggers, 32 RLS policies, grants, the RLS DDL event trigger, and scheduled retention jobs. It includes the 15 categories and 86 topics present at reconciliation time. It includes the ranked-search setup and current offline-sync protections.
+[`docs/cathoscroll-database-bootstrap.sql`](docs/cathoscroll-database-bootstrap.sql) is the consolidated snapshot of CathoScroll's application-owned PostgreSQL schema. Sponsor organisation access, campaign submissions, invoice records and direct-bank-transfer reconciliation are described in [`docs/sponsor-platform.md`](docs/sponsor-platform.md). It recreates 51 application tables, constraints, 93 explicit indexes (plus constraint indexes), 106 unique functions, 34 application/Auth triggers, 32 RLS policies, grants, the RLS DDL event trigger, and scheduled retention jobs. It includes the 15 categories and 86 topics present at reconciliation time. It includes the ranked-search setup, current offline-sync protections, the one-time analytics release-reset marker, and report-review undo/redo history.
 
 Use this file when creating a **fresh Supabase project** to restore the application schema:
 
