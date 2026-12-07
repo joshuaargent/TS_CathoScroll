@@ -34,6 +34,6 @@ export const lora = Lora({
 export const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
   display: 'swap',
-  variable: '--font-mono',
+  variable: '--font-jetbrains-mono',
   weight: ['400', '500', '600', '700'],
 });
