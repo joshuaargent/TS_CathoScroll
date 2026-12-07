@@ -151,13 +151,13 @@ export function AdminAnalyticsHub({ overview, period, section = 'overview', seri
     </section>
 
     <section className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      <Metric label="Topic viewability" value={t.topic_impressions ? ((t.topic_viewable_impressions / t.topic_impressions) * 100).toFixed(1) + '%' : '—'} detail="Viewable impressions ÷ impressions" icon={Activity} />
-      <Metric label="Topic completion rate" value={t.topic_impressions ? ((t.topic_completions / t.topic_impressions) * 100).toFixed(1) + '%' : '—'} detail="Completions ÷ impressions" icon={BookOpen} />
-      <Metric label="Sponsor click-through" value={t.sponsor_viewable_impressions ? ((t.sponsor_clicks / t.sponsor_viewable_impressions) * 100).toFixed(2) + '%' : '—'} detail="Clicks ÷ measured viewable impressions" icon={Megaphone} />
+      <Metric label="Topic viewability" value={t.topic_impressions ? ((t.topic_viewable_impressions / t.topic_impressions) * 100).toFixed(1) + '%' : '-'} detail="Viewable impressions ÷ impressions" icon={Activity} />
+      <Metric label="Topic completion rate" value={t.topic_impressions ? ((t.topic_completions / t.topic_impressions) * 100).toFixed(1) + '%' : '-'} detail="Completions ÷ impressions" icon={BookOpen} />
+      <Metric label="Sponsor click-through" value={t.sponsor_viewable_impressions ? ((t.sponsor_clicks / t.sponsor_viewable_impressions) * 100).toFixed(2) + '%' : '-'} detail="Clicks ÷ measured viewable impressions" icon={Megaphone} />
       <Metric label="Sponsor active time" value={duration(t.sponsor_active_duration_ms)} detail="Measured time on viewable sponsor cards" icon={Megaphone} />
-      <Metric label="Comment-card viewability" value={t.comment_card_impressions ? ((t.comment_card_viewable_impressions / t.comment_card_impressions) * 100).toFixed(1) + '%' : '—'} detail="Viewable impressions ÷ impressions" icon={MessageCircle} />
-      <Metric label="Comment active time" value={t.comment_card_viewable_impressions ? duration(t.comment_card_active_duration_ms / t.comment_card_viewable_impressions) : '—'} detail="Average active time per viewable card" icon={MessageCircle} />
-      <Metric label="Discussion open rate" value={t.comment_card_impressions ? ((t.comment_card_opens / t.comment_card_impressions) * 100).toFixed(1) + '%' : '—'} detail="Opens ÷ Top Comments impressions" icon={MessageCircle} />
+      <Metric label="Comment-card viewability" value={t.comment_card_impressions ? ((t.comment_card_viewable_impressions / t.comment_card_impressions) * 100).toFixed(1) + '%' : '-'} detail="Viewable impressions ÷ impressions" icon={MessageCircle} />
+      <Metric label="Comment active time" value={t.comment_card_viewable_impressions ? duration(t.comment_card_active_duration_ms / t.comment_card_viewable_impressions) : '-'} detail="Average active time per viewable card" icon={MessageCircle} />
+      <Metric label="Discussion open rate" value={t.comment_card_impressions ? ((t.comment_card_opens / t.comment_card_impressions) * 100).toFixed(1) + '%' : '-'} detail="Opens ÷ Top Comments impressions" icon={MessageCircle} />
     </section>
 
     <DailyOverviewChart series={series} />
@@ -176,9 +176,9 @@ export function AdminAnalyticsHub({ overview, period, section = 'overview', seri
       <Metric label="Top Comments opens" value={number(t.comment_card_opens)} detail="Discussion opens from a feed comment card" icon={MessageCircle} />
     </section>
     <section className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      <Metric label="Topic skip rate" value={t.topic_impressions ? ((t.topic_skips / t.topic_impressions) * 100).toFixed(1) + '%' : '—'} detail="Measured skips ÷ topic impressions" icon={Activity} />
-      <Metric label="Comment active time" value={t.comment_card_viewable_impressions ? duration(t.comment_card_active_duration_ms / t.comment_card_viewable_impressions) : '—'} detail="Average active time per viewable card" icon={MessageCircle} />
-      <Metric label="Discussion open rate" value={t.comment_card_impressions ? ((t.comment_card_opens / t.comment_card_impressions) * 100).toFixed(1) + '%' : '—'} detail="Opens ÷ Top Comments impressions" icon={MessageCircle} />
+      <Metric label="Topic skip rate" value={t.topic_impressions ? ((t.topic_skips / t.topic_impressions) * 100).toFixed(1) + '%' : '-'} detail="Measured skips ÷ topic impressions" icon={Activity} />
+      <Metric label="Comment active time" value={t.comment_card_viewable_impressions ? duration(t.comment_card_active_duration_ms / t.comment_card_viewable_impressions) : '-'} detail="Average active time per viewable card" icon={MessageCircle} />
+      <Metric label="Discussion open rate" value={t.comment_card_impressions ? ((t.comment_card_opens / t.comment_card_impressions) * 100).toFixed(1) + '%' : '-'} detail="Opens ÷ Top Comments impressions" icon={MessageCircle} />
     </section>
 
     <section className="mt-10 grid gap-5 lg:grid-cols-2">
