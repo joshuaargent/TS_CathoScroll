@@ -22,7 +22,8 @@ test('website page headers use the native container offset across route structur
   // introduce different numbers of main/component wrappers. The selector
   // must therefore target padded containers by ancestry, not exact depth.
   assert.match(styles, /html:not\(\.native-app\) body \.container:is\(\.py-12, \.pt-12\)/);
-  assert.match(styles, /padding-top: 3rem !important;/);
+  assert.match(styles, /padding-top: 7rem !important;/);
+  assert.match(styles, /\.container\.search-page-container\.py-12\s*\{\s*padding-top: 3rem !important;/);
   assert.match(styles, /html:not\(\.native-app\) body \.container:is\(\.py-12, \.pt-12\) > :first-child\s*\{\s*margin-top: 0 !important;/);
 
   const [search, categories, signin, signup, download, learn] = await Promise.all([
@@ -33,7 +34,7 @@ test('website page headers use the native container offset across route structur
     read('src/components/download/DownloadContent.tsx'),
     read('src/components/learn/LearnContent.tsx'),
   ]);
-  assert.match(search, /<div className="container py-12">/);
+  assert.match(search, /<div className="container py-12 search-page-container">/);
   assert.doesNotMatch(search, /<main className="container py-12">/);
   const [about, faq, cookies, privacy, terms, sponsor] = await Promise.all([
     read('src/app/about/page.tsx'),
