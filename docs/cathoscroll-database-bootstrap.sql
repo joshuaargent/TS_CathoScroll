@@ -70,6 +70,15 @@ CREATE TABLE IF NOT EXISTS catho_private.user_analytics_consent_history (
   recorded_at timestamptz NOT NULL DEFAULT statement_timestamp()
 );
 
+
+-- Internal idempotency marker for one-time analytics release resets.
+-- Access remains limited to the database owner, matching the live project.
+CREATE TABLE IF NOT EXISTS catho_private.analytics_release_resets (
+  reset_key text PRIMARY KEY,
+  applied_at timestamptz NOT NULL DEFAULT statement_timestamp()
+);
+
+
 CREATE INDEX IF NOT EXISTS user_analytics_consent_history_user_recorded_idx
   ON catho_private.user_analytics_consent_history(user_id, recorded_at DESC);
 
