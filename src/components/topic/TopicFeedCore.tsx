@@ -1163,7 +1163,7 @@ export function TopicFeedCore({
     feedCardRenderersRef.current = feedCardRenderers;
   });
 
-  // Resolve every active entry—including topics—through the same registry.
+  // Resolve every active entry-including topics-through the same registry.
   const renderedActiveEntry = activeMappedEntry
     ? renderRegisteredFeedEntry(activeMappedEntry, feedCardRenderers, feedCardRendererContext) // eslint-disable-line react-hooks/refs
     : topicCard;
