@@ -119,6 +119,20 @@ function parseActivity(row: Record<string, unknown>): ActivityOperation {
   };
 }
 
+/**
+ * Persists account-scoped activity, the ordered write outbox and sync cursors.
+ *
+ * AQA-style data model:
+ * - offline_activity stores the latest local value for fast UI reads
+ * - offline_activity_outbox stores each operation until its receipt is applied
+ * - acknowledgement/rejection tables preserve sync outcomes across restarts
+ * - bootstrap tables stage an authoritative server snapshot before promotion
+ *
+ * Mutations update the local value and append the outbox operation in one
+ * database transaction. Every query is scoped by user ID so an account switch
+ * cannot expose another account's cached activity. Sequence numbers and
+ * operation IDs let synchronization retry safely after interruption.
+ */
 export class OfflineActivityStore {
   constructor(private readonly database: OfflineDatabase) {}
 
