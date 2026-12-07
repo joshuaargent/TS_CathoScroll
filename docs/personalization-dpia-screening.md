@@ -1,6 +1,6 @@
 # CathoScroll personalisation and analytics DPIA screening
 
-**Status:** Draft engineering screening — not approved, not a completed DPIA, and not legal advice.
+**Status:** Draft engineering screening - not approved, not a completed DPIA, and not legal advice.
 **Review date:** 19 November 2026
 **Controller:** Joshua Argent, operating CathoScroll.
 **Scope:** Web and native account-linked analytics, optional personalisation, recommendation ranking, sponsor reporting.
@@ -102,8 +102,8 @@ The product's current minimum age is 13. This does not settle whether a particul
 
 ## 7. Reference guidance
 
-- [ICO — Special category data](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/a-guide-to-lawful-basis/special-category-data/)
-- [ICO — Explicit consent conditions](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/special-category-data/what-are-the-conditions-for-processing/)
-- [ICO — Consent](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/a-guide-to-lawful-basis/consent)
+- [ICO - Special category data](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/a-guide-to-lawful-basis/special-category-data/)
+- [ICO - Explicit consent conditions](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/special-category-data/what-are-the-conditions-for-processing/)
+- [ICO - Consent](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/a-guide-to-lawful-basis/consent)
 
 The ICO states that special-category processing requires both an Article 6 lawful basis and a separate Article 9 condition. Explicit consent must be freely given, specific, affirmative, clear, identify the nature of the special-category data, be separate from other consents, and be withdrawable. A DPIA is required for processing likely to result in high risk.
