@@ -1,6 +1,6 @@
 # UK GDPR and PECR analytics assessment
 
-**Controller working assessment — 21 November 2026**
+**Controller working assessment - 21 November 2026**
 
 This is not a legal opinion.
 
