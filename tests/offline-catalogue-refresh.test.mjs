@@ -486,7 +486,7 @@ test('falls back to a snapshot when the incremental page limit is reached', asyn
 test('accepts large multilingual topic content without truncation or corrupting the snapshot', async () => {
   const { db, adapter, transport, topics } = fixture();
   try {
-    const largeAnswer = ('Faith, hope, and charity — 🕊️ e\u0301\n').repeat(100_000);
+    const largeAnswer = ('Faith, hope, and charity - 🕊️ e\u0301\n').repeat(100_000);
     topics[0].answer = largeAnswer;
     const service = new CatalogueRefresh(adapter, transport);
     await service.initialize();
