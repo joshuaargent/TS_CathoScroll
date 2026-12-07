@@ -1,10 +1,10 @@
-# CathoScroll — Record of Processing Activities (ROPA)
+# CathoScroll - Record of Processing Activities (ROPA)
 
 **Controller:** Joshua Argent, trading as CathoScroll (sole trader, United Kingdom)  
 **Controller contact:** argentjackjoshua@gmail.com  
 **Controller correspondence address:** To be confirmed before approval; use the business/alternative address selected for the ICO public register, if registration is required.  
 **Last reviewed:** 21 November 2026  
-**Status:** Working controller record — confirm every marked item against the live service and provider accounts before approval.
+**Status:** Working controller record - confirm every marked item against the live service and provider accounts before approval.
 
 This record is maintained as an Article 30 UK GDPR processing inventory. It is a working operational record, not legal advice or a certification that every processing activity is lawful.
 
@@ -107,10 +107,10 @@ The controller must maintain a procedure to identify and respond to rights reque
 
 ## 10. Sources and verification records
 
-- [Supabase Data Processing Addendum](https://supabase.com/legal/customer-resources/data-processing-addendum) — Version 1, 1 August 2026.
-- [Supabase Data Residency and Transfers FAQ](https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq) — Version 1, 6 October 2026.
+- [Supabase Data Processing Addendum](https://supabase.com/legal/customer-resources/data-processing-addendum) - Version 1, 1 August 2026.
+- [Supabase Data Residency and Transfers FAQ](https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq) - Version 1, 6 October 2026.
 - [Supabase Subprocessor List](https://supabase.com/legal/customer-resources/subprocessor-list).
-- [Vercel Data Processing Addendum](https://vercel.com/legal/dpa) — updated 17 March 2026, effective 31 March 2026.
+- [Vercel Data Processing Addendum](https://vercel.com/legal/dpa) - updated 17 March 2026, effective 31 March 2026.
 - [Vercel Subprocessors](https://vercel.com/legal/sub-processors).
 - [ICO Data Protection Fee Self-Assessment](https://ico.org.uk/for-organisations/data-protection-fee/data-protection-fee-self-assessment/).
 
