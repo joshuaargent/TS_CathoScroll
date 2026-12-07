@@ -53,8 +53,8 @@ test('website page headers use the native container offset across route structur
   for (const page of [cookies, privacy, terms]) {
     assert.doesNotMatch(page, /className="mt-16 mb-16"/);
   }
-  assert.match(sponsor, /<main className="container py-12">\\s*<div>\\s*<p className="text-accent/);
-  assert.doesNotMatch(sponsor, /<main className="container py-12">\\s*<div className="mt-8"/);
+  assert.match(sponsor, /<main className="container py-12">\s*<div>\s*<p className="text-accent/);
+  assert.doesNotMatch(sponsor, /<main className="container py-12">\s*<div className="mt-8"/);
   assert.doesNotMatch(sponsor, /className="mt-2 text-4xl/);
 
   assert.match(categories, /<div className="container py-12">/);
