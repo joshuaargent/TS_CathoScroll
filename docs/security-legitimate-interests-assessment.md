@@ -1,8 +1,8 @@
-# CathoScroll — Legitimate Interests Assessment (LIA): Security and Contact Requests
+# CathoScroll - Legitimate Interests Assessment (LIA): Security and Contact Requests
 
 **Controller:** Joshua Argent, trading as CathoScroll  
 **Assessment date:** 21 November 2026  
-**Status:** Working assessment — controller approval and verification of actual log retention required.
+**Status:** Working assessment - controller approval and verification of actual log retention required.
 
 This assessment is limited to security, account protection, abuse prevention and service integrity. It does not establish a legitimate-interests basis for analytics, Personalisation, Sponsor measurement, marketing or processing religious/philosophical belief data.
 
