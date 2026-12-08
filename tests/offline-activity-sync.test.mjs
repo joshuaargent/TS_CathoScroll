@@ -68,9 +68,8 @@ test('falls back to ordered single-operation sends when another account created 
   assert.deepEqual(await sync.push('alice'), { sent: 2, deferred: false });
   assert.deepEqual(singleCalls, [
     { sequence: '10', acknowledgedSequence: '0' },
-    { sequence: '12', acknowledgedSequence: '10' },
   ]);
-  assert.deepEqual(batchCalls, []);
+  assert.deepEqual(batchCalls, [['12']]);
   assert.deepEqual(fixture.queue, []);
 });
 

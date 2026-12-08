@@ -159,7 +159,6 @@ export class OfflineActivitySync {
       // advanced acknowledgement and can safely batch the remaining range.
       const canBatch = Boolean(
         this.sendBatch &&
-        operations.length > 1 &&
         operations.every((item, index) =>
           index === 0 ||
           BigInt(item.sequence) === BigInt(operations[index - 1].sequence) + BigInt(1)
@@ -213,7 +212,7 @@ export class OfflineActivitySync {
         }
         sent += 1;
       }
-      if (receipts.length < operations.length) {
+      if (canBatch && receipts.length < operations.length) {
         throw new Error('The server returned an incomplete offline activity batch.');
       }
     }
