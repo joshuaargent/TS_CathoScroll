@@ -140,9 +140,14 @@ export class CathoSQLite {
       }
     } else {
       const connection = new DatabaseSync(destination);
-      connection.exec('PRAGMA foreign_keys = ON;');
-      restrictDatabasePermissions(destination);
-      this.databases.set(database, connection);
+      try {
+        connection.exec('PRAGMA foreign_keys = ON;');
+        restrictDatabasePermissions(destination);
+        this.databases.set(database, connection);
+      } catch (error) {
+        connection.close();
+        throw error;
+      }
     }
   }
 

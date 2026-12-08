@@ -32,6 +32,7 @@ function storeFixture(initialOperations) {
     queue,
     store: {
       async isBootstrapped() { return true; },
+      async cursor() { return '0'; },
       async nextOperations(_userId, limit) {
         return queue.slice(0, limit).map((item) => ({ ...item, acknowledgedSequence: acknowledged }));
       },
