@@ -16,7 +16,6 @@ test('allows only the explicitly documented transitive glob advisory', () => {
     vulnerabilities: {
       glob: { via: [allowedAdvisory] },
       'workbox-build': { via: ['glob'] },
-      'workbox-build': { via: ['micromatch'] },
     },
   });
 
