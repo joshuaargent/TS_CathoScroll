@@ -1458,9 +1458,9 @@ AS $function$
 -- 7. If the first personalised page has no unseen topics, retry including
 --    completed topics. Return the topics and a cursor bound to this account.
 --
--- Approximate page-selection complexity: O(P*C*log T) time and O(C) cursor
--- space, where P is the page limit (maximum 50), C is published categories
--- (maximum 200), and T is published topics. Consent-gated user-signal refresh
+-- Approximate page-selection complexity: O(P*C*(log T + log C)) time and
+-- O(C) cursor space, where P is the page limit (maximum 50), C is published
+-- categories (maximum 200), and T is published topics. Consent-gated user-signal refresh
 -- adds work proportional to that account's stored preference-signal history.
 DECLARE
   current_user_id uuid := auth.uid();
@@ -7658,9 +7658,9 @@ AS $function$
 -- 6. Advance only the selected category's served count and offset, then return
 --    the page and a bounded cursor for the next request.
 --
--- Approximate complexity: O(T log T + P*C*log T) time and O(T+C) space,
--- where T is published topics, P is the page limit (maximum 50), and C is
--- published categories (maximum 200). The per-slot category selection uses
+-- Approximate complexity: O(T log T + P*C*(log T + log C)) time and O(T+C)
+-- space, where T is published topics, P is the page limit (maximum 50), and C
+-- is published categories (maximum 200). The per-slot category selection uses
 -- indexed topic-ID lookups instead of rescanning each category's ranked array.
 -- Indexed aggregate reads affect practical cost but are not expanded here.
 DECLARE
