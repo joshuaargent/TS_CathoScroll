@@ -37,9 +37,9 @@ AS $function$
 -- 6. Advance only the selected category's served count and offset, then return
 --    the page and a bounded cursor for the next request.
 --
--- Approximate complexity: O(T log T + P*C*log T) time and O(T+C) space,
--- where T is published topics, P is the page limit (maximum 50), and C is
--- published categories (maximum 200). The per-slot category selection uses
+-- Approximate complexity: O(T log T + P*C*(log T + log C)) time and O(T+C)
+-- space, where T is published topics, P is the page limit (maximum 50), and C
+-- is published categories (maximum 200). The per-slot category selection uses
 -- indexed topic-ID lookups instead of rescanning each category's ranked array.
 -- Indexed aggregate reads affect practical cost but are not expanded here.
 DECLARE
