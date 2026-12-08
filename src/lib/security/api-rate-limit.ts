@@ -95,12 +95,16 @@ export async function checkApiRateLimit({
  * Vercel overwrites x-real-ip at its edge. Do not trust arbitrary
  * x-forwarded-for values, which can contain attacker-controlled entries.
  */
-export function getTrustedClientIp(request: Request): string | null {
+export function getTrustedClientIpFromHeaders(headers: Pick<Headers, 'get'>): string | null {
   if (process.env.VERCEL !== '1') return null;
 
-  const candidate = request.headers.get('x-real-ip')?.trim();
+  const candidate = headers.get('x-real-ip')?.trim();
   if (!candidate || isIP(candidate) === 0) return null;
   return candidate;
+}
+
+export function getTrustedClientIp(request: Request): string | null {
+  return getTrustedClientIpFromHeaders(request.headers);
 }
 
 export function rateLimitResponseHeaders(retryAfterSeconds: number): HeadersInit {
@@ -110,13 +114,13 @@ export function rateLimitResponseHeaders(retryAfterSeconds: number): HeadersInit
   };
 }
 
-export async function checkTrustedIpRateLimit(
-  request: Request,
+export async function checkTrustedIpRateLimitHeaders(
+  headers: Pick<Headers, 'get'>,
   scope: string,
   limit: number,
   windowSeconds: number
 ): Promise<ApiRateLimitResult | null> {
-  const clientIp = getTrustedClientIp(request);
+  const clientIp = getTrustedClientIpFromHeaders(headers);
   if (!clientIp) {
     return process.env.VERCEL === '1'
       ? { allowed: false, retryAfterSeconds: 60, unavailable: true }
@@ -129,4 +133,13 @@ export async function checkTrustedIpRateLimit(
     limit,
     windowSeconds,
   });
+}
+
+export async function checkTrustedIpRateLimit(
+  request: Request,
+  scope: string,
+  limit: number,
+  windowSeconds: number
+): Promise<ApiRateLimitResult | null> {
+  return checkTrustedIpRateLimitHeaders(request.headers, scope, limit, windowSeconds);
 }

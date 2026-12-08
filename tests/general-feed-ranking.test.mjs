@@ -67,3 +67,13 @@ test('general-feed ranking RPC is reachable only through the rate-limited server
     assert.doesNotMatch(sql, /GRANT EXECUTE ON FUNCTION public\.get_public_general_topic_page\(jsonb,integer\) TO anon,authenticated/);
   }
 });
+
+test('server-rendered general feed shares the pagination endpoint trusted-IP limit', () => {
+  const page = read('../src/app/page.tsx');
+  const rateLimit = read('../src/lib/security/api-rate-limit.ts');
+  const route = read('../src/app/api/content/general-feed/route.ts');
+  assert.match(page, /checkTrustedIpRateLimitHeaders/);
+  assert.match(page, /'general-feed:ip'/);
+  assert.match(rateLimit, /export async function checkTrustedIpRateLimitHeaders/);
+  assert.match(route, /checkTrustedIpRateLimit\(request, 'general-feed:ip'/);
+});

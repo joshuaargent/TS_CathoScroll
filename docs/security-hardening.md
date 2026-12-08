@@ -236,3 +236,5 @@ The advisor reported leaked-password protection disabled. The connected Supabase
 ## Production database upgrade 2.5.1
 
 The application change that makes the ranked general-feed RPC service-role-only requires the matching database ACL update before the new server code is deployed. Existing production databases on the 2.4.0/2.5.0 schema must run docs/cathoscroll-production-upgrade-2.5.1.sql as one transaction. It is idempotent and does not reset user data. The canonical bootstrap and historical 2.4.0 bundle also carry the same ACL and consent-version definitions for their respective install paths. The 2.5.1 upgrade has not been applied to production by this branch.
+
+The server-rendered signed-out and non-personalised home feed uses the same trusted-IP rate-limit counter as the general-feed pagination API. This prevents the initial server-side ranking query from bypassing the endpoint limit.
