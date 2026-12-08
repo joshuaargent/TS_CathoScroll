@@ -65,7 +65,9 @@ export interface ActivityPushResult {
  * REQUIRE the account store is bootstrapped and no sync is already running
  * WHILE the operation limit has not been reached:
  *   read the next ordered operations (up to 100 when batching is supported)
- *   send them and validate every receipt against operation ID and account ID
+ *   batch only contiguous device sequence numbers; otherwise send the first
+ *   operation alone so its acknowledgement can advance before the next batch
+ *   validate every receipt against operation ID and account ID
  *   acknowledge applied operations; reject unavailable topics permanently
  *   stop without acknowledging a rate-limited operation
  * RETURN the number sent and whether the queue was deferred
@@ -149,8 +151,22 @@ export class OfflineActivitySync {
       );
       if (!operations.length) break;
       signal?.throwIfAborted();
-      const receipts = this.sendBatch
-        ? await this.sendBatch(operations, signal)
+      // The device sequence is global to the local database, while server
+      // acknowledgements are account-scoped. A different account can therefore
+      // leave gaps between this account's queued sequence numbers. The batch
+      // RPC requires a contiguous range and a fixed acknowledgement cursor, so
+      // send one operation first when a gap exists; the next read will carry the
+      // advanced acknowledgement and can safely batch the remaining range.
+      const canBatch = Boolean(
+        this.sendBatch &&
+        operations.length > 1 &&
+        operations.every((item, index) =>
+          index === 0 ||
+          BigInt(item.sequence) === BigInt(operations[index - 1].sequence) + BigInt(1)
+        )
+      );
+      const receipts = canBatch
+        ? await this.sendBatch!(operations, signal)
         : [await this.send(operations[0], signal)];
       signal?.throwIfAborted();
       if (!Array.isArray(receipts) || receipts.length < 1 || receipts.length > operations.length) {
@@ -224,6 +240,7 @@ export class OfflineActivitySync {
         !page ||
         page.userId !== userId ||
         !Array.isArray(page.changes) ||
+        page.changes.length > 500 ||
         typeof page.hasMore !== 'boolean' ||
         (page.resetRequired !== undefined && typeof page.resetRequired !== 'boolean') ||
         (page.resetRequired === true && (page.hasMore || page.changes.length !== 0)) ||

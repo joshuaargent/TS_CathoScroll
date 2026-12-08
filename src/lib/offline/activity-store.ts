@@ -803,7 +803,7 @@ export class OfflineActivityStore {
   ): Promise<void> {
     assertKey(userId, 'user ID');
     assertKey(snapshotId, 'snapshot ID');
-    if (!Array.isArray(items)) throw new Error('Invalid offline activity snapshot items.');
+    if (!Array.isArray(items) || items.length > 500) throw new Error('Invalid offline activity snapshot items.');
     for (const item of items) {
       if (!item || typeof item !== 'object') {
         throw new Error('Invalid offline activity snapshot item.');
@@ -838,7 +838,7 @@ export class OfflineActivityStore {
   ): Promise<void> {
     assertKey(userId, 'user ID');
     assertKey(snapshotId, 'snapshot ID');
-    if (!Array.isArray(changes)) throw new Error('Invalid offline activity changes.');
+    if (!Array.isArray(changes) || changes.length > 500) throw new Error('Invalid offline activity changes.');
     for (const change of changes) {
       if (!change || typeof change !== 'object')
         throw new Error('Invalid offline activity change.');
@@ -989,6 +989,9 @@ export class OfflineActivityStore {
 
   async applyChanges(userId: string, changes: ServerActivity[]): Promise<void> {
     assertKey(userId, 'user ID');
+    if (!Array.isArray(changes) || changes.length > 500) {
+      throw new Error('Invalid offline activity changes.');
+    }
     for (const change of changes) {
       assertKey(change.topicId, 'topic ID');
       assertKind(change.kind);
