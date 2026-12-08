@@ -75,5 +75,5 @@ test('server-rendered general feed shares the pagination endpoint trusted-IP lim
   assert.match(page, /checkTrustedIpRateLimitHeaders/);
   assert.match(page, /'general-feed:ip'/);
   assert.match(rateLimit, /export async function checkTrustedIpRateLimitHeaders/);
-  assert.match(route, /checkTrustedIpRateLimit\(request, 'general-feed:ip'/);
+  assert.match(route, /checkTrustedIpRateLimit\(\s*request,\s*'general-feed:ip'/);
 });
