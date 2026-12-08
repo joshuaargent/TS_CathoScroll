@@ -36,6 +36,8 @@ test('public general ranking is aggregate-based and avoids account history', () 
   assert.match(fn, /public\.comments/);
   assert.doesNotMatch(fn, /auth\.uid\(\)|public\.progress/);
   assert.match(fn, /streak >= 2/);
+  assert.match(fn, /topic\.id = \(\(ranked_topics -> c\.slug\) ->> \(\(a\.entry ->> 'offset'\)::integer\)\)/);
+  assert.doesNotMatch(fn, /jsonb_array_elements_text/);
 });
 
 test('general-ranked public feed does not locally shuffle server-ranked pages', () => {
@@ -61,6 +63,10 @@ test('general-feed ranking RPC is reachable only through the rate-limited server
   const loaderStart = content.indexOf('export async function getPublicGeneralTopicPage(');
   assert.ok(loaderStart >= 0);
   assert.match(content.slice(loaderStart), /createServiceRoleClient\(\)/);
+  const upgradeFunctionStart = productionUpgrade251.lastIndexOf('CREATE OR REPLACE FUNCTION public.get_public_general_topic_page');
+  const upgradeFunctionEnd = productionUpgrade251.indexOf('$function$;', upgradeFunctionStart);
+  assert.ok(upgradeFunctionStart >= 0 && upgradeFunctionEnd > upgradeFunctionStart);
+  assert.match(productionUpgrade251.slice(upgradeFunctionStart, upgradeFunctionEnd), /topic\.id = \(\(ranked_topics -> c\.slug\) ->> \(\(a\.entry ->> 'offset'\)::integer\)\)/);
   for (const sql of [bootstrap, productionUpgrade251]) {
     assert.match(sql, /REVOKE ALL ON FUNCTION public\.get_public_general_topic_page\(jsonb,integer\) FROM PUBLIC, anon, authenticated, service_role/);
     assert.match(sql, /GRANT EXECUTE ON FUNCTION public\.get_public_general_topic_page\(jsonb,integer\) TO service_role/);
