@@ -140,13 +140,17 @@ CSP enforcement and production response-header verification still require a succ
 
 ## Automated security checks
 
-The repository has a recurring GitHub workflow for:
+The repository runs:
 
-- `npm audit` on root and Electron dependency trees.
+- npm audit against the root and Electron dependency trees.
 - CodeQL extended JavaScript/TypeScript analysis.
 - Gitleaks full-history secret scanning.
 
-The dependency tree retains a low-severity `deepmerge` advisory in the legacy Workbox build chain. npm's only suggested automatic remediation downgrades `next-pwa` to 3.1.5, which is a breaking change; that downgrade was rejected to preserve PWA/offline behaviour. Vulnerable `serialize-javascript`, `minimatch` and `uuid` transitive versions are pinned to patched releases through targeted package overrides. The dependency audit is configured to fail on moderate or higher findings in both lockfiles. The combined PR's first audit identified Next.js advisory `GHSA-mfr8-8qww-v76h` while the lockfile still resolved 16.4.3. Next.js, `@next/env` and all matching SWC platform packages were updated together to 16.4.5. The subsequent dependency audit passed with no moderate-or-higher findings in either dependency tree. Five low-severity findings remain in the root legacy Workbox/deepmerge chain; the only suggested automatic remediation downgrades `next-pwa` to 3.1.5 and remains rejected because it would break PWA/offline behaviour.
+The dependency audit is configured to fail on every unapproved advisory in either lockfile. The only current moderate finding is the exact GHSA-C6WH-W8C3-CV3G advisory affecting glob@7.2.3 in both trees. It is temporarily allowlisted because there is no patched 7.x release and the affected versions are pulled in by legacy build/PWA/packaging tools. Forcing a 14.x override would cross major API boundaries for Workbox 6 and the Electron packaging dependencies. The trigger requires a brace-containing working path and absolute ignore pattern; the application does not pass user-controlled paths or patterns to these build tools. The accepted risk, dependency paths and removal conditions are recorded in docs/security-dependency-exceptions.md.
+
+The previous minimatch@11.0.8 overrides have been updated to 11.0.10. The security workflow continues to fail if any other advisory appears; the exception is advisory-specific, not a blanket package suppression.
+
+serialize-javascript, uuid and tar remain on their targeted patched overrides. Reassess the glob exception when Workbox and Electron packaging consumers can move to a compatible fixed release.
 
 ## Top-comment feed selection
 
