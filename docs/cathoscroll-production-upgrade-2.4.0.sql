@@ -2667,7 +2667,7 @@ BEGIN
     RAISE EXCEPTION 'Invalid account for analytics consent lookup' USING ERRCODE = '22023';
   END IF;
   IF pg_catalog.to_regclass('catho_private.user_personalization_consents') IS NOT NULL THEN
-    SELECT coalesce(pc.enabled, false) INTO v_personalization_enabled
+    SELECT coalesce(pc.enabled AND pc.consent_version = '2026-11-22-v7', false) INTO v_personalization_enabled
     FROM (SELECT p_user_id AS user_id) AS actor
     LEFT JOIN catho_private.user_personalization_consents AS pc ON pc.user_id = actor.user_id;
   END IF;
