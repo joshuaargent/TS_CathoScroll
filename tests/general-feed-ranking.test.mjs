@@ -61,10 +61,15 @@ test('general-feed ranking RPC is reachable only through the rate-limited server
   const loaderStart = content.indexOf('export async function getPublicGeneralTopicPage(');
   assert.ok(loaderStart >= 0);
   assert.match(content.slice(loaderStart), /createServiceRoleClient\(\)/);
-  for (const sql of [bootstrap, productionUpgrade, consentUpgrade, productionUpgrade251]) {
+  for (const sql of [bootstrap, productionUpgrade251]) {
     assert.match(sql, /REVOKE ALL ON FUNCTION public\.get_public_general_topic_page\(jsonb,integer\) FROM PUBLIC, anon, authenticated, service_role/);
     assert.match(sql, /GRANT EXECUTE ON FUNCTION public\.get_public_general_topic_page\(jsonb,integer\) TO service_role/);
     assert.doesNotMatch(sql, /GRANT EXECUTE ON FUNCTION public\.get_public_general_topic_page\(jsonb,integer\) TO anon,authenticated/);
+  }
+  for (const historicalSql of [productionUpgrade, consentUpgrade]) {
+    assert.match(historicalSql, /REVOKE ALL ON FUNCTION public\.get_public_general_topic_page\(jsonb,integer\) FROM PUBLIC;/);
+    assert.match(historicalSql, /GRANT EXECUTE ON FUNCTION public\.get_public_general_topic_page\(jsonb,integer\) TO anon,authenticated;/);
+    assert.doesNotMatch(historicalSql, /GRANT EXECUTE ON FUNCTION public\.get_public_general_topic_page\(jsonb,integer\) TO service_role/);
   }
 });
 
