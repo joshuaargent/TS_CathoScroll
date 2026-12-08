@@ -7790,8 +7790,9 @@ BEGIN
   );
 END;
 $function$;
-REVOKE ALL ON FUNCTION public.get_public_general_topic_page(jsonb,integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.get_public_general_topic_page(jsonb,integer) TO anon,authenticated;
+ALTER FUNCTION public.get_public_general_topic_page(jsonb,integer) OWNER TO postgres;
+REVOKE ALL ON FUNCTION public.get_public_general_topic_page(jsonb,integer) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.get_public_general_topic_page(jsonb,integer) TO service_role;
  
 -- Optional analytics consent functions (account-only).
 CREATE OR REPLACE FUNCTION public.get_user_analytics_consent(p_user_id uuid)

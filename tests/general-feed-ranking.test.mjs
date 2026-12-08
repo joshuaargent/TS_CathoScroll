@@ -51,3 +51,18 @@ test('native feed uses the same personalisation consent gate and general ranking
   assert.match(native, /generalRanked=\{feedGeneralRanked\}/);
   assert.match(native, /'userId' in cursor/);
 });
+
+test('general-feed ranking RPC is reachable only through the rate-limited server endpoint', () => {
+  const content = read('../src/lib/content.ts');
+  const bootstrap = read('../docs/cathoscroll-database-bootstrap.sql');
+  const productionUpgrade = read('../docs/cathoscroll-production-upgrade-2.4.0.sql');
+  const consentUpgrade = read('../docs/analytics-consent-and-sponsor-opt-out-upgrade.sql');
+  const loaderStart = content.indexOf('export async function getPublicGeneralTopicPage(');
+  assert.ok(loaderStart >= 0);
+  assert.match(content.slice(loaderStart), /createServiceRoleClient\(\)/);
+  for (const sql of [bootstrap, productionUpgrade, consentUpgrade]) {
+    assert.match(sql, /REVOKE ALL ON FUNCTION public\.get_public_general_topic_page\(jsonb,integer\) FROM PUBLIC, anon, authenticated, service_role/);
+    assert.match(sql, /GRANT EXECUTE ON FUNCTION public\.get_public_general_topic_page\(jsonb,integer\) TO service_role/);
+    assert.doesNotMatch(sql, /GRANT EXECUTE ON FUNCTION public\.get_public_general_topic_page\(jsonb,integer\) TO anon,authenticated/);
+  }
+});

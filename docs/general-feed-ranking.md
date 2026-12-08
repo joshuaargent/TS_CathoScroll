@@ -39,3 +39,6 @@ Signed-in Service improvement analytics and signed-in Sponsor measurement are se
 - Do not add anonymous engagement aggregates as a ranking input.
 - Keep sponsor delivery selection separate from feed ordering.
 - Treat all account-linked reading signals as potentially sensitive because the subject matter can reveal or permit inference of religious or philosophical beliefs.
+
+
+The weighted ranking selector is callable only by the server-side service-role client. Website and native clients use `/api/content/general-feed`, where requests are subject to the shared trusted-IP rate limit; the Supabase RPC is not directly exposed to anonymous or authenticated clients.

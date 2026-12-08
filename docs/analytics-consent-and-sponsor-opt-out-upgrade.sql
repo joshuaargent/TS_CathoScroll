@@ -1250,8 +1250,9 @@ BEGIN
   );
 END;
 $function$;
-REVOKE ALL ON FUNCTION public.get_public_general_topic_page(jsonb,integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.get_public_general_topic_page(jsonb,integer) TO anon,authenticated;
+ALTER FUNCTION public.get_public_general_topic_page(jsonb,integer) OWNER TO postgres;
+REVOKE ALL ON FUNCTION public.get_public_general_topic_page(jsonb,integer) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.get_public_general_topic_page(jsonb,integer) TO service_role;
 NOTIFY pgrst, 'reload schema';
 
 -- Stop the scheduled job before removing its function or tables.

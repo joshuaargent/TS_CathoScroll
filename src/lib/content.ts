@@ -4,6 +4,7 @@ import { unstable_cache } from 'next/cache';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import type { ContentCategory, Topic } from '@/types';
 import { topicSearchResultFromDatabase } from '@/lib/search';
+import { createServiceRoleClient } from '@/lib/supabase/admin';
 
 export const CONTENT_CACHE_TAG = 'published-content';
 const contentCacheSeconds = 300;
@@ -513,7 +514,8 @@ export async function getPublicGeneralTopicPage(
   limit = 50
 ): Promise<{ topics: Topic[]; nextCursor: GeneralFeedCursor | null }> {
   const safeLimit = Math.min(Math.max(Math.floor(limit), 1), 50);
-  const supabase = createPublicContentClient();
+  // The expensive ranking RPC is server-only; the API route enforces trusted-IP rate limits.
+  const supabase = createServiceRoleClient();
   const { data, error } = await supabase.rpc('get_public_general_topic_page', {
     feed_cursor: cursor,
     page_limit: safeLimit,
