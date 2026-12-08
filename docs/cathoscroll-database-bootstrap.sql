@@ -1442,6 +1442,26 @@ CREATE OR REPLACE FUNCTION public.get_my_recommendation_page(feed_cursor jsonb D
  SECURITY DEFINER
  SET search_path TO ''
 AS $function$
+-- AQA-style pseudocode:
+-- 1. Identify the caller from auth.uid and enforce the per-user rate limit.
+-- 2. Read the current versioned personalisation consent for that account.
+-- 3. Initialise category weights from consent-gated preference signals and
+--    explicit interests, or use equal weights when personalisation is disabled.
+-- 4. Validate the cursor, including its account binding, bounds and keyset data.
+-- 5. If the model version changes, rebuild weights but preserve served counts
+--    and keyset positions. If consent is withdrawn, reset weights to one and
+--    include completed topics so the remaining feed is non-personalised.
+-- 6. Until the page limit is reached, fetch the next eligible topic from each
+--    category by (order_index, id), choose the lowest served/weight ratio,
+--    prefer a different category after two consecutive entries when possible,
+--    then advance only the chosen category's cursor.
+-- 7. If the first personalised page has no unseen topics, retry including
+--    completed topics. Return the topics and a cursor bound to this account.
+--
+-- Approximate page-selection complexity: O(P*C*log T) time and O(C) cursor
+-- space, where P is the page limit (maximum 50), C is published categories
+-- (maximum 200), and T is published topics. Consent-gated user-signal refresh
+-- adds work proportional to that account's stored preference-signal history.
 DECLARE
   current_user_id uuid := auth.uid();
   state jsonb;
