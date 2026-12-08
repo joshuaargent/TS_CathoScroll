@@ -268,6 +268,7 @@ export function migrateLegacyOfflineDatabases(
   userData: string,
   publish: (temporary: string, destination: string) => void = renameSync
 ): void {
+  restrictDirectoryPermissions(userData);
   const legacyDirectory = join(userData, 'databases');
   const directory = join(userData, 'cathoscroll-sqlite');
   restrictDirectoryPermissions(legacyDirectory);

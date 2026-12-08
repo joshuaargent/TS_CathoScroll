@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { chmod, mkdtemp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -281,10 +281,12 @@ test('restricts legacy and migrated database files to the current OS user', asyn
   const source = path.join(directory, 'databases', 'activity.sqlite');
   const destination = path.join(directory, 'cathoscroll-sqlite', 'activity.sqlite');
   createDatabase(source, 'private legacy activity');
+  await chmod(directory, 0o755);
 
   migrateLegacyOfflineDatabases(directory);
 
   if (process.platform === 'win32') return;
+  assert.equal((await stat(directory)).mode & 0o777, 0o700);
   assert.equal((await stat(path.join(directory, 'databases'))).mode & 0o777, 0o700);
   assert.equal((await stat(path.dirname(destination))).mode & 0o777, 0o700);
   assert.equal((await stat(source)).mode & 0o777, 0o600);

@@ -87,7 +87,10 @@ export class CathoSQLite {
   }
 
   async openDatabase(database) {
-    const directory = path.join(app.getPath('userData'), 'cathoscroll-sqlite');
+    const userData = app.getPath('userData');
+    mkdirSync(userData, { recursive: true, mode: 0o700 });
+    if (process.platform !== 'win32') chmodSync(userData, 0o700);
+    const directory = path.join(userData, 'cathoscroll-sqlite');
     mkdirSync(directory, { recursive: true, mode: 0o700 });
     if (process.platform !== 'win32') chmodSync(directory, 0o700);
     const destination = path.join(directory, `${database}.sqlite`);

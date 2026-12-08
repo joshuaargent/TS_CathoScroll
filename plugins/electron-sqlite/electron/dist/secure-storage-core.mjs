@@ -63,6 +63,10 @@ export function createCathoSecureStorage({
     async get({ key }) {
       await this.check();
       const file = this.fileFor(key);
+      const directory = path.dirname(file);
+      const userData = app.getPath('userData');
+      if (platform !== 'win32' && existsSync(userData)) chmodSync(userData, 0o700);
+      if (platform !== 'win32' && existsSync(directory)) chmodSync(directory, 0o700);
       let data;
       try {
         if (platform !== 'win32' && existsSync(file)) chmodSync(file, 0o600);
@@ -81,6 +85,9 @@ export function createCathoSecureStorage({
         throw new Error('Invalid secure storage value.');
       }
       const encrypted = safeStorage.encryptString(value);
+      const userData = app.getPath('userData');
+      mkdirSync(userData, { recursive: true, mode: 0o700 });
+      if (platform !== 'win32') chmodSync(userData, 0o700);
       mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
       if (platform !== 'win32') chmodSync(path.dirname(file), 0o700);
       const temporary = `${file}.${randomUUID()}.tmp`;
@@ -100,8 +107,13 @@ export function createCathoSecureStorage({
 
     async remove({ key }) {
       await this.check();
+      const file = this.fileFor(key);
+      const directory = path.dirname(file);
+      const userData = app.getPath('userData');
+      if (platform !== 'win32' && existsSync(userData)) chmodSync(userData, 0o700);
+      if (platform !== 'win32' && existsSync(directory)) chmodSync(directory, 0o700);
       try {
-        unlinkSync(this.fileFor(key));
+        unlinkSync(file);
       } catch (error) {
         if (error.code !== 'ENOENT') throw error;
       }
