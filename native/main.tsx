@@ -483,6 +483,7 @@ function NativeViewer(props: {
       )}
       <div className="min-h-0 flex-1">
         <TopicSwipeViewer
+          key={topicId}
           {...props}
           active={props.active !== false && navigation.feedActive}
           analyticsEndpoint={`${siteConfig.url.replace(/\/+$/, '')}/api/analytics/feed-events`}
