@@ -21,8 +21,8 @@
   },
   "homepage": "https://www.cathoscroll.com",
   "overrides": {
-    "minimatch@9.0.9": "11.0.8",
-    "minimatch@10.2.6": "11.0.8",
+    "minimatch@9.0.9": "11.0.10",
+    "minimatch@10.2.6": "11.0.10",
     "tar": "8.1.0"
   },
   "engines": {
