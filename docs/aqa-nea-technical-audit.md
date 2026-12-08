@@ -290,3 +290,8 @@ Pseudocode and implementation must be cross-referenced in the submitted code lis
 ### Feed navigation state machine
 
 `src/components/topic/TopicFeedCore.tsx` resolves navigation through stable `type:topicId` entry keys, rather than relying on topic-index arithmetic after interstitial cards are inserted. Its navigation pseudocode covers the exit/enter lifecycle, adjacent-entry lookup, page-boundary fallback and cancellation of a deferred forward advance when the reader swipes backwards. `TopicSwipeViewer` is keyed by the active topic ID on both web and native so a topic change resets slide position and viewability state; this also prevents a stale slide index from producing false completion analytics.
+
+
+### General-feed ranking algorithm
+
+`public.get_public_general_topic_page` in the canonical database bootstrap is a server-side ranking and category-balancing algorithm. Its AQA-style pseudocode is in the SQL function header. In outline, it validates the bounded cursor, calculates each published topic's score once per page from opt-in aggregate engagement and public engagement counts, ranks topics within each category, then selects the least-served available category while discouraging a third consecutive topic from the same category. The cursor stores per-category served counts and offsets so pagination continues deterministically without recalculating a different order. The documented approximate complexity is `O(T log T + P*C)` time and `O(T+C)` space, where `T` is published topics, `P` is the page limit (maximum 50), and `C` is published categories (maximum 200).

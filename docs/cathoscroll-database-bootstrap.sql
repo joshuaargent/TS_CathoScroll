@@ -7626,6 +7626,22 @@ CREATE OR REPLACE FUNCTION public.get_public_general_topic_page(feed_cursor json
  SECURITY DEFINER
  SET search_path TO ''
 AS $function$
+-- AQA-style pseudocode:
+-- 1. Reject an invalid page size or malformed/oversized continuation cursor.
+-- 2. For a new feed, initialise each published category with served=0 and offset=0.
+-- 3. Score every published topic once for this page using recent opt-in feed
+--    signals, likes, bookmarks, comments, recency decay and an exploration bonus.
+-- 4. Sort each category's topics by score, then use the cursor to select the
+--    next topic from the least-served category.
+-- 5. After two consecutive topics from one category, prefer another category
+--    when one has an available topic.
+-- 6. Advance only the selected category's served count and offset, then return
+--    the page and a bounded cursor for the next request.
+--
+-- Approximate complexity: O(T log T + P*C) time and O(T+C) space, where T is
+-- the number of published topics, P is the page limit (maximum 50), and C is
+-- the number of published categories (cursor limit 200). Indexed aggregate
+-- lookups affect the database's practical cost but are not expanded here.
 DECLARE
   state jsonb;
   categories jsonb;
