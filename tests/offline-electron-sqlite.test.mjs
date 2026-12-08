@@ -315,6 +315,7 @@ test('bundled desktop app can use its catalogue and transactional activity datab
 
 test('creates owner-only directories and database files for local SQLite storage', async (t) => {
   const { plugin, userData } = await fixture(t);
+  await mkdir(userData, { recursive: true, mode: 0o755 });
   if (process.platform !== 'win32') await chmod(userData, 0o755);
   for (const database of ['catalogue', 'activity', 'private-activity']) {
     await plugin.open({ database });
