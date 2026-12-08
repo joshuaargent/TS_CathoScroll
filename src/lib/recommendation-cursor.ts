@@ -5,11 +5,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * Performs bounded structural validation before a recommendation cursor is
- * passed to the database. The RPC remains authoritative for account binding
- * and repeats the full validation before using any cursor values.
- */
-/**
  * Validate the untrusted continuation cursor before it reaches the RPC.
  *
  * AQA-style pseudocode:

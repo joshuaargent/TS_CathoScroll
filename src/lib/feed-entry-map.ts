@@ -115,7 +115,7 @@ export function buildFeedEntryMap({
   };
 }
 
-/** Flatten the boundary map into the exact sequence consumed by the viewer. */
+/** Flatten the ordered topic boundaries into the sequence consumed by the viewer. */
 
 /** Reconcile an existing topic boundary without changing its assigned position. */
 export function reconcileFeedBoundary(
