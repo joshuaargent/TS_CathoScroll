@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import {
+  chmodSync,
   closeSync,
   existsSync,
   fsyncSync,
@@ -64,6 +65,7 @@ export function createCathoSecureStorage({
       const file = this.fileFor(key);
       let data;
       try {
+        if (platform !== 'win32' && existsSync(file)) chmodSync(file, 0o600);
         data = readFileSync(file);
       } catch (error) {
         if (error.code === 'ENOENT') return { value: null };
@@ -80,6 +82,7 @@ export function createCathoSecureStorage({
       }
       const encrypted = safeStorage.encryptString(value);
       mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
+      if (platform !== 'win32') chmodSync(path.dirname(file), 0o700);
       const temporary = `${file}.${randomUUID()}.tmp`;
       try {
         const handle = openSync(temporary, 'wx', 0o600);

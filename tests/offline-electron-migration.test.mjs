@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -274,4 +274,19 @@ test('quarantines orphaned SQLite sidecars before publishing a replacement after
   assert.ok(orphan);
   assert.equal(await readFile(path.join(path.dirname(destination), orphan), 'utf8'), 'stale rollback journal');
   assert.deepEqual(await readFile(destination + '.corrupt-interrupted'), damagedMain);
+});
+
+test('restricts legacy and migrated database files to the current OS user', async (t) => {
+  const directory = await fixture(t);
+  const source = path.join(directory, 'databases', 'activity.sqlite');
+  const destination = path.join(directory, 'cathoscroll-sqlite', 'activity.sqlite');
+  createDatabase(source, 'private legacy activity');
+
+  migrateLegacyOfflineDatabases(directory);
+
+  if (process.platform === 'win32') return;
+  assert.equal((await stat(path.join(directory, 'databases'))).mode & 0o777, 0o700);
+  assert.equal((await stat(path.dirname(destination))).mode & 0o777, 0o700);
+  assert.equal((await stat(source)).mode & 0o777, 0o600);
+  assert.equal((await stat(destination)).mode & 0o777, 0o600);
 });

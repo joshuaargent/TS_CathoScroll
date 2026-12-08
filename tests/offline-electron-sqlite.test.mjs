@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, rm, unlink, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, rm, stat, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -311,4 +311,18 @@ test('bundled desktop app can use its catalogue and transactional activity datab
       rows: [{ id: 'saved' }],
     }
   );
+});
+
+test('creates owner-only directories and database files for local SQLite storage', async (t) => {
+  const { plugin, userData } = await fixture(t);
+  for (const database of ['catalogue', 'activity', 'private-activity']) {
+    await plugin.open({ database });
+  }
+  if (process.platform === 'win32') return;
+
+  const directory = path.join(userData, 'cathoscroll-sqlite');
+  assert.equal((await stat(directory)).mode & 0o777, 0o700);
+  for (const database of ['catalogue', 'activity', 'private-activity']) {
+    assert.equal((await stat(path.join(directory, database + '.sqlite'))).mode & 0o777, 0o600);
+  }
 });

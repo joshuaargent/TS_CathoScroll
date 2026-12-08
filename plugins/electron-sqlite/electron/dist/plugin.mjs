@@ -1,10 +1,14 @@
-import { copyFileSync, existsSync, mkdirSync, renameSync, unlinkSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, renameSync, unlinkSync } from 'node:fs';
 import path from 'node:path';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { app } from 'electron';
 
 export { CathoSecureStorage } from './secure-storage.mjs';
+
+function restrictDatabasePermissions(file) {
+  if (process.platform !== 'win32') chmodSync(file, 0o600);
+}
 
 function validateCatalogue(file) {
   const database = new DatabaseSync(file);
@@ -84,7 +88,8 @@ export class CathoSQLite {
 
   async openDatabase(database) {
     const directory = path.join(app.getPath('userData'), 'cathoscroll-sqlite');
-    mkdirSync(directory, { recursive: true });
+    mkdirSync(directory, { recursive: true, mode: 0o700 });
+    if (process.platform !== 'win32') chmodSync(directory, 0o700);
     const destination = path.join(directory, `${database}.sqlite`);
     if (database === 'catalogue') {
       const bundle =
@@ -124,6 +129,7 @@ export class CathoSQLite {
         connection.key(keyBytes);
         connection.prepare('PRAGMA schema_version').get();
         connection.exec('PRAGMA foreign_keys = ON;');
+        restrictDatabasePermissions(destination);
         if (!marker) await storage.set({ key: markerName, value: '1' });
         this.databases.set(database, connection);
       } catch (error) {
@@ -135,6 +141,7 @@ export class CathoSQLite {
     } else {
       const connection = new DatabaseSync(destination);
       connection.exec('PRAGMA foreign_keys = ON;');
+      restrictDatabasePermissions(destination);
       this.databases.set(database, connection);
     }
   }
