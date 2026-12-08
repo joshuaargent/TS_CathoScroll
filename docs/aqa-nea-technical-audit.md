@@ -285,3 +285,8 @@ Evidence mapping for the NEA technical-solution section:
 - Regression tests now cover SQL bootstrap/upgrade parity and stack invariants (`tests/admin-moderation-history.test.mjs`), the structured recommendation cursor contract (`tests/recommendation-cursor.test.mjs`), and Linux desktop/window identity (`tests/electron-linux-desktop-identity.test.mjs`).
 
 Pseudocode and implementation must be cross-referenced in the submitted code listing. The pseudocode above documents the intended/current behavior; confirm it against the final source revision before submission.
+
+
+### Feed navigation state machine
+
+`src/components/topic/TopicFeedCore.tsx` resolves navigation through stable `type:topicId` entry keys, rather than relying on topic-index arithmetic after interstitial cards are inserted. Its navigation pseudocode covers the exit/enter lifecycle, adjacent-entry lookup, page-boundary fallback and cancellation of a deferred forward advance when the reader swipes backwards. `TopicSwipeViewer` is keyed by the active topic ID on both web and native so a topic change resets slide position and viewability state; this also prevents a stale slide index from producing false completion analytics.

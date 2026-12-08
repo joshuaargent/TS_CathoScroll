@@ -729,6 +729,7 @@ export function TopicFeedCore({
       }
 
       if (sourceChanged) {
+        pendingAdvanceAfterPageRef.current = false;
         // Recommendation-to-catalogue fallback changes the pagination source,
         // but not the already displayed session history.
         generationRef.current += 1;
@@ -741,6 +742,7 @@ export function TopicFeedCore({
       return;
     }
 
+    pendingAdvanceAfterPageRef.current = false;
     generationRef.current += 1;
     loadingRef.current = false;
     setFeedTopics(orderedTopics);
@@ -999,6 +1001,18 @@ export function TopicFeedCore({
     setSponsorLoading(false);
   };
 
+  /**
+   * AQA-style pseudocode:
+   * IF moving backwards, cancel any deferred forward advance
+   * flatten the ordered entry map and resolve the active stable key
+   * run the current interstitial's exit lifecycle, when applicable
+   * find the exact adjacent entry in the flattened sequence
+   * IF no adjacent entry exists, wrap or request the next topic page
+   * ELSE activate that exact entry and run its enter lifecycle
+   *
+   * Stable type/topic keys avoid arithmetic on topicIndex skipping an
+   * interstitial after reverse traversal.
+   */
   const navigateFeedEntry = async (direction: 'next' | 'previous') => {
     // A reverse gesture cancels any deferred forward advance while pagination is in flight.
     if (direction === 'previous') pendingAdvanceAfterPageRef.current = false;
