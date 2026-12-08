@@ -1000,6 +1000,8 @@ export function TopicFeedCore({
   };
 
   const navigateFeedEntry = async (direction: 'next' | 'previous') => {
+    // A reverse gesture cancels any deferred forward advance while pagination is in flight.
+    if (direction === 'previous') pendingAdvanceAfterPageRef.current = false;
     if (!feedEntryMapRef.current) return;
     const entries = flattenFeedEntryMap(feedEntryMapRef.current);
     const currentTopic = feedTopics[topicIndex];
