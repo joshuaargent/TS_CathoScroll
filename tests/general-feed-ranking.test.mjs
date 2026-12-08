@@ -64,6 +64,7 @@ test('general-feed ranking RPC is reachable only through the rate-limited server
   for (const sql of [bootstrap, productionUpgrade251]) {
     assert.match(sql, /REVOKE ALL ON FUNCTION public\.get_public_general_topic_page\(jsonb,integer\) FROM PUBLIC, anon, authenticated, service_role/);
     assert.match(sql, /GRANT EXECUTE ON FUNCTION public\.get_public_general_topic_page\(jsonb,integer\) TO service_role/);
+    assert.match(sql, /NOTIFY pgrst, 'reload schema'/);
     assert.doesNotMatch(sql, /GRANT EXECUTE ON FUNCTION public\.get_public_general_topic_page\(jsonb,integer\) TO anon,authenticated/);
   }
   for (const historicalSql of [productionUpgrade, consentUpgrade]) {

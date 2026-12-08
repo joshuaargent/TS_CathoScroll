@@ -70,4 +70,6 @@ ALTER FUNCTION public.get_user_analytics_consent(uuid) OWNER TO postgres;
 REVOKE ALL ON FUNCTION public.get_user_analytics_consent(uuid) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.get_user_analytics_consent(uuid) TO service_role;
 
+NOTIFY pgrst, 'reload schema';
+
 COMMIT;
