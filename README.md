@@ -205,13 +205,13 @@ CathoScroll uses two separate GitHub Actions workflows:
 
 ### Triggering a release
 
-Create and push an annotated version tag from the merged `main` commit. For example, for the prepared 2.5.0 release candidate:
+Create and push an annotated version tag from the merged `main` commit. For example, for the prepared 2.5.1 release candidate:
 
 ```bash
 git checkout main
 git pull origin main
-git tag -a v2.5.0 -m "CathoScroll v2.5.0"
-git push origin v2.5.0
+git tag -a v2.5.1 -m "CathoScroll v2.5.1"
+git push origin v2.5.1
 ```
 
 The tag push starts the release workflow. Do not create a separate manual release or upload build files yourself; the workflow creates/updates the GitHub release and publishes it after the platform builds and asset checks succeed. The workflow generates GitHub release notes automatically from the changes since the previous release.
