@@ -21,7 +21,7 @@ test('2.5.1 native release versions remain aligned across package, lockfiles and
   assert.equal(electronLock.version, '2.5.1');
   assert.equal(electronLock.packages[''].version, '2.5.1');
   assert.match(gradle, /versionCode \(System\.getenv\("ANDROID_VERSION_CODE"\)\?\.toInteger\(\) \?: 2005001\)/);
-  assert.match(gradle, /versionName \(System\.getenv\("CATHOSCROLL_VERSION"\)\?\.replaceFirst\(\/\^v\/, ''\) \?: "2\.5\.0"\)/);
+  assert.match(gradle, /versionName \(System\.getenv\("CATHOSCROLL_VERSION"\)\?\.replaceFirst\(\/\^v\/, ''\) \?: "2\.5\.1"\)/);
   assert.match(releaseWorkflow, /root\.version !== tagVersion/);
   assert.match(releaseWorkflow, /electron\.version !== tagVersion/);
   assert.match(releaseWorkflow, /major \* 1000000 \+ minor \* 1000 \+ patch/);
@@ -40,8 +40,8 @@ test('2.5.1 native release versions remain aligned across package, lockfiles and
 
 test('README release instructions push the exact tag they create', async () => {
   const readme = await read('../README.md');
-  assert.match(readme, /git tag -a v2\.5\.0 -m "CathoScroll v2\.5\.0"\s+git push origin v2\.5\.0/);
-  assert.doesNotMatch(readme, /git tag -a v2\.5\.0[\s\S]{0,100}git push origin v2\.4\.0/);
+  assert.match(readme, /git tag -a v2\.5\.1 -m "CathoScroll v2\.5\.1"\s+git push origin v2\.5\.1/);
+  assert.doesNotMatch(readme, /git tag -a v2\.5\.1[\s\S]{0,100}git push origin v2\.4\.0/);
 });
 
 test('desktop updates use automatic delivery only on supported package formats', async () => {
