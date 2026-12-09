@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { getPublicGeneralTopicPage, type GeneralFeedCursor } from '@/lib/content';
 import { readBoundedJson } from '@/lib/http/read-json';
 import { checkTrustedIpRateLimit, rateLimitResponseHeaders } from '@/lib/security/api-rate-limit';
-import { nativeApiCorsHeaders } from '@/lib/supabase/admin';
+import { isSameOriginOrNativeRequest, nativeApiCorsHeaders } from '@/lib/supabase/admin';
 
 export const runtime = 'nodejs';
 
@@ -22,6 +22,10 @@ export function OPTIONS(request: Request) {
 }
 
 export async function POST(request: Request) {
+  if (!isSameOriginOrNativeRequest(request, true)) {
+    return respond(request, { error: 'Forbidden' }, 403);
+  }
+
   const rateLimit = await checkTrustedIpRateLimit(request, 'general-feed:ip', 120, 60);
   if (rateLimit && !rateLimit.allowed) {
     return respond(

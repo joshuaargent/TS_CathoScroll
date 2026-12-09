@@ -16,6 +16,7 @@ test('general feed API validates cursors and uses the ranked page loader', () =>
   assert.match(route, /getPublicGeneralTopicPage/);
   assert.match(route, /readBoundedJson/);
   assert.match(route, /checkTrustedIpRateLimit/);
+  assert.match(route, /isSameOriginOrNativeRequest\(request, true\)/);
   assert.match(route, /Invalid general-feed cursor/);
 });
 
