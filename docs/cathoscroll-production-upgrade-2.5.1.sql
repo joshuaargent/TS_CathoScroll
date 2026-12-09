@@ -1,5 +1,8 @@
 -- CathoScroll 2.5.1 existing-production database hardening.
--- Run this complete script in the Supabase SQL Editor as one transaction.
+-- Apply this complete script AFTER the 2.5.1 application is deployed and verified.
+-- Before deployment, run docs/cathoscroll-production-prepare-2.5.1.sql to grant
+-- service_role access without interrupting the currently deployed client caller.
+-- This final script revokes client execution only after the new server caller is live.
 -- It is safe to rerun: it changes function code and execute privileges only.
 -- It does not delete, reset, or rewrite user data.
 -- Requires the 2.4.0/2.5.0 schema generation and both functions below.
