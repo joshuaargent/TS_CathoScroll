@@ -61,6 +61,7 @@ test('general-feed ranking RPC is reachable only through the rate-limited server
   const productionUpgrade = read('../docs/cathoscroll-production-upgrade-2.4.0.sql');
   const consentUpgrade = read('../docs/analytics-consent-and-sponsor-opt-out-upgrade.sql');
   const productionUpgrade251 = read('../docs/cathoscroll-production-upgrade-2.5.1.sql');
+  const productionPrepare251 = read('../docs/cathoscroll-production-prepare-2.5.1.sql');
   const loaderStart = content.indexOf('export async function getPublicGeneralTopicPage(');
   assert.ok(loaderStart >= 0);
   assert.match(content.slice(loaderStart), /createServiceRoleClient\(\)/);
@@ -80,6 +81,12 @@ test('general-feed ranking RPC is reachable only through the rate-limited server
     assert.match(sql, /NOTIFY pgrst, 'reload schema'/);
     assert.doesNotMatch(sql, /GRANT EXECUTE ON FUNCTION public\.get_public_general_topic_page\(jsonb,integer\) TO anon,authenticated/);
   }
+
+  assert.match(productionPrepare251, /GRANT EXECUTE ON FUNCTION public\\.get_public_general_topic_page\\(jsonb,integer\\) TO service_role/);
+  assert.doesNotMatch(productionPrepare251, /REVOKE ALL ON FUNCTION public\\.get_public_general_topic_page/);
+  assert.doesNotMatch(productionPrepare251, /GRANT EXECUTE ON FUNCTION public\\.get_public_general_topic_page\\(jsonb,integer\\) TO anon,authenticated/);
+  assert.match(productionPrepare251, /NOTIFY pgrst, 'reload schema'/);
+
   for (const historicalSql of [productionUpgrade, consentUpgrade]) {
     assert.match(historicalSql, /REVOKE ALL ON FUNCTION public\.get_public_general_topic_page\(jsonb,integer\) FROM PUBLIC;/);
     assert.match(historicalSql, /GRANT EXECUTE ON FUNCTION public\.get_public_general_topic_page\(jsonb,integer\) TO anon,authenticated;/);
