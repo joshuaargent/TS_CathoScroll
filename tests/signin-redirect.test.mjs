@@ -2,18 +2,37 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-test('sign-in return navigation validates same-origin URLs before redirecting', async () => {
+const origin = 'https://www.cathoscroll.com';
+const allowedRoots = ['/account', '/bookmarks', '/appeal', '/notifications', '/sponsor', '/admin'];
+
+function resolveSafeReturnPath(requestedPath) {
+  if (!requestedPath) return '/account';
+
+  try {
+    const candidate = new URL(requestedPath, origin);
+    const allowed = allowedRoots.some(
+      (root) => candidate.pathname === root || candidate.pathname.startsWith(`${root}/`)
+    );
+
+    return candidate.origin === origin && allowed
+      ? `${candidate.pathname}${candidate.search}${candidate.hash}`
+      : '/account';
+  } catch {
+    return '/account';
+  }
+}
+
+test('sign-in return navigation validates and allowlists destinations before redirecting', async () => {
   const source = await readFile(new URL('../src/app/signin/page.tsx', import.meta.url), 'utf8');
 
   assert.match(source, /new URL\(requestedPath, window\.location\.origin\)/);
   assert.match(source, /candidate\.origin === window\.location\.origin/);
-  assert.match(source, /candidate\.pathname\}\$\{candidate\.search\}\$\{candidate\.hash\}/);
+  assert.match(source, /allowedReturnPathRoots\.some/);
   assert.match(source, /window\.location\.replace\(destination\)/);
   assert.doesNotMatch(source, /window\.location\.replace\(requestedPath\)/);
 });
 
-test('external, protocol-relative and non-HTTP URLs fail the same-origin check', () => {
-  const origin = 'https://www.cathoscroll.com';
+test('external, protocol-relative and non-HTTP URLs fall back to the account page', () => {
   const inputs = [
     'https://attacker.example/phishing',
     '//attacker.example/phishing',
@@ -22,18 +41,23 @@ test('external, protocol-relative and non-HTTP URLs fail the same-origin check',
   ];
 
   for (const input of inputs) {
-    const candidate = new URL(input, origin);
-    assert.notEqual(candidate.origin, origin, `Expected ${input} to be rejected`);
+    assert.equal(resolveSafeReturnPath(input), '/account');
   }
 });
 
-test('local protected destinations remain valid return paths', () => {
-  const origin = 'https://www.cathoscroll.com';
-  const inputs = ['/account', '/bookmarks', '/appeal', '/sponsor', '/notifications'];
-
-  for (const input of inputs) {
-    const candidate = new URL(input, origin);
-    assert.equal(candidate.origin, origin);
-    assert.ok(candidate.pathname.startsWith('/'));
+test('only protected local routes and their nested paths are retained', () => {
+  for (const root of allowedRoots) {
+    assert.equal(resolveSafeReturnPath(root), root);
+    assert.equal(resolveSafeReturnPath(`${root}/nested?tab=1#section`), `${root}/nested?tab=1#section`);
   }
+
+  assert.equal(resolveSafeReturnPath('/signin'), '/account');
+  assert.equal(resolveSafeReturnPath('/'), '/account');
+  assert.equal(resolveSafeReturnPath('/accounting'), '/account');
+  assert.equal(resolveSafeReturnPath('/account/../signin'), '/account');
+});
+
+test('missing and malformed destinations fall back to the account page', () => {
+  assert.equal(resolveSafeReturnPath(null), '/account');
+  assert.equal(resolveSafeReturnPath('http://['), '/account');
 });
