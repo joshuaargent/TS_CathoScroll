@@ -2,6 +2,15 @@
 
 import { SigninForm } from '@/components/auth/SigninForm';
 
+const allowedReturnPathRoots = [
+  '/account',
+  '/bookmarks',
+  '/appeal',
+  '/notifications',
+  '/sponsor',
+  '/admin',
+];
+
 export default function SigninPage() {
   function onSignedIn() {
     const requestedPath = new URLSearchParams(window.location.search).get('next');
@@ -9,11 +18,14 @@ export default function SigninPage() {
 
     if (requestedPath) {
       try {
-        // Resolve against the current origin, then navigate only to the
-        // validated same-origin path and components.
+        // Resolve against the current origin, then allow only known protected
+        // route roots. Never pass the user-supplied URL to the navigation API.
         const candidate = new URL(requestedPath, window.location.origin);
+        const isAllowedReturnPath = allowedReturnPathRoots.some(
+          (root) => candidate.pathname === root || candidate.pathname.startsWith(`${root}/`)
+        );
 
-        if (candidate.origin === window.location.origin) {
+        if (candidate.origin === window.location.origin && isAllowedReturnPath) {
           destination = `${candidate.pathname}${candidate.search}${candidate.hash}`;
         }
       } catch {
