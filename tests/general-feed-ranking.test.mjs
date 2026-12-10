@@ -82,9 +82,9 @@ test('general-feed ranking RPC is reachable only through the rate-limited server
     assert.doesNotMatch(sql, /GRANT EXECUTE ON FUNCTION public\.get_public_general_topic_page\(jsonb,integer\) TO anon,authenticated/);
   }
 
-  assert.match(productionPrepare251, /GRANT EXECUTE ON FUNCTION public\\.get_public_general_topic_page\\(jsonb,integer\\) TO service_role/);
-  assert.doesNotMatch(productionPrepare251, /REVOKE ALL ON FUNCTION public\\.get_public_general_topic_page/);
-  assert.doesNotMatch(productionPrepare251, /GRANT EXECUTE ON FUNCTION public\\.get_public_general_topic_page\\(jsonb,integer\\) TO anon,authenticated/);
+  assert.match(productionPrepare251, /GRANT EXECUTE ON FUNCTION public\.get_public_general_topic_page\(jsonb,integer\) TO service_role/);
+  assert.doesNotMatch(productionPrepare251, /REVOKE ALL ON FUNCTION public\.get_public_general_topic_page/);
+  assert.doesNotMatch(productionPrepare251, /GRANT EXECUTE ON FUNCTION public\.get_public_general_topic_page\(jsonb,integer\) TO anon,authenticated/);
   assert.match(productionPrepare251, /NOTIFY pgrst, 'reload schema'/);
 
   for (const historicalSql of [productionUpgrade, consentUpgrade]) {
