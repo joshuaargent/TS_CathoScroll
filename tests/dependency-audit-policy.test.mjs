@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 
 import { classifyAuditReport } from '../scripts/audit-dependencies.mjs';
 
@@ -100,4 +101,19 @@ test('does not allowlist the patched css-what selector advisories', () => {
     assert.equal(result.allowed, false, `${advisoryId} must never be allowlisted`);
     assert.ok(result.errors.some((error) => error.includes(advisoryId)));
   }
+});
+
+
+test('the root lockfile pins css-what to the patched release with integrity metadata', async () => {
+  const packageJson = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  const packageLock = JSON.parse(await readFile(new URL('../package-lock.json', import.meta.url), 'utf8'));
+  const lockedPackage = packageLock.packages['node_modules/css-what'];
+
+  assert.equal(packageJson.overrides['css-what'], '8.1.0');
+  assert.equal(lockedPackage.version, '8.1.0');
+  assert.equal(
+    lockedPackage.resolved,
+    'https://registry.npmjs.org/css-what/-/css-what-8.1.0.tgz'
+  );
+  assert.match(lockedPackage.integrity, /^sha512-[A-Za-z0-9+/]+=*$/);
 });
