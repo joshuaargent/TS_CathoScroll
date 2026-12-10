@@ -15,3 +15,15 @@ The security workflow permits only this exact advisory ID. It still fails on eve
 The root and Electron lockfiles now resolve minimatch@11.0.10; this removes the separate vulnerable minimatch@11.0.8 resolution.
 
 Source: https://github.com/advisories/GHSA-C6WH-W8C3-CV3G
+
+
+## css-what - three selector parser and serializer advisories
+
+Resolved in CathoScroll 2.5.1 by pinning the root dependency tree to css-what@8.1.0, the first release that fixes GHSA-4X64-245J-54H4, GHSA-2XP8-P559-R942 and GHSA-9J36-46C5-8QFF. The previous lockfile resolved css-what@6.2.2 through css-select.
+
+The override is intentionally exact rather than a broad range. The release build must verify the installed version with npm audit and the lockfile; do not add these advisories to the allowlist. If a parent dependency later declares a compatible fixed range, remove the override and regenerate the lockfile using npm.
+
+Sources:
+- https://github.com/advisories/GHSA-4X64-245J-54H4
+- https://github.com/advisories/GHSA-2XP8-P559-R942
+- https://github.com/advisories/GHSA-9J36-46C5-8QFF
