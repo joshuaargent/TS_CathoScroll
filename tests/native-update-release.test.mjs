@@ -28,7 +28,11 @@ test('2.5.1 native release versions remain aligned across package, lockfiles and
   assert.match(releaseWorkflow, /ANDROID_VERSION_CODE=\$android_version_code.*GITHUB_ENV/);
   assert.doesNotMatch(releaseWorkflow, /ANDROID_VERSION_CODE: \$\{\{ env\.ANDROID_VERSION_CODE \}\}/);
   assert.match(releaseWorkflow, /CathoScroll-\$\{RELEASE_TAG#v\}\.apk/);
-  assert.match(releaseWorkflow, /releases\/latest/);
+  assert.match(releaseWorkflow, /releases\?per_page=100/);
+  assert.match(releaseWorkflow, /select\(\.draft == false and \.prerelease == false\)/);
+  assert.match(releaseWorkflow, /first \/\/ empty/);
+  assert.match(releaseWorkflow, /No previously published APK is available to verify signing continuity/);
+  assert.doesNotMatch(releaseWorkflow, /releases\/latest/);
   assert.match(releaseWorkflow, /Signer #1 certificate SHA-256 digest/);
   assert.match(releaseWorkflow, /previous_certificate[\s\S]*?current_certificate/);
   assert.match(releaseWorkflow, /allow_android_signing_key_transition:[\s\S]*?default: false/);
