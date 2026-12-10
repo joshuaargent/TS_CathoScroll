@@ -32,8 +32,11 @@ test('ordinary sign-in prompts lead to the account page while protected-route re
   assert.match(prompt, /<Link href="\/signin"/);
   assert.doesNotMatch(prompt, /returnTo|\?next=/);
   assert.match(signInPage, /requestedPath/);
-  assert.match(signInPage, /: '\/account'/);
+  assert.match(signInPage, /let destination = '\/account'/);
+  assert.match(signInPage, /candidate\.origin === window\.location\.origin/);
+  assert.match(signInPage, /allowedReturnPathRoots/);
   assert.match(signInPage, /window\.location\.replace\(destination\)/);
+  assert.doesNotMatch(signInPage, /window\.location\.replace\(requestedPath\)/);
   assert.doesNotMatch(signInPage, /router\.replace/);
 });
 
