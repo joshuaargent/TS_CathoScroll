@@ -2,6 +2,8 @@
 
 This is a source-level engineering audit of the repository. It is not evidence that the candidate completed analysis, design, testing, or evaluation activities; those require the candidate's own dated artefacts and observed results. Do not claim marks or completion from source review alone.
 
+**Scope limitation:** I have not manually inspected every line of all 345 code files, so I will not describe this as a completed line-by-line senior engineering audit. This document records a targeted review of selected high-risk algorithms, security boundaries, database changes, and release-critical paths, alongside automated checks. The 345-file count is an earlier inventory figure and must be refreshed before being presented as a current repository count. Automated test and scanner results must be reported separately from manual review.
+
 ## AQA 7517 coverage and evidence gap
 
 AQA assesses Analysis (9), Design (12), Technical Solution (42), Testing (8), and Evaluation (4). This repository audit can inspect the technical solution and identify evidence needed, but cannot verify the candidate's original problem investigation, stakeholder consultation, design evolution, executed tests, or evaluation against the candidate's stated objectives.
