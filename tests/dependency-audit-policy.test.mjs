@@ -74,3 +74,30 @@ test('fails when npm audit does not return a vulnerability map', () => {
   assert.equal(result.allowed, false);
   assert.ok(result.errors.length > 0);
 });
+
+
+test('does not allowlist the patched css-what selector advisories', () => {
+  const advisoryIds = [
+    'GHSA-4X64-245J-54H4',
+    'GHSA-2XP8-P559-R942',
+    'GHSA-9J36-46C5-8QFF',
+  ];
+
+  for (const advisoryId of advisoryIds) {
+    const result = classifyAuditReport({
+      vulnerabilities: {
+        'css-what': {
+          via: [{
+            source: 100,
+            name: 'css-what',
+            title: 'Selector parser advisory',
+            url: `https://github.com/advisories/${advisoryId}`,
+          }],
+        },
+      },
+    });
+
+    assert.equal(result.allowed, false, `${advisoryId} must never be allowlisted`);
+    assert.ok(result.errors.some((error) => error.includes(advisoryId)));
+  }
+});
