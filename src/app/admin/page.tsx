@@ -40,7 +40,7 @@ export default async function AdminPage() {
         </div>
       )}
 
-      <section className="mb-12">
+      <section className="mt-8 mb-12">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="text-2xl font-bold">Latest comment reports</h2>
