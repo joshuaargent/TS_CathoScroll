@@ -9,6 +9,15 @@ export type StoredAnalyticsConsent = {
   personalizationEnabled: boolean;
 };
 
+/**
+ * Read the account's authoritative consent record through the server-only RPC.
+ *
+ * A stored choice is effective only when it exists and matches the current
+ * disclosure version. Older records are returned as undecided rather than
+ * silently granting permission under disclosures the user did not accept.
+ * Client-side storage is a cache for responsive UI, never the authority for
+ * whether server-side analytics collection is permitted.
+ */
 export async function getStoredAnalyticsConsent(userId: string): Promise<StoredAnalyticsConsent> {
   const { data, error } = await createServiceRoleClient().rpc('get_user_analytics_consent', {
     p_user_id: userId,

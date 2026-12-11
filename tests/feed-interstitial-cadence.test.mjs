@@ -220,7 +220,8 @@ test('topics, comments and sponsors occupy one exclusive feed-card slot', () => 
   assert.match(feedRenderer, /entryCard: ReactNode/);
   assert.match(feedRenderer, /\{entryCard\}/);
   assert.doesNotMatch(feedRenderer, /absolute inset-0 z-10|invisible pointer-events-none|topicViewer|activeEntry/);
-  assert.match(feedRenderer, /No inactive card is mounted beneath it/);
+  assert.match(feedRenderer, /Adjacent swipe previews live in separate off-screen slots/);
+  assert.match(feedRenderer, /not stacked over the active card/);
   assert.match(feedCore, /<FeedRenderer/);
   assert.match(feedCore, /const topicCard = \(/);
   assert.match(feedCore, /const renderedActiveEntry = activeMappedEntry/);

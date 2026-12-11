@@ -177,7 +177,7 @@ export function SponsorCampaignManager({
                   <option value="" disabled>Select sponsor</option>
                   {sponsors.map((sponsor) => (
                     <option key={sponsor.id} value={sponsor.id}>
-                      {sponsor.sponsor_name} — {humanize(sponsor.status)} / {humanize(sponsor.payment_status)}
+                      {sponsor.sponsor_name} - {humanize(sponsor.status)} / {humanize(sponsor.payment_status)}
                     </option>
                   ))}
                 </select>
@@ -362,7 +362,7 @@ export function SponsorCampaignManager({
                         {campaign.frequency_cap_per_user_24h} / 24h · {campaign.frequency_cap_per_user_total} / 180 days per signed-in user
                       </p>
                       <p className="text-text-muted mt-1 text-xs">
-                        Campaign-wide measured viewable cap — daily: {campaign.daily_impression_cap ?? 'Unlimited'} · total: {campaign.total_impression_cap ?? 'Unlimited'}
+                        Campaign-wide measured viewable cap - daily: {campaign.daily_impression_cap ?? 'Unlimited'} · total: {campaign.total_impression_cap ?? 'Unlimited'}
                       </p>
                     </td>
                     <td className="px-4 py-4 tabular-nums">

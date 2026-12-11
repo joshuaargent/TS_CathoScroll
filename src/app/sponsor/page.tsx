@@ -89,9 +89,9 @@ export default async function SponsorPortalPage() {
 
   return (
     <main className="container py-12">
-      <div className="mt-8">
+      <div>
         <p className="text-accent text-sm font-semibold tracking-wider uppercase">Partner area</p>
-        <h1 className="mt-2 text-4xl font-extrabold md:text-5xl">Sponsor portal</h1>
+        <h1 className="text-4xl font-extrabold md:text-5xl">Sponsor portal</h1>
         <p className="text-text-secondary mt-4 max-w-3xl">
           Manage campaign submissions and review aggregate delivery performance for the sponsor
           organisations linked to your CathoScroll account.

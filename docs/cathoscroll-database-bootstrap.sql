@@ -70,6 +70,15 @@ CREATE TABLE IF NOT EXISTS catho_private.user_analytics_consent_history (
   recorded_at timestamptz NOT NULL DEFAULT statement_timestamp()
 );
 
+
+-- Internal idempotency marker for one-time analytics release resets.
+-- Access remains limited to the database owner, matching the live project.
+CREATE TABLE IF NOT EXISTS catho_private.analytics_release_resets (
+  reset_key text PRIMARY KEY,
+  applied_at timestamptz NOT NULL DEFAULT statement_timestamp()
+);
+
+
 CREATE INDEX IF NOT EXISTS user_analytics_consent_history_user_recorded_idx
   ON catho_private.user_analytics_consent_history(user_id, recorded_at DESC);
 
@@ -1433,6 +1442,26 @@ CREATE OR REPLACE FUNCTION public.get_my_recommendation_page(feed_cursor jsonb D
  SECURITY DEFINER
  SET search_path TO ''
 AS $function$
+-- AQA-style pseudocode:
+-- 1. Identify the caller from auth.uid and enforce the per-user rate limit.
+-- 2. Read the current versioned personalisation consent for that account.
+-- 3. Initialise category weights from consent-gated preference signals and
+--    explicit interests, or use equal weights when personalisation is disabled.
+-- 4. Validate the cursor, including its account binding, bounds and keyset data.
+-- 5. If the model version changes, rebuild weights but preserve served counts
+--    and keyset positions. If consent is withdrawn, reset weights to one and
+--    include completed topics so the remaining feed is non-personalised.
+-- 6. Until the page limit is reached, fetch the next eligible topic from each
+--    category by (order_index, id), choose the lowest served/weight ratio,
+--    prefer a different category after two consecutive entries when possible,
+--    then advance only the chosen category's cursor.
+-- 7. If the first personalised page has no unseen topics, retry including
+--    completed topics. Return the topics and a cursor bound to this account.
+--
+-- Approximate page-selection complexity: O(P*C*(log T + log C)) time and
+-- O(C) cursor space, where P is the page limit (maximum 50), C is published
+-- categories (maximum 200), and T is published topics. Consent-gated user-signal refresh
+-- adds work proportional to that account's stored preference-signal history.
 DECLARE
   current_user_id uuid := auth.uid();
   state jsonb;
@@ -7617,6 +7646,23 @@ CREATE OR REPLACE FUNCTION public.get_public_general_topic_page(feed_cursor json
  SECURITY DEFINER
  SET search_path TO ''
 AS $function$
+-- AQA-style pseudocode:
+-- 1. Reject an invalid page size or malformed/oversized continuation cursor.
+-- 2. For a new feed, initialise each published category with served=0 and offset=0.
+-- 3. Score every published topic once for this page using recent opt-in feed
+--    signals, likes, bookmarks, comments, recency decay and an exploration bonus.
+-- 4. Sort each category's topics by score, then use the cursor to select the
+--    next topic from the least-served category.
+-- 5. After two consecutive topics from one category, prefer another category
+--    when one has an available topic.
+-- 6. Advance only the selected category's served count and offset, then return
+--    the page and a bounded cursor for the next request.
+--
+-- Approximate complexity: O(T log T + P*C*(log T + log C)) time and O(T+C)
+-- space, where T is published topics, P is the page limit (maximum 50), and C
+-- is published categories (maximum 200). The per-slot category selection uses
+-- indexed topic-ID lookups instead of rescanning each category's ranked array.
+-- Indexed aggregate reads affect practical cost but are not expanded here.
 DECLARE
   state jsonb;
   categories jsonb;
@@ -7728,15 +7774,10 @@ BEGIN
     INTO chosen
     FROM jsonb_array_elements(categories) WITH ORDINALITY a(entry, ordinality)
     JOIN public.categories c ON c.slug=a.entry->>'slug' AND c.is_published
-    CROSS JOIN LATERAL (
-      SELECT topic.*
-      FROM jsonb_array_elements_text(coalesce(ranked_topics->c.slug,'[]'::jsonb))
-        WITH ORDINALITY ranked(topic_id, position)
-      JOIN public.topics topic ON topic.id=ranked.topic_id
-      ORDER BY ranked.position
-      OFFSET (a.entry->>'offset')::integer
-      LIMIT 1
-    ) t
+    JOIN public.topics t
+      ON t.id = ((ranked_topics -> c.slug) ->> ((a.entry ->> 'offset')::integer))
+     AND t.category_slug = c.slug
+     AND t.is_published
     ORDER BY
       CASE WHEN streak >= 2 AND c.slug=last_category THEN 1 ELSE 0 END,
       (a.entry->>'served')::integer,
@@ -7781,8 +7822,9 @@ BEGIN
   );
 END;
 $function$;
-REVOKE ALL ON FUNCTION public.get_public_general_topic_page(jsonb,integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.get_public_general_topic_page(jsonb,integer) TO anon,authenticated;
+ALTER FUNCTION public.get_public_general_topic_page(jsonb,integer) OWNER TO postgres;
+REVOKE ALL ON FUNCTION public.get_public_general_topic_page(jsonb,integer) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.get_public_general_topic_page(jsonb,integer) TO service_role;
  
 -- Optional analytics consent functions (account-only).
 CREATE OR REPLACE FUNCTION public.get_user_analytics_consent(p_user_id uuid)
@@ -7799,7 +7841,7 @@ BEGIN
     RAISE EXCEPTION 'Invalid account for analytics consent lookup' USING ERRCODE = '22023';
   END IF;
   IF pg_catalog.to_regclass('catho_private.user_personalization_consents') IS NOT NULL THEN
-    SELECT coalesce(pc.enabled, false) INTO v_personalization_enabled
+    SELECT coalesce(pc.enabled AND pc.consent_version = '2026-11-22-v7', false) INTO v_personalization_enabled
     FROM (SELECT p_user_id AS user_id) AS actor
     LEFT JOIN catho_private.user_personalization_consents AS pc ON pc.user_id = actor.user_id;
   END IF;

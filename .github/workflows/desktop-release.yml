@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Existing version tag to build and publish (for example v2.5.0)
+        description: Existing version tag to build and publish (for example v2.5.1)
         required: true
         type: string
 
@@ -272,24 +272,32 @@ jobs:
           set -euo pipefail
           apk="android/app/build/outputs/apk/release/CathoScroll-${RELEASE_TAG#v}.apk"
           apksigner_path="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
-          previous_apk_url="$(gh api "repos/$GH_REPO/releases/latest" --jq '.assets[] | select(.name | endswith(".apk")) | .browser_download_url' | head -n 1)"
-          test -n "$previous_apk_url" || { echo "The previous published release has no APK; cannot verify update compatibility."; exit 1; }
-          previous_apk="$RUNNER_TEMP/cathoscroll-previous.apk"
-          curl --fail --location --retry 3 --output "$previous_apk" "$previous_apk_url"
-          previous_certificate="$("$apksigner_path" verify --print-certs "$previous_apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1)"
-          current_certificate="$("$apksigner_path" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1)"
-          test -n "$previous_certificate" && test -n "$current_certificate"
-          if [[ "$previous_certificate" != "$current_certificate" ]]; then
-            echo "Android signing certificate differs from the previous production release."
-            echo "Previous: $previous_certificate"
-            echo "Current:  $current_certificate"
+          previous_apk_url="$(gh api "repos/$GH_REPO/releases?per_page=100" --jq '[.[] | select(.draft == false and .prerelease == false) | .assets[]? | select(.name | endswith(".apk")) | .browser_download_url] | first // empty')"
+          if [[ -z "$previous_apk_url" ]]; then
             if [[ "${{ inputs.allow_android_signing_key_transition }}" != "true" ]]; then
-              echo "Refusing publication. Only enable allow_android_signing_key_transition for an intentional first production-signed release."
+              echo "No previously published APK is available to verify signing continuity."
+              echo "For the first production-signed release, manually dispatch this workflow with allow_android_signing_key_transition enabled."
               exit 1
             fi
-            echo "::warning::Existing Android installs signed with the previous certificate cannot update in place and must uninstall/reinstall."
+            echo "::warning::No previous production APK is available. Signing continuity cannot be verified; existing Android installations may need to uninstall and reinstall."
           else
-            echo "Android update signing certificate matches the previous production release."
+            previous_apk="$RUNNER_TEMP/cathoscroll-previous.apk"
+            curl --fail --location --retry 3 --output "$previous_apk" "$previous_apk_url"
+            previous_certificate="$("$apksigner_path" verify --print-certs "$previous_apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1)"
+            current_certificate="$("$apksigner_path" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1)"
+            test -n "$previous_certificate" && test -n "$current_certificate"
+            if [[ "$previous_certificate" != "$current_certificate" ]]; then
+              echo "Android signing certificate differs from the previous production release."
+              echo "Previous: $previous_certificate"
+              echo "Current:  $current_certificate"
+              if [[ "${{ inputs.allow_android_signing_key_transition }}" != "true" ]]; then
+                echo "Refusing publication. Only enable allow_android_signing_key_transition for an intentional signer transition."
+                exit 1
+              fi
+              echo "::warning::Existing Android installs signed with the previous certificate cannot update in place and must uninstall/reinstall."
+            else
+              echo "Android update signing certificate matches the previous production release."
+            fi
           fi
 
       - name: Upload Android APK

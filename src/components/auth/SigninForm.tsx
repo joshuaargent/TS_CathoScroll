@@ -61,7 +61,7 @@ export function SigninForm({
 
   return (
     <div className="container py-12">
-      <div className="mt-8 mb-10">
+      <div className="mb-12">
         <h1 className="text-5xl font-extrabold md:text-7xl">Welcome Back</h1>
         <p className="text-text-secondary mt-4 max-w-2xl text-lg">
           Continue your learning journey with CathoScroll.

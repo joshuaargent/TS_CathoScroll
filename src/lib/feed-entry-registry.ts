@@ -17,6 +17,14 @@ export type FeedEntryRegistration<TContext = unknown> = {
   onExit?: (entry: FeedEntryLike, direction: FeedEntryDirection, context: TContext) => void | Promise<void>;
 };
 
+/**
+ * Adapt one strongly typed feed-entry definition to the shared registry.
+ *
+ * The registry keeps rendering, navigation and lifecycle behaviour together
+ * for each entry type. Runtime type guards narrow the generic entry before a
+ * callback is invoked, so a card handler cannot accidentally receive another
+ * card's payload. Lookup is a linear scan of the small registration list.
+ */
 export function registerFeedEntry<TEntry extends FeedEntryLike, TContext = unknown>(
   type: TEntry['type'],
   definition: {

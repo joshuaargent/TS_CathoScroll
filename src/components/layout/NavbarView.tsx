@@ -108,7 +108,7 @@ export function NavbarView({
                 {showDownloadLink && (
                   <Link href="/download" aria-label="Download CathoScroll">
                     <Button variant="ghost" size="icon">
-                      <Download className="h-5 w-5 text-white" />
+                      <Download className="text-text-primary h-5 w-5" />
                     </Button>
                   </Link>
                 )}
@@ -205,7 +205,7 @@ export function NavbarView({
                     <Link
                       href="/download"
                       onClick={() => setMobileMenuState({ open: false, pathname })}
-                      className="border-border bg-bg-card hover:bg-bg-secondary inline-flex h-10 items-center justify-center gap-2 rounded-lg border px-4 py-2 font-medium text-white transition-colors"
+                      className="border-border bg-bg-card hover:bg-bg-secondary inline-flex h-10 items-center justify-center gap-2 rounded-lg border px-4 py-2 font-medium text-text-primary transition-colors"
                     >
                       <Download className="h-4 w-4" />
                       <span>Download</span>
@@ -220,7 +220,7 @@ export function NavbarView({
                       showLabel: true,
                       onNavigate: () => setMobileMenuState({ open: false, pathname }),
                       className:
-                        'border-border bg-bg-card hover:bg-bg-secondary !h-10 !w-auto justify-center gap-2 rounded-lg border px-4 py-2 font-medium !text-white transition-colors',
+                        'border-border bg-bg-card hover:bg-bg-secondary !h-10 !w-auto justify-center gap-2 rounded-lg border px-4 py-2 font-medium !text-text-primary transition-colors',
                     })}
                   </div>
                 )}

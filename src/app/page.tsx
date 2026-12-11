@@ -1,6 +1,9 @@
 import { Suspense } from 'react';
+import { headers } from 'next/headers';
 import { TopicFeed } from '@/components/topic/TopicFeed';
+import { FeedLoadingSkeleton } from '@/components/topic/FeedLoadingSkeleton';
 import { getPublicGeneralTopicPage } from '@/lib/content';
+import { checkTrustedIpRateLimitHeaders } from '@/lib/security/api-rate-limit';
 import { siteConfig } from '@/lib/constants';
 import { getRecommendationPage } from '@/lib/recommendations-server';
 import { createClient } from '@/lib/supabase/server';
@@ -40,20 +43,44 @@ export const metadata: Metadata = {
   },
 };
 
+async function renderGeneralFeed(userId: string | null) {
+  // The server-rendered first page and the client pagination endpoint share
+  // one trusted-IP counter so neither path can bypass the general-feed limit.
+  const rateLimit = await checkTrustedIpRateLimitHeaders(
+    await headers(),
+    'general-feed:ip',
+    120,
+    60
+  );
+
+  if (rateLimit && !rateLimit.allowed) {
+    const message = rateLimit.unavailable
+      ? 'The feed is temporarily unavailable. Please try again shortly.'
+      : `Too many feed requests. Please wait ${rateLimit.retryAfterSeconds} seconds and try again.`;
+    return (
+      <div className="flex h-[calc(100vh-4rem)] items-center justify-center overflow-hidden px-6 text-center">
+        <p className="max-w-sm text-sm text-text-secondary" role="status">
+          {message}
+        </p>
+      </div>
+    );
+  }
+
+  const { topics, nextCursor } = await getPublicGeneralTopicPage(null, 24);
+  return (
+    <div className="h-[calc(100vh-4rem)] overflow-hidden">
+      <TopicFeed topics={topics} nextCursor={nextCursor} userId={userId} generalRanked />
+    </div>
+  );
+}
+
 async function HomeFeed() {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) {
-    const { topics, nextCursor } = await getPublicGeneralTopicPage(null, 24);
-    return (
-      <div className="h-[calc(100vh-4rem)] overflow-hidden">
-        <TopicFeed topics={topics} nextCursor={nextCursor} userId={null} generalRanked />
-      </div>
-    );
-  }
+  if (!user) return renderGeneralFeed(null);
 
   const { data: personalizationStatus, error: personalizationStatusError } =
     await supabase.rpc('get_my_personalization_status');
@@ -64,19 +91,7 @@ async function HomeFeed() {
     'enabled' in personalizationStatus &&
     personalizationStatus.enabled === true;
 
-  if (!personalizationEnabled) {
-    const { topics, nextCursor } = await getPublicGeneralTopicPage(null, 24);
-    return (
-      <div className="h-[calc(100vh-4rem)] overflow-hidden">
-        <TopicFeed
-          topics={topics}
-          nextCursor={nextCursor}
-          userId={user.id}
-          generalRanked
-        />
-      </div>
-    );
-  }
+  if (!personalizationEnabled) return renderGeneralFeed(user.id);
 
   const { topics, nextCursor } = await getRecommendationPage(supabase);
 
@@ -89,32 +104,8 @@ async function HomeFeed() {
 
 function HomeFeedLoading() {
   return (
-    <div
-      className="h-[calc(100vh-4rem)] overflow-hidden"
-      role="status"
-      aria-busy="true"
-      aria-label="Loading your feed"
-    >
-      <div className="bg-bg-primary flex h-full w-full flex-col">
-        <div className="shrink-0 px-6 pt-6 md:px-8 md:pt-8">
-          <div className="bg-border h-1 w-full overflow-hidden rounded-full" />
-        </div>
-        <div className="flex min-h-0 flex-1 flex-col px-6 pb-6 md:px-8 md:pb-8">
-          <header className="flex items-center justify-between gap-3">
-            <span className="text-text-muted text-xs tracking-wider uppercase">
-              Your feed
-            </span>
-          </header>
-          <div className="flex min-h-0 flex-1 items-center justify-center">
-            <div className="mx-auto w-full max-w-3xl animate-pulse space-y-5">
-              <div className="bg-bg-secondary mx-auto h-4 w-32 rounded" />
-              <div className="bg-bg-secondary mx-auto h-12 w-4/5 rounded md:h-16" />
-              <div className="bg-bg-secondary mx-auto h-12 w-3/5 rounded md:h-16" />
-            </div>
-          </div>
-        </div>
-      </div>
-      <span className="sr-only">Loading your feed…</span>
+    <div className="h-[calc(100vh-4rem)] overflow-hidden">
+      <FeedLoadingSkeleton />
     </div>
   );
 }

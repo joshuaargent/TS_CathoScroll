@@ -201,12 +201,10 @@ test('withdrawing analytics consent deletes account-linked events and rebuilds o
 
 test('signed-out and signed-in baseline feeds use the same initial topic page size', async () => {
   const page = await read('../src/app/page.tsx');
-  const signedOut = page.match(/if \(!user\) \{[\s\S]*?getPublicGeneralTopicPage\(null, (\d+)\)/);
-  const signedInBaseline = page.match(/if \(!personalizationEnabled\) \{[\s\S]*?getPublicGeneralTopicPage\(null, (\d+)\)/);
-  assert.ok(signedOut, 'signed-out feed must use the public general feed');
-  assert.ok(signedInBaseline, 'signed-in non-personalised feed must use the same public general feed');
-  assert.equal(signedOut[1], signedInBaseline[1]);
-  assert.equal(signedOut[1], '24');
-  assert.match(page, /<TopicFeed topics=\{topics\} nextCursor=\{nextCursor\} userId=\{null\} generalRanked \/>/);
-  assert.match(page, /userId=\{user\.id\}[\s\S]*?generalRanked/);
+  const sharedLoader = page.match(/async function renderGeneralFeed\(userId: string \| null\)[\s\S]*?getPublicGeneralTopicPage\(null, (\d+)\)/);
+  assert.ok(sharedLoader, 'both baseline feeds must use the shared general-feed loader');
+  assert.match(page, /if \(!user\) return renderGeneralFeed\(null\)/);
+  assert.match(page, /if \(!personalizationEnabled\) return renderGeneralFeed\(user\.id\)/);
+  assert.equal(sharedLoader[1], '24');
+  assert.match(page, /<TopicFeed topics=\{topics\} nextCursor=\{nextCursor\} userId=\{userId\} generalRanked \/>/);
 });

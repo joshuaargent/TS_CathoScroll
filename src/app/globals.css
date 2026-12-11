@@ -42,7 +42,7 @@
   /* Font Families */
   --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
   --font-serif: var(--font-lora), Georgia, serif;
-  --font-mono: var(--font-mono), monospace;
+  --font-mono: var(--font-jetbrains-mono), monospace;
 
   /* Spacing */
   --spacing-section: 6rem;
@@ -294,6 +294,40 @@ a:hover {
   margin-right: auto;
   padding-left: 1rem;
   padding-right: 1rem;
+}
+
+/*
+ * Match the native shell's page-container spacing on every website route.
+ *
+ * Do not depend on the exact number of wrapper elements between the app shell
+ * and a page container: authentication, marketing, and catalogue routes use
+ * different component structures. The native shell applies this same
+ * first-child margin reset to each padded page container inside .native-content.
+ *
+ * The website navbar reserves 4rem before route content. Keep the established
+ * 7rem page-title offset for the standard website routes. Search has its own
+ * shorter offset because its heading was sitting lower than the other pages.
+ *
+ * Native styling remains owned by native/style.css.
+ */
+html:not(.native-app) body .container:is(.py-12, .pt-12) {
+  /* Preserve the established spacing used by the other website routes. */
+  padding-top: 7rem !important;
+}
+
+/* Search alone uses the standard 48px container offset; all other routes
+   retain the established 112px page-title offset above. */
+html:not(.native-app) body .container.search-page-container.py-12 {
+  padding-top: 3rem !important;
+}
+
+html:not(.native-app) body .container:is(.py-12, .pt-12) > :first-child {
+  margin-top: 0 !important;
+}
+
+/* Contact uses PageHeader's own top padding rather than a margin wrapper. */
+html:not(.native-app) body .container:is(.py-12, .pt-12) > header.py-12 {
+  padding-top: 0 !important;
 }
 
 @media (min-width: 640px) {

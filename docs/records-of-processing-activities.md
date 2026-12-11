@@ -1,10 +1,10 @@
-# CathoScroll — Record of Processing Activities (ROPA)
+# CathoScroll - Record of Processing Activities (ROPA)
 
 **Controller:** Joshua Argent, trading as CathoScroll (sole trader, United Kingdom)  
 **Controller contact:** argentjackjoshua@gmail.com  
 **Controller correspondence address:** To be confirmed before approval; use the business/alternative address selected for the ICO public register, if registration is required.  
 **Last reviewed:** 21 November 2026  
-**Status:** Working controller record — confirm every marked item against the live service and provider accounts before approval.
+**Status:** Working controller record - confirm every marked item against the live service and provider accounts before approval.
 
 This record is maintained as an Article 30 UK GDPR processing inventory. It is a working operational record, not legal advice or a certification that every processing activity is lawful.
 
@@ -70,7 +70,7 @@ CathoScroll does not provide sponsors with user identities, raw user-level analy
 | Sponsor placement receipts | Seven days; deleted on Sponsor measurement withdrawal |
 | Native pending signed-in analytics outboxes | Encrypted app-private storage; maximum 2,000 events per stream and seven days; delete after acknowledgement, withdrawal or account change |
 | Website pending signed-in analytics queues | Memory-only; cleared on withdrawal or page/session termination |
-| Derived Personalisation profile and selected category interests | Deleted on Personalisation withdrawal; pre-v6 grants are invalidated by the v6 upgrade and affected profiles/interests are deleted pending fresh consent |
+| Derived Personalisation profile and selected category interests | Deleted on Personalisation withdrawal; pre-v7 grants are invalidated by the v7 consent transition and affected profiles/interests are deleted pending fresh consent |
 | Analytics consent records | Retained as needed to administer and demonstrate the user's choice, subject to account deletion and legal requirements |
 | Core account, user-generated content and sponsor accounting records | Retention depends on service operation, moderation, account deletion, dispute and statutory requirements; controller to confirm detailed periods |
 | Contact form submissions | Delete when the request is resolved and the information is no longer needed; confirm Formspree archive and email-mailbox retention and deletion controls |
@@ -107,10 +107,10 @@ The controller must maintain a procedure to identify and respond to rights reque
 
 ## 10. Sources and verification records
 
-- [Supabase Data Processing Addendum](https://supabase.com/legal/customer-resources/data-processing-addendum) — Version 1, 1 August 2026.
-- [Supabase Data Residency and Transfers FAQ](https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq) — Version 1, 6 October 2026.
+- [Supabase Data Processing Addendum](https://supabase.com/legal/customer-resources/data-processing-addendum) - Version 1, 1 August 2026.
+- [Supabase Data Residency and Transfers FAQ](https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq) - Version 1, 6 October 2026.
 - [Supabase Subprocessor List](https://supabase.com/legal/customer-resources/subprocessor-list).
-- [Vercel Data Processing Addendum](https://vercel.com/legal/dpa) — updated 17 March 2026, effective 31 March 2026.
+- [Vercel Data Processing Addendum](https://vercel.com/legal/dpa) - updated 17 March 2026, effective 31 March 2026.
 - [Vercel Subprocessors](https://vercel.com/legal/sub-processors).
 - [ICO Data Protection Fee Self-Assessment](https://ico.org.uk/for-organisations/data-protection-fee/data-protection-fee-self-assessment/).
 

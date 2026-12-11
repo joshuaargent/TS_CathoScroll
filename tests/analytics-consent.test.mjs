@@ -156,6 +156,8 @@ test('account consent sync is identity-bound, retryable and enforced server-side
   const setter = getLastFunctionDefinition(migration, 'public.set_user_analytics_consent') ?? '';
   assert.ok(setter.indexOf('FROM auth.users AS account WHERE account.id = p_user_id FOR UPDATE') < setter.indexOf('FROM catho_private.user_analytics_consents'));
   for (const sql of [migration, bootstrap]) {
+    const consentReader = getLastFunctionDefinition(sql, 'public.get_user_analytics_consent') ?? '';
+    assert.match(consentReader, /coalesce\(pc\.enabled AND pc\.consent_version = '2026-11-22-v7', false\)/);
     for (const name of ['public.record_feed_analytics_events', 'public.record_sponsor_campaign_event', 'public.get_weighted_sponsor_campaigns']) {
       const body = getLastFunctionDefinition(sql, name);
       assert.ok(body, name + ' must be present as a complete final function in both install paths');
@@ -165,6 +167,9 @@ test('account consent sync is identity-bound, retryable and enforced server-side
     const setter = getLastFunctionDefinition(sql, 'public.set_user_analytics_consent') ?? '';
     assert.ok(setter.indexOf('FOR UPDATE') < setter.indexOf('FROM catho_private.user_analytics_consents'));
   }
+  const productionUpgrade = await read('../docs/cathoscroll-production-upgrade-2.5.1.sql');
+  const productionConsentReader = getLastFunctionDefinition(productionUpgrade, 'public.get_user_analytics_consent') ?? '';
+  assert.match(productionConsentReader, /coalesce\(pc\.enabled AND pc\.consent_version = '2026-11-22-v7', false\)/);
   for (const sql of [personalizationUpgrade, bootstrap]) {
     const name = 'public.record_feed_card_analytics_events';
     const definition = getLastFunctionDefinition(sql, name);

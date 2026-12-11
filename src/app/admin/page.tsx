@@ -19,9 +19,8 @@ export default async function AdminPage() {
   }
   const ownerCanViewAudit = isOwner === true;
 
-
   return (
-    <main className="container py-10">
+    <main className="container py-12">
       <div className="mt-8">
         <h1 className="mt-2 text-4xl font-extrabold md:text-5xl">Admin dashboard</h1>
         <p className="text-text-secondary mt-4 max-w-3xl">
@@ -41,9 +40,7 @@ export default async function AdminPage() {
         </div>
       )}
 
-      <AdminModerationHistoryControls />
-
-      <section className="mb-8 rounded-2xl border border-border bg-bg-card p-6 shadow-sm">
+      <section className="mt-8 mb-12">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="text-2xl font-bold">Latest comment reports</h2>
@@ -55,6 +52,7 @@ export default async function AdminPage() {
             View all reports
           </Link>
         </div>
+        <AdminModerationHistoryControls />
         <AdminReportListClient reports={reports} adminUserId={user.id} />
       </section>
 

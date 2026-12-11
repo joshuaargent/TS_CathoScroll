@@ -162,31 +162,31 @@ export function ContentAnalyticsDashboard({
   const eventMetrics = [
     {
       label: 'Impressions',
-      value: hasTelemetry ? formatNumber(events.impressions) : '—',
+      value: hasTelemetry ? formatNumber(events.impressions) : '-',
       detail: 'Topic feed cards displayed',
       icon: BarChart3,
     },
     {
       label: 'Viewable impressions',
-      value: hasTelemetry ? formatNumber(events.viewable_impressions) : '—',
+      value: hasTelemetry ? formatNumber(events.viewable_impressions) : '-',
       detail: 'At least 50% visible for one second',
       icon: Users,
     },
     {
       label: 'Unique signed-in viewers',
-      value: hasTelemetry ? formatNumber(events.unique_viewers) : '—',
+      value: hasTelemetry ? formatNumber(events.unique_viewers) : '-',
       detail: 'Distinct signed-in viewers',
       icon: Users,
     },
     {
       label: 'active reading time',
-      value: hasTelemetry ? formatDuration(events.active_seconds) : '—',
+      value: hasTelemetry ? formatDuration(events.active_seconds) : '-',
       detail: 'Time while visible and active',
       icon: BarChart3,
     },
     {
       label: 'skip rate',
-      value: hasTelemetry && skipRate !== null ? `${skipRate.toFixed(1)}%` : '—',
+      value: hasTelemetry && skipRate !== null ? `${skipRate.toFixed(1)}%` : '-',
       detail: 'Early skips ÷ impressions',
       icon: BarChart3,
     },
@@ -195,39 +195,39 @@ export function ContentAnalyticsDashboard({
       value:
         hasTelemetry && averageActiveSeconds !== null
           ? formatDuration(averageActiveSeconds)
-          : '—',
+          : '-',
       detail: 'Active time per viewable impression',
       icon: BarChart3,
     },
 
     {
       label: 'average slide depth',
-      value: hasTelemetry ? formatNumber(events.average_slide_depth) : '—',
+      value: hasTelemetry ? formatNumber(events.average_slide_depth) : '-',
       detail: 'Average slide index reached (1–4)',
       icon: BarChart3,
     },
     {
       label: 'completion events',
-      value: hasTelemetry ? formatNumber(events.completions) : '—',
+      value: hasTelemetry ? formatNumber(events.completions) : '-',
       detail: 'Completed topic reading sessions',
       icon: CheckCircle2,
     },
     {
       label: 'average completion',
-      value: hasTelemetry ? `${events.average_completion_percent.toFixed(1)}%` : '—',
+      value: hasTelemetry ? `${events.average_completion_percent.toFixed(1)}%` : '-',
       detail: 'Average recorded completion percentage',
       icon: CheckCircle2,
     },
     {
       label: 'completion rate',
       value:
-        hasTelemetry && completionRate !== null ? `${completionRate.toFixed(1)}%` : '—',
+        hasTelemetry && completionRate !== null ? `${completionRate.toFixed(1)}%` : '-',
       detail: 'Completions ÷ impressions',
       icon: CheckCircle2,
     },
     {
       label: 'return visits',
-      value: hasTelemetry ? formatNumber(events.return_visits) : '—',
+      value: hasTelemetry ? formatNumber(events.return_visits) : '-',
       detail: 'Additional visits to this content',
       icon: Users,
     },
@@ -415,7 +415,7 @@ export function ContentAnalyticsDashboard({
                       </div>
                       <div className="text-text-muted mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
                         <span>
-                          {hasTelemetry ? formatNumber(topic.impressions) : '—'} impressions
+                          {hasTelemetry ? formatNumber(topic.impressions) : '-'} impressions
                         </span>
                         <span>{formatNumber(topic.likes)} likes</span>
                         <span>{formatNumber(topic.bookmarks)} bookmarks</span>

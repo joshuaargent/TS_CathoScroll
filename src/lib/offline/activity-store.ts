@@ -119,6 +119,20 @@ function parseActivity(row: Record<string, unknown>): ActivityOperation {
   };
 }
 
+/**
+ * Persists account-scoped activity, the ordered write outbox and sync cursors.
+ *
+ * AQA-style data model:
+ * - offline_activity stores the latest local value for fast UI reads
+ * - offline_activity_outbox stores each operation until its receipt is applied
+ * - acknowledgement/rejection tables preserve sync outcomes across restarts
+ * - bootstrap tables stage an authoritative server snapshot before promotion
+ *
+ * Mutations update the local value and append the outbox operation in one
+ * database transaction. Every query is scoped by user ID so an account switch
+ * cannot expose another account's cached activity. Sequence numbers and
+ * operation IDs let synchronization retry safely after interruption.
+ */
 export class OfflineActivityStore {
   constructor(private readonly database: OfflineDatabase) {}
 
@@ -789,7 +803,7 @@ export class OfflineActivityStore {
   ): Promise<void> {
     assertKey(userId, 'user ID');
     assertKey(snapshotId, 'snapshot ID');
-    if (!Array.isArray(items)) throw new Error('Invalid offline activity snapshot items.');
+    if (!Array.isArray(items) || items.length > 500) throw new Error('Invalid offline activity snapshot items.');
     for (const item of items) {
       if (!item || typeof item !== 'object') {
         throw new Error('Invalid offline activity snapshot item.');
@@ -824,7 +838,7 @@ export class OfflineActivityStore {
   ): Promise<void> {
     assertKey(userId, 'user ID');
     assertKey(snapshotId, 'snapshot ID');
-    if (!Array.isArray(changes)) throw new Error('Invalid offline activity changes.');
+    if (!Array.isArray(changes) || changes.length > 500) throw new Error('Invalid offline activity changes.');
     for (const change of changes) {
       if (!change || typeof change !== 'object')
         throw new Error('Invalid offline activity change.');
@@ -975,6 +989,9 @@ export class OfflineActivityStore {
 
   async applyChanges(userId: string, changes: ServerActivity[]): Promise<void> {
     assertKey(userId, 'user ID');
+    if (!Array.isArray(changes) || changes.length > 500) {
+      throw new Error('Invalid offline activity changes.');
+    }
     for (const change of changes) {
       assertKey(change.topicId, 'topic ID');
       assertKind(change.kind);

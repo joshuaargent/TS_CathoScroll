@@ -2,6 +2,8 @@
 
 This is a source-level engineering audit of the repository. It is not evidence that the candidate completed analysis, design, testing, or evaluation activities; those require the candidate's own dated artefacts and observed results. Do not claim marks or completion from source review alone.
 
+**Scope limitation:** I have not manually inspected every line of every source file, so I will not describe this as a completed line-by-line senior engineering audit. This document records a targeted review of selected high-risk algorithms, security boundaries, database changes and release-critical paths, alongside automated checks. Repository file counts are deliberately omitted because generated, platform and test files change between revisions. Automated test and scanner results must be reported separately from manual review.
+
 ## AQA 7517 coverage and evidence gap
 
 AQA assesses Analysis (9), Design (12), Technical Solution (42), Testing (8), and Evaluation (4). This repository audit can inspect the technical solution and identify evidence needed, but cannot verify the candidate's original problem investigation, stakeholder consultation, design evolution, executed tests, or evaluation against the candidate's stated objectives.
@@ -154,7 +156,7 @@ For every RPC that accepts an actor/user ID, verify that the caller cannot imper
 
 Pseudocode should describe the algorithm's purpose, inputs, outputs, state, invariants, and failure/termination behavior. The recommendation, consent/sponsor, feed-placement/refresh, and persistent moderation-stack pseudocode above is linked to implementation locations and regression tests; it must still be reconciled with the candidate's own design and explanation before submission. Avoid comments that merely narrate syntax. Link each non-trivial algorithm to a source location and tests that demonstrate its edge cases.
 
-## Verification matrix — required, not claimed as executed
+## Verification matrix - required, not claimed as executed
 
 | Area | Test | Expected result |
 |---|---|---|
@@ -177,6 +179,28 @@ Pseudocode should describe the algorithm's purpose, inputs, outputs, state, inva
 | Sponsor | invalid receipt, duplicate event, click before view | rejected/idempotent as specified |
 | Native parity | web/native with same account/consent state | same topic/card ordering and state transitions |
 | UX regression | account analytics/footer and admin report/appeal cards | requested spacing and matching visual structure |
+
+
+## Source-code annotation and NEA cross-reference
+
+Comments are deliberately concentrated around decisions that are difficult to infer from syntax: algorithm steps, data-structure invariants, security boundaries, concurrency, persistence, failure recovery and complexity. Routine JSX, imports, simple assignments and self-explanatory getters should not receive line-by-line comments. Repeating the code in prose makes maintenance harder and does not demonstrate understanding.
+
+The following implementation files contain the corresponding algorithm explanations and should be cross-referenced from the candidate's final code listing:
+
+| Technique / algorithm | Implementation | Evidence to explain |
+| --- | --- | --- |
+| Independent feed-card cadence and deterministic ordering | `src/lib/feed-entry-system.ts`, `src/lib/feed-entry-map.ts` | Rule validation, priority tie-break, modulo cadence, boundary snapshots and empty-inventory behaviour |
+| Stable feed navigation cursor | `src/lib/feed-entry-cursor.ts` | Stable keys, adjacent-entry lookup and topic-anchor fallback after inventory changes |
+| Recommendation cursor validation | `src/lib/recommendation-cursor.ts`, `src/app/api/content/recommendations/route.ts` | Bounded input, Set-based duplicate detection, account binding and database revalidation |
+| Weighted recommendation scheduling | `docs/cathoscroll-database-bootstrap.sql`, recommendation RPCs | Category fairness, served counts, keyset pagination, cursor ownership and bounded weights |
+| Offline activity outbox/inbox synchronization | `src/lib/offline/activity-sync.ts`, `src/lib/offline/activity-store.ts` | Ordered batches, idempotency IDs, receipts, cursor pagination, cancellation and single-flight concurrency |
+| Incremental offline catalogue refresh | `src/lib/offline/catalogue-refresh.ts` | Revision checks, staged snapshot, completeness validation and atomic promotion |
+| Persistent undo/redo stack | `docs/cathoscroll-database-bootstrap.sql`, `src/app/api/admin/moderation-history/route.ts`, `src/components/admin/AdminModerationHistoryControls.tsx` | Push/undo/redo, actor-scoped locking, branch invalidation and stale-state conflict rejection |
+| Consent and data-processing gate | `src/lib/analytics-consent.ts`, `src/lib/analytics-consent-server.ts`, consent RPCs | Versioned choices, server authority, withdrawal and separation of processing purposes |
+| Administrator authorization | `src/lib/moderation/require-admin.ts`, `src/app/api/admin/moderation-history/route.ts` | Server-side role check, safe return path, request validation and least-privilege RPC boundary |
+
+The code comments explain intent and invariants; the tests demonstrate selected executable cases; this document records the algorithm design. They are complementary evidence, not substitutes for one another. Before submission, the candidate should be able to trace each pseudocode step to the final source and explain why the data structure or algorithm was selected, its time/space costs, edge cases and test evidence in their own words.
+
 
 ## Release and evidence gate
 
@@ -263,3 +287,18 @@ Evidence mapping for the NEA technical-solution section:
 - Regression tests now cover SQL bootstrap/upgrade parity and stack invariants (`tests/admin-moderation-history.test.mjs`), the structured recommendation cursor contract (`tests/recommendation-cursor.test.mjs`), and Linux desktop/window identity (`tests/electron-linux-desktop-identity.test.mjs`).
 
 Pseudocode and implementation must be cross-referenced in the submitted code listing. The pseudocode above documents the intended/current behavior; confirm it against the final source revision before submission.
+
+
+### Feed navigation state machine
+
+`src/components/topic/TopicFeedCore.tsx` resolves navigation through stable `type:topicId` entry keys, rather than relying on topic-index arithmetic after interstitial cards are inserted. Its navigation pseudocode covers the exit/enter lifecycle, adjacent-entry lookup, page-boundary fallback and cancellation of a deferred forward advance when the reader swipes backwards. `TopicSwipeViewer` is keyed by the active topic ID on both web and native so a topic change resets slide position and viewability state; this also prevents a stale slide index from producing false completion analytics.
+
+
+### General-feed ranking algorithm
+
+`public.get_public_general_topic_page` in the canonical database bootstrap is a server-side ranking and category-balancing algorithm. Its AQA-style pseudocode is in the SQL function header. In outline, it validates the bounded cursor, calculates each published topic's score once per page from opt-in aggregate engagement and public engagement counts, ranks topics within each category, then selects the least-served available category while discouraging a third consecutive topic from the same category. It reads the next ranked topic by direct JSON-array offset and indexed topic-ID lookup rather than rescanning every category array on each page slot. The cursor stores per-category served counts and offsets so pagination continues deterministically without recalculating a different order. The documented approximate complexity is `O(T log T + P*C*(log T + log C))` time and `O(T+C)` space, where `T` is published topics, `P` is the page limit (maximum 50), and `C` is published categories (maximum 200).
+
+
+### Personalised recommendation algorithm
+
+`public.get_my_recommendation_page` is the authenticated recommendation state machine. Its AQA-style pseudocode is in the canonical SQL bootstrap. It authenticates from `auth.uid()`, rate-limits each account, binds the cursor to that account, and validates cursor bounds before using it. With current consent, it builds category weights from consent-gated preference signals and explicit interests; without consent it uses equal weights and includes completed topics. During pagination it uses per-category `(order_index, id)` keysets, selects the category with the lowest `served / weight` ratio, and discourages a third consecutive topic from one category. If the personalisation model changes, weights are rebuilt while cursor positions are preserved; if consent is withdrawn, the weights and completed-topic policy are reset to the non-personalised baseline. The approximate page-selection complexity is `O(P*C*(log T + log C))` time and `O(C)` cursor space, with the user-signal refresh adding work proportional to that account's stored signal history.

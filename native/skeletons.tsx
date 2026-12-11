@@ -59,29 +59,6 @@ export function NativeArticleSkeleton() {
   );
 }
 
-export function NativeFeedSkeleton() {
-  return (
-    <div role="status" aria-label="Loading topics" aria-busy="true" className="mx-auto flex h-[calc(100vh-4rem)] max-w-2xl flex-col justify-between px-6 py-8">
-      <div className="space-y-4">
-        <Skeleton className="h-5 w-28" />
-        <Skeleton className="h-9 w-full" />
-        <Skeleton className="h-5 w-4/5" />
-      </div>
-      <div className="space-y-4">
-        <Skeleton className="h-5 w-32" />
-        <Skeleton className="h-4 w-full" />
-        <Skeleton className="h-4 w-11/12" />
-        <Skeleton className="h-4 w-4/5" />
-      </div>
-      <div className="flex justify-between">
-        <Skeleton className="h-10 w-10" variant="circular" />
-        <Skeleton className="h-10 w-10" variant="circular" />
-        <Skeleton className="h-10 w-10" variant="circular" />
-      </div>
-    </div>
-  );
-}
-
 export function NativeProfileSkeleton() {
   return (
     <div role="status" aria-label="Loading public profile" aria-busy="true" className="space-y-12">

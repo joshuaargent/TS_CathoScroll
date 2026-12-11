@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const allowedAdvisoryIds = new Set(['GHSA-FC5Q-39XC-VJPF']);
+const allowedAdvisoryIds = new Set(['GHSA-C6WH-W8C3-CV3G']);
 
 export function classifyAuditReport(report) {
   const vulnerabilities = report?.vulnerabilities;
@@ -110,7 +110,7 @@ function runAudit(cwd, label) {
   if (classification.allowed) {
     if (classification.advisoryIds.length > 0) {
       console.warn(
-        `::warning::[${label}] ${total} transitive findings are covered only by the documented, no-fix ${classification.advisoryIds.join(', ')} exception.`
+        `::warning::[${label}] ${total} transitive findings are covered only by the documented, compatibility-scoped ${classification.advisoryIds.join(', ')} exception.`
       );
     } else if (total > 0) {
       console.error(`[${label}] npm audit reported vulnerabilities but no approved exception matched.`);

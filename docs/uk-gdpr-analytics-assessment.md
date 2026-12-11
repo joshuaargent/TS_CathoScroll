@@ -1,6 +1,6 @@
 # UK GDPR and PECR analytics assessment
 
-**Controller working assessment — 21 November 2026**
+**Controller working assessment - 21 November 2026**
 
 This is not a legal opinion.
 
@@ -76,7 +76,7 @@ Sponsor measurement reports must include only account-linked events from users w
 - Website pending signed-in analytics: memory-only retry queues.
 - Derived Personalisation profile: delete on Personalisation withdrawal; retain no longer than required for the active recommendation purpose.
 - Consent records/history: retain only as needed to demonstrate and administer the user's choices, subject to account deletion and legal requirements.
-- Anonymous analytics and sponsor delivery counters: not collected; legacy anonymous tables, functions, cron jobs and queues must be removed by the database upgrade.
+- Anonymous analytics and sponsor delivery counters: not collected; the legacy anonymous tables, functions, cron jobs and queues were removed by the 2.4.0 production database upgrade; current code and schema checks prohibit their reintroduction.
 
 Withdrawal must stop new collection locally immediately, clear pending events for the withdrawn stream, prevent subsequent uploads, and synchronise the denial to the server when connectivity returns. Do not silently switch lawful basis for the same optional purpose after withdrawal.
 

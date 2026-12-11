@@ -22,6 +22,14 @@ export function OPTIONS(request: Request) {
   return new NextResponse(null, { status: 204, headers });
 }
 
+/**
+ * Apply one administrator's report-review undo/redo operation.
+ *
+ * The request is validated in layers before the privileged RPC: origin,
+ * authenticated identity, current admin role, rate limit, bounded JSON and
+ * action enum. The database then enforces actor-scoped stack order and
+ * stale-state conflict checks inside the transaction.
+ */
 export async function POST(request: Request) {
   if (!isSameOriginOrNativeRequest(request)) return respond(request, { error: 'Forbidden' }, { status: 403 });
   const { user, isAdmin, error: roleError } = await getAdminSessionFromRequest(request);

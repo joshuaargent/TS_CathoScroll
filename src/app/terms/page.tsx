@@ -10,7 +10,7 @@ export const metadata = createPageMetadata({
 export default function TermsPage() {
   return (
     <main className="container py-12">
-      <div className="mt-16 mb-16">
+      <div className="mb-16">
         <h1 className="text-5xl font-extrabold md:text-7xl">
           Terms of Service
         </h1>

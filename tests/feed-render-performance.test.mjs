@@ -10,8 +10,8 @@ const [homePage, recommendations, topicViewer] = await Promise.all([
 
 test('home feed streams a stable card shell while server authentication and recommendations resolve', () => {
   assert.ok(homePage.includes('<Suspense fallback={<HomeFeedLoading />}>'));
-  assert.ok(homePage.includes('aria-busy="true"'));
-  assert.ok(homePage.includes('Loading your feed'));
+  assert.ok(homePage.includes('function HomeFeedLoading()'));
+  assert.ok(homePage.includes('<FeedLoadingSkeleton />'));
 });
 
 test('initial recommendation request is smaller while cursor pagination retains the full page size', () => {

@@ -228,7 +228,7 @@ function SponsorFinancialCard({
         <form onSubmit={createInvoice} className="mt-4 grid gap-3 md:grid-cols-2">
           <label className="text-sm font-medium md:col-span-2">
             Description
-            <input name="description" required minLength={2} maxLength={500} className="border-border bg-bg-primary mt-1.5 w-full rounded-lg border px-3 py-2.5" placeholder="e.g. CathoScroll sponsored placement — November" />
+            <input name="description" required minLength={2} maxLength={500} className="border-border bg-bg-primary mt-1.5 w-full rounded-lg border px-3 py-2.5" placeholder="e.g. CathoScroll sponsored placement - November" />
           </label>
           <label className="text-sm font-medium">
             Amount

@@ -1,6 +1,6 @@
 # Privacy and legal implementation
 
-**Controller working implementation record — legal approval required**
+**Controller working implementation record - legal approval required**
 
 ## Final collection model
 

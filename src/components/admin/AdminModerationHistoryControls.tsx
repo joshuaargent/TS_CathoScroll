@@ -8,6 +8,13 @@ export function AdminModerationHistoryControls() {
   const [busy, setBusy] = useState<'undo' | 'redo' | null>(null);
   const [error, setError] = useState('');
 
+  /**
+   * Submit one history transition and let the server/database decide whether
+   * it is still safe. Do not optimistically edit report data: the RPC checks
+   * the recorded before/after state and rejects conflicts instead of replacing
+   * a later moderator change. Refresh the server-rendered report list only
+   * after the database confirms that a transition actually occurred.
+   */
   async function apply(direction: 'undo' | 'redo') {
     setBusy(direction);
     setError('');
@@ -33,7 +40,7 @@ export function AdminModerationHistoryControls() {
   }
 
   return (
-    <div className="mt-4">
+    <div className="mt-4 mb-6">
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={() => void apply('undo')} disabled={busy !== null}
           className="border-border rounded-lg border px-3 py-2 text-sm disabled:opacity-50">

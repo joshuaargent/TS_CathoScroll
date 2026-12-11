@@ -208,6 +208,7 @@ export function TopicViewer({
 
   return (
     <TopicSwipeViewer
+      key={currentTopicId}
       topics={topics}
       topicIndex={topicIndex}
       active={active}

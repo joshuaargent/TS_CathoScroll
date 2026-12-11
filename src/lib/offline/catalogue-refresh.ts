@@ -87,6 +87,25 @@ function checkTopic(row: CatalogueTopicRecord): void {
     throw new Error('Invalid topic in catalogue update.');
 }
 
+/**
+ * Maintains a validated local catalogue snapshot using revisioned server data.
+ *
+ * AQA-style pseudocode:
+ * read the server revision and the last committed local revision
+ * IF unchanged: stop without writing
+ * IF a valid contiguous change log exists: stage the delta pages
+ * ELSE: stage a complete category/topic snapshot
+ * validate every page, row count, cursor and final server revision
+ * BEGIN one local transaction
+ *   verify this refresh still owns the staging record
+ *   verify every topic references a published category
+ *   apply the staged rows and update metadata/revision together
+ * COMMIT
+ *
+ * Staging prevents partial network responses from replacing a usable catalogue.
+ * The final transaction makes data and revision advance atomically. The refresh
+ * promise is shared so concurrent callers do not start competing snapshots.
+ */
 export class CatalogueRefresh {
   private running: Promise<boolean> | null = null;
 

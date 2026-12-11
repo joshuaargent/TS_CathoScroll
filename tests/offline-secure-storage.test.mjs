@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdtemp, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -65,4 +65,25 @@ test('rejects hosted wrappers, unavailable encryption, invalid keys and corrupt 
 test('a configured Electron development server cannot access secure storage', async (t) => {
   const { storage } = await fixture(t, { devServerUrl: 'http://localhost:3000' });
   await assert.rejects(storage.get({ key: 'cathoscroll.auth.v1' }), /hosted/);
+});
+
+test('tightens existing secure-storage directory and file permissions', async (t) => {
+  const { storage, directory } = await fixture(t);
+  if (process.platform === 'win32') return;
+  if (process.platform !== 'win32') await chmod(directory, 0o755);
+  const secureDirectory = path.join(directory, 'secure-auth');
+  await mkdir(secureDirectory, { mode: 0o777 });
+  await chmod(secureDirectory, 0o755);
+
+  const key = 'cathoscroll.auth.v1';
+  await storage.set({ key, value: 'synthetic secret' });
+  const [name] = await readdir(secureDirectory);
+  const file = path.join(secureDirectory, name);
+  await chmod(file, 0o644);
+  await chmod(secureDirectory, 0o755);
+  assert.deepEqual(await storage.get({ key }), { value: 'synthetic secret' });
+
+  assert.equal((await stat(directory)).mode & 0o777, 0o700);
+  assert.equal((await stat(secureDirectory)).mode & 0o777, 0o700);
+  assert.equal((await stat(file)).mode & 0o777, 0o600);
 });

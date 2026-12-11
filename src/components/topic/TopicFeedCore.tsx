@@ -729,6 +729,7 @@ export function TopicFeedCore({
       }
 
       if (sourceChanged) {
+        pendingAdvanceAfterPageRef.current = false;
         // Recommendation-to-catalogue fallback changes the pagination source,
         // but not the already displayed session history.
         generationRef.current += 1;
@@ -741,6 +742,7 @@ export function TopicFeedCore({
       return;
     }
 
+    pendingAdvanceAfterPageRef.current = false;
     generationRef.current += 1;
     loadingRef.current = false;
     setFeedTopics(orderedTopics);
@@ -854,7 +856,35 @@ export function TopicFeedCore({
     if (entry.type === 'topic') {
       activateInterstitialTopic(null);
       const index = feedTopics.findIndex((topic) => topic.id === entry.topicId);
-      if (index >= 0) setTopicIndex(index);
+      if (index >= 0) {
+        setTopicIndex(index);
+
+        // Interstitial navigation can arrive here after a reverse traversal.
+        // Resolve the exact adjacent topic rather than incrementing topicIndex:
+        // topicIndex may still point at the topic the reader just swiped back from.
+        if (direction === 'next') {
+          const boundaries = feedEntryMapRef.current?.boundaries ?? [];
+          const targetBoundaryIndex = boundaries.findIndex(
+            (boundary) => boundary.topicId === entry.topicId
+          );
+          const nextSponsorBoundary = boundaries
+            .slice(Math.max(0, targetBoundaryIndex))
+            .find((boundary) => boundary.entries.some((item) => item.type === 'sponsor'));
+          const nextSponsorEntry = nextSponsorBoundary?.entries.find(
+            (item) => item.type === 'sponsor'
+          );
+          if (
+            nextSponsorBoundary &&
+            nextSponsorEntry?.type === 'sponsor' &&
+            nextSponsorEntry.status === 'pending'
+          ) {
+            prefetchMappedSponsor(nextSponsorBoundary.topicId);
+          }
+          if (index >= feedTopics.length - 3 && nextCursor) {
+            void loadMoreTopics();
+          }
+        }
+      }
       return;
     }
 
@@ -971,7 +1001,21 @@ export function TopicFeedCore({
     setSponsorLoading(false);
   };
 
+  /**
+   * AQA-style pseudocode:
+   * IF moving backwards, cancel any deferred forward advance
+   * flatten the ordered entry map and resolve the active stable key
+   * run the current interstitial's exit lifecycle, when applicable
+   * find the exact adjacent entry in the flattened sequence
+   * IF no adjacent entry exists, wrap or request the next topic page
+   * ELSE activate that exact entry and run its enter lifecycle
+   *
+   * Stable type/topic keys avoid arithmetic on topicIndex skipping an
+   * interstitial after reverse traversal.
+   */
   const navigateFeedEntry = async (direction: 'next' | 'previous') => {
+    // A reverse gesture cancels any deferred forward advance while pagination is in flight.
+    if (direction === 'previous') pendingAdvanceAfterPageRef.current = false;
     if (!feedEntryMapRef.current) return;
     const entries = flattenFeedEntryMap(feedEntryMapRef.current);
     const currentTopic = feedTopics[topicIndex];
@@ -1021,18 +1065,9 @@ export function TopicFeedCore({
       return;
     }
 
-    if (adjacent.entry.type === 'topic') {
-      if (direction === 'next') {
-        advanceToNextTopic();
-      } else {
-        setActiveFeedEntryKey(getFeedEntryKey(adjacent.entry));
-        activateInterstitialTopic(null);
-        const index = feedTopics.findIndex((topic) => topic.id === adjacent.entry.topicId);
-        if (index >= 0) setTopicIndex(index);
-      }
-      return;
-    }
-
+    // Always activate the exact adjacent entry. Incrementing topicIndex here
+    // is unsafe after reverse navigation from a topic into its interstitial:
+    // the index can still refer to the topic beyond that interstitial.
     await activateFeedEntry(adjacent.entry, direction, entries);
   };
 
@@ -1144,7 +1179,7 @@ export function TopicFeedCore({
     feedCardRenderersRef.current = feedCardRenderers;
   });
 
-  // Resolve every active entry—including topics—through the same registry.
+  // Resolve every active entry-including topics-through the same registry.
   const renderedActiveEntry = activeMappedEntry
     ? renderRegisteredFeedEntry(activeMappedEntry, feedCardRenderers, feedCardRendererContext) // eslint-disable-line react-hooks/refs
     : topicCard;

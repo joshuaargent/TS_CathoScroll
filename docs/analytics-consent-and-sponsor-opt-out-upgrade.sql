@@ -1086,6 +1086,23 @@ CREATE OR REPLACE FUNCTION public.get_public_general_topic_page(feed_cursor json
  SECURITY DEFINER
  SET search_path TO ''
 AS $function$
+-- AQA-style pseudocode:
+-- 1. Reject an invalid page size or malformed/oversized continuation cursor.
+-- 2. For a new feed, initialise each published category with served=0 and offset=0.
+-- 3. Score every published topic once for this page using recent opt-in feed
+--    signals, likes, bookmarks, comments, recency decay and an exploration bonus.
+-- 4. Sort each category's topics by score, then use the cursor to select the
+--    next topic from the least-served category.
+-- 5. After two consecutive topics from one category, prefer another category
+--    when one has an available topic.
+-- 6. Advance only the selected category's served count and offset, then return
+--    the page and a bounded cursor for the next request.
+--
+-- Approximate complexity: O(T log T + P*C*(log T + log C)) time and O(T+C)
+-- space, where T is published topics, P is the page limit (maximum 50), and C
+-- is published categories (maximum 200). The per-slot category selection uses
+-- indexed topic-ID lookups instead of rescanning each category's ranked array.
+-- Indexed aggregate reads affect practical cost but are not expanded here.
 DECLARE
   state jsonb;
   categories jsonb;
@@ -1197,15 +1214,10 @@ BEGIN
     INTO chosen
     FROM jsonb_array_elements(categories) WITH ORDINALITY a(entry, ordinality)
     JOIN public.categories c ON c.slug=a.entry->>'slug' AND c.is_published
-    CROSS JOIN LATERAL (
-      SELECT topic.*
-      FROM jsonb_array_elements_text(coalesce(ranked_topics->c.slug,'[]'::jsonb))
-        WITH ORDINALITY ranked(topic_id, position)
-      JOIN public.topics topic ON topic.id=ranked.topic_id
-      ORDER BY ranked.position
-      OFFSET (a.entry->>'offset')::integer
-      LIMIT 1
-    ) t
+    JOIN public.topics t
+      ON t.id = ((ranked_topics -> c.slug) ->> ((a.entry ->> 'offset')::integer))
+     AND t.category_slug = c.slug
+     AND t.is_published
     ORDER BY
       CASE WHEN streak >= 2 AND c.slug=last_category THEN 1 ELSE 0 END,
       (a.entry->>'served')::integer,
@@ -2638,7 +2650,7 @@ BEGIN
     RAISE EXCEPTION 'Invalid account for analytics consent lookup' USING ERRCODE = '22023';
   END IF;
   IF pg_catalog.to_regclass('catho_private.user_personalization_consents') IS NOT NULL THEN
-    SELECT coalesce(pc.enabled, false) INTO v_personalization_enabled
+    SELECT coalesce(pc.enabled AND pc.consent_version = '2026-11-22-v7', false) INTO v_personalization_enabled
     FROM (SELECT p_user_id AS user_id) AS actor
     LEFT JOIN catho_private.user_personalization_consents AS pc ON pc.user_id = actor.user_id;
   END IF;

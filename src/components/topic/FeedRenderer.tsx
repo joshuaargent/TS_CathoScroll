@@ -4,8 +4,9 @@ import type { ReactNode } from 'react';
  * The single viewport for the ordered feed-entry map.
  *
  * The registry resolves the active topic, comment or sponsor entry into one
- * card. No inactive card is mounted beneath it or presented as an overlay.
- * The shared progress track remains outside the replaceable card slot.
+ * card. Adjacent swipe previews live in separate off-screen slots owned by
+ * FeedSwipeViewport; they are not stacked over the active card. The shared
+ * progress track remains outside the replaceable card slot.
  */
 interface FeedRendererProps {
   progress: ReactNode;

@@ -1,6 +1,6 @@
 # CathoScroll security hardening reference
 
-**Updated:** 20 November 2026  
+**Updated:** 11 December 2026  
 **Scope:** Website, API, Supabase database, moderation and native administrator access.
 
 This is an operational reference, not an executable SQL script. The repository intentionally contains no Supabase migration files. `docs/cathoscroll-database-bootstrap.sql` is the single canonical SQL source for rebuilding the complete CathoScroll application schema on a fresh Supabase project.
@@ -48,7 +48,7 @@ These checks run in PostgreSQL and therefore also protect direct Supabase client
 Server routes use a shared PostgreSQL counter rather than in-memory process state. Counters use atomic updates and HMAC-keyed identifiers; raw client IP addresses are not stored. IP limits use the Vercel-provided `x-real-ip` header only when running on Vercel.
 
 - Public search: 180 / minute / IP.
-- Public topic pagination: 120 / minute / IP.
+- Public topic pagination and the ranked general feed: 120 / minute / IP.
 - Feed and sitemap: 60 / minute / IP.
 - Comment reports: database user limit plus IP abuse limit.
 - Appeals: database daily limit plus user/IP cooldowns.
@@ -140,13 +140,17 @@ CSP enforcement and production response-header verification still require a succ
 
 ## Automated security checks
 
-The repository has a recurring GitHub workflow for:
+The repository runs:
 
-- `npm audit` on root and Electron dependency trees.
+- npm audit against the root and Electron dependency trees.
 - CodeQL extended JavaScript/TypeScript analysis.
 - Gitleaks full-history secret scanning.
 
-The dependency tree retains a low-severity `deepmerge` advisory in the legacy Workbox build chain. npm's only suggested automatic remediation downgrades `next-pwa` to 3.1.5, which is a breaking change; that downgrade was rejected to preserve PWA/offline behaviour. Vulnerable `serialize-javascript`, `minimatch` and `uuid` transitive versions are pinned to patched releases through targeted package overrides. The dependency audit is configured to fail on moderate or higher findings in both lockfiles. The combined PR's first audit identified Next.js advisory `GHSA-mfr8-8qww-v76h` while the lockfile still resolved 16.4.3. Next.js, `@next/env` and all matching SWC platform packages were updated together to 16.4.5. The subsequent dependency audit passed with no moderate-or-higher findings in either dependency tree. Five low-severity findings remain in the root legacy Workbox/deepmerge chain; the only suggested automatic remediation downgrades `next-pwa` to 3.1.5 and remains rejected because it would break PWA/offline behaviour.
+The dependency audit is configured to fail on every unapproved advisory in either lockfile. The only current moderate finding is the exact GHSA-C6WH-W8C3-CV3G advisory affecting glob@7.2.3 in both trees. It is temporarily allowlisted because there is no patched 7.x release and the affected versions are pulled in by legacy build/PWA/packaging tools. Forcing a 14.x override would cross major API boundaries for Workbox 6 and the Electron packaging dependencies. The trigger requires a brace-containing working path and absolute ignore pattern; the application does not pass user-controlled paths or patterns to these build tools. The accepted risk, dependency paths and removal conditions are recorded in docs/security-dependency-exceptions.md.
+
+The previous minimatch@11.0.8 overrides have been updated to 11.0.10. The security workflow continues to fail if any other advisory appears; the exception is advisory-specific, not a blanket package suppression.
+
+serialize-javascript, uuid and tar remain on their targeted patched overrides. Reassess the glob exception when Workbox and Electron packaging consumers can move to a compatible fixed release.
 
 ## Top-comment feed selection
 
@@ -210,21 +214,51 @@ Campaign inventory is protected by RLS with direct access revoked from public, a
 Campaign delivery and event recording are service-role-only RPCs. Signed-in measured delivery verifies the authenticated user and explicit Sponsor measurement consent; unmeasured delivery for signed-out or non-consenting users creates no session token, receipt, event or counter. The API returns only approved public creative fields. Opted-in event receipts validate viewable impressions, clicks and bounded active-duration events; clicks and duration require prior viewability. Campaign-wide caps, where configured, apply only to opted-in viewable impressions and are not all-visitor delivery limits. Sponsors receive aggregate opted-in metrics only, never raw user/session events or browsing histories.
 
 
-## Existing Supabase advisor findings
+## Current Supabase advisor findings and production cutover state
 
-The latest Supabase security advisor run reports several project-wide findings that predate this sponsor work and are not automatically safe to change:
+**Checked:** 11 December 2026 against the connected production project using read-only SQL and the Supabase security/performance advisors.
 
-- **RLS enabled without policies:** 38 tables are reported. Most are private/internal tables intentionally protected by having no direct client grants. The sponsor, membership and campaign tables are also RLS-enabled with no client policies; `anon` and `authenticated` have no table privileges. `service_role` has read-only access to `public.sponsor_campaigns` and `public.sponsor_memberships`; campaign and membership writes go through audited RPCs. Invoice, payment, member-audit and campaign-event tables in `catho_private` have no direct service-role table grants.
-- **SECURITY DEFINER RPC warnings:** the advisor reports seven anonymous-callable and eighteen authenticated-callable function grants. These warnings overlap. All 18 unique callable SECURITY DEFINER functions now use an empty search_path. Public RPCs are intentionally required for published content/catalogue reads; authenticated self-service RPCs validate auth.uid() and account ownership. Do not blanket-revoke them because several are required by public content and offline sync.
-- **Leaked-password protection:** Supabase Auth leaked-password protection is currently disabled. The CathoScroll Supabase organisation is on the Free plan; Supabase requires Pro or above for this feature. Upgrade the project plan before enabling it in Auth settings, then validate signup, password reset and recovery. Email verification remains disabled as requested and was not changed.
-- **Unused indexes:** the performance advisor reports 38 indexes that have not yet been used. No unindexed foreign-key warnings remain after adding sponsor platform FK indexes. Several are foreign-key support indexes or belong to tables with zero production rows (including comments and sponsor campaigns). Do not drop them solely from the advisor output; reassess after representative traffic exists.
+The current advisor results are:
 
-The retired anonymous analytics and sponsor-ingestion/reporting functions are removed by the release SQL; the public general-ranking RPC remains intentionally callable by anon and authenticated because it returns published content ordered by site-wide aggregate signals and reads no visitor-specific history. At the time of this 22 November 2026 pre-release audit, the production project remained on the legacy analytics schema pending the 2.4.0 upgrade. That upgrade was subsequently applied on 23 November 2026; the counts below are a historical pre-upgrade snapshot, not current production totals. The read-only pre-release audit found 1,391 signed-in feed events, four signed-in comment-card events, 32 legacy sponsor events (including 21 `served` events), eight anonymous feed daily aggregates, three anonymous sponsor events, three anonymous sponsor daily aggregates and one Personalisation consent row. The SQL upgrade was exercised in a rollback-only transaction; production data and schema were unchanged. The release reset clears these analytics and derived Personalisation records while preserving comments, likes, bookmarks, progress and notes. Usage-based index recommendations remain limited by this small dataset.
+- **RLS enabled without policies:** 37 informational findings. Most relate to tables in the non-exposed `catho_private` schema. The flagged public-schema tables have no direct client table grants and no client policies, so direct client access remains denied. Do not add permissive policies merely to silence this informational lint.
+- **SECURITY DEFINER RPC warnings:** seven functions are callable by `anon`, and nineteen are callable by `authenticated`; the overlap leaves nineteen unique client-callable SECURITY DEFINER functions. The findings include intentionally public catalogue/profile/comment/like APIs and authenticated self-service APIs. Keep per-function input validation, `auth.uid()` ownership checks and empty search paths. Do not blanket-revoke these functions: several are required by public content, account features and offline sync. The general-feed RPC is a separate, temporary exception described in the cutover state below.
+- **Leaked-password protection:** Supabase Auth leaked-password protection remains disabled. The CathoScroll project is on the Supabase Free plan, which does not include this feature. Upgrade to a plan that supports it before enabling it in Auth settings, then test signup, password reset and recovery. Email verification remains disabled as requested and was not changed.
+- **Unused indexes:** the performance advisor reports 36 unused indexes. Several are foreign-key support indexes or belong to tables with little or no production traffic. Do not drop indexes solely because the advisor has not observed usage; reassess after representative traffic exists.
 
-## Live database security-advisor review — 22 November 2026
+### General-feed RPC staged cutover
 
-The live Supabase security advisor reported 38 rls_enabled_no_policy informational findings. Inspection confirmed that the catho_private findings are internal tables with no Data API grants to anon, authenticated or service_role; their owner-level grants are for PostgreSQL administration/functions. The flagged public-schema tables have no anon or authenticated table grants; the few service_role grants are server-only. These are intentional private/server-only tables, not missing end-user policies. Do not add permissive RLS policies merely to silence the linter.
+The additive preparation SQL, `docs/cathoscroll-production-prepare-2.5.1.sql`, has been applied to production. A read-only privilege check on 11 December confirmed:
 
-The advisor also reported generic SECURITY DEFINER warnings for intentionally callable public-content and self-service RPCs. The public RPCs expose published catalogue/comment/profile metrics or public like state; authenticated self-service RPCs derive the actor from auth.uid() and enforce account ownership. On 20 November 2026, the live project was hardened so the following nine functions use an empty search path: offline_catalogue_changes, offline_catalogue_counts, offline_catalogue_head, offline_activity_changes, offline_activity_head, offline_activity_snapshot, offline_apply_activity_batch, offline_apply_activity_v2, and record_feed_analytics_events. Their table/auth references are schema-qualified. All 18 unique SECURITY DEFINER functions flagged as anon/authenticated-callable now have an empty search path (the seven anon-callable warnings overlap with this set). The warnings remain generic linter warnings about SECURITY DEFINER execution, not proof of an exploitable access path; retain the input validation and role checks and review any new RPC against the same standard.
+| Function | `anon` | `authenticated` | `service_role` |
+| --- | --- | --- | --- |
+| `get_public_general_topic_page(jsonb,integer)` | Execute | Execute | Execute |
+| `get_user_analytics_consent(uuid)` | Denied | Denied | Execute |
 
-The advisor reported leaked-password protection disabled. The connected Supabase Free plan does not include leaked-password protection. This is a provider-plan limitation; it has not been changed. Supabase Free also has one-day API/database log retention, 24-hour Auth audit-log access, and no automatic backups/PITR. Maintain an independent encrypted backup and restore test.
+The general-feed result is the intentional intermediate state: the new server-side caller has its `service_role` grant, while the currently deployed application retains its existing client grants. **Do not treat the general-feed RPC as server-only yet.** The current Supabase advisor therefore still reports it as callable by `anon` and `authenticated`.
+
+After the 2.5.1 application is deployed to production, verify the server-rendered and paginated `/api/content/general-feed` paths, then apply `docs/cathoscroll-production-upgrade-2.5.1.sql` as one transaction. Verify afterwards that `anon` and `authenticated` cannot execute `get_public_general_topic_page(jsonb,integer)`, that `service_role` can execute it, and that the PostgREST schema reload completed. Do not apply the final revocation before the new server caller is live.
+
+The retired anonymous analytics and sponsor-ingestion/reporting functions were removed by the 2.4.0 production database upgrade. The 22 November 2026 pre-release audit below is retained only as a historical snapshot; its event counts and pre-upgrade schema state are not current production totals.
+
+## Historical live database security review - 22 November 2026
+
+The 22 November advisor reported 38 `rls_enabled_no_policy` informational findings. Inspection confirmed that the `catho_private` findings were internal tables with no Data API grants to `anon`, `authenticated` or `service_role`; their owner-level grants were for PostgreSQL administration/functions. The flagged public-schema tables had no `anon` or `authenticated` table grants; the few `service_role` grants were server-only. These were intentional private/server-only tables, not missing end-user policies.
+
+The advisor also reported generic SECURITY DEFINER warnings for intentionally callable public-content and self-service RPCs. The public RPCs expose published catalogue/comment/profile metrics or public like state; authenticated self-service RPCs derive the actor from `auth.uid()` and enforce account ownership. On 20 November 2026, the live project was hardened so the following nine functions use an empty search path: `offline_catalogue_changes`, `offline_catalogue_counts`, `offline_catalogue_head`, `offline_activity_changes`, `offline_activity_head`, `offline_activity_snapshot`, `offline_apply_activity_batch`, `offline_apply_activity_v2`, and `record_feed_analytics_events`. Their table/auth references are schema-qualified. At that historical review, eighteen unique SECURITY DEFINER functions flagged as anon/authenticated-callable used an empty search path. The warnings were generic linter warnings about SECURITY DEFINER execution, not proof of an exploitable access path.
+
+The 22 November review also confirmed leaked-password protection was disabled because the connected Supabase Free plan did not include it. Supabase Free has one-day API/database log retention, 24-hour Auth audit-log access, and no automatic backups/PITR. Maintain an independent encrypted backup and test restoration.
+
+The 22 November read-only pre-release audit found 1,391 signed-in feed events, four signed-in comment-card events, 32 historical sponsor events (including 21 `served` events), eight anonymous feed daily aggregates, three anonymous sponsor events, three anonymous sponsor daily aggregates and one Personalisation consent row. The 2.4.0 SQL upgrade was subsequently applied on 23 November 2026; its release reset cleared the retired anonymous analytics and derived Personalisation records while preserving comments, likes, bookmarks, progress and notes. These counts are retained solely as historical context.
+
+## Production database upgrade 2.5.1
+
+The production cutover is deliberately staged:
+
+1. Apply `docs/cathoscroll-production-prepare-2.5.1.sql` before deploying the 2.5.1 application. It grants the new server-side caller access while preserving the currently deployed client's grants. This additive preparation has already been applied to production.
+2. Deploy the 2.5.1 website/API and verify the server-side general-feed endpoint and its pagination path.
+3. Apply `docs/cathoscroll-production-upgrade-2.5.1.sql` as one transaction. It installs the current function definitions, revokes client execution, updates the consent lookup function, requests a PostgREST schema reload and commits atomically.
+4. Re-run the privilege query above and verify `anon=false`, `authenticated=false`, and `service_role=true` for the general-feed RPC. Confirm the API route still serves signed-out and signed-in non-personalised feed requests.
+
+Both scripts are safe to rerun and do not reset or rewrite user data. Fresh installations use `docs/cathoscroll-database-bootstrap.sql`. Do not rerun the historical `docs/cathoscroll-production-upgrade-2.4.0.sql` bundle. The final 2.5.1 revocation script has **not** yet been applied to production.
+
+The server-rendered signed-out and non-personalised home feed uses the same trusted-IP rate-limit counter as the general-feed pagination API. This prevents the initial server-side ranking query from bypassing the endpoint limit.

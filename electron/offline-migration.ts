@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import {
+  chmodSync,
   closeSync,
   copyFileSync,
   existsSync,
@@ -12,7 +13,19 @@ import {
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
+function restrictFilePermissions(file: string): void {
+  if (process.platform === 'win32' || !existsSync(file)) return;
+  chmodSync(file, 0o600);
+}
+
+function restrictDirectoryPermissions(directory: string): void {
+  if (process.platform === 'win32' || !existsSync(directory)) return;
+  chmodSync(directory, 0o700);
+}
+
 function validateDatabase(file: string): void {
+  restrictFilePermissions(file);
+  for (const suffix of sqliteSidecars) restrictFilePermissions(file + suffix);
   const hasRollbackJournal = existsSync(file + '-journal');
   if (!hasRollbackJournal) {
     const readOnly = new DatabaseSync(file, { readOnly: true });
@@ -39,6 +52,7 @@ function validateDatabase(file: string): void {
       if (!existsSync(original)) continue;
       const snapshot = `${original}.validation-${token}`;
       copyFileSync(original, snapshot);
+      restrictFilePermissions(snapshot);
       syncFile(snapshot);
       snapshots.push([original, snapshot]);
     }
@@ -254,8 +268,11 @@ export function migrateLegacyOfflineDatabases(
   userData: string,
   publish: (temporary: string, destination: string) => void = renameSync
 ): void {
+  restrictDirectoryPermissions(userData);
   const legacyDirectory = join(userData, 'databases');
   const directory = join(userData, 'cathoscroll-sqlite');
+  restrictDirectoryPermissions(legacyDirectory);
+  restrictDirectoryPermissions(directory);
 
   for (const name of ['catalogue', 'activity']) {
     const source = join(legacyDirectory, `${name}.sqlite`);
@@ -270,7 +287,8 @@ export function migrateLegacyOfflineDatabases(
 
     if (!sourceExists && !destinationExists) continue;
 
-    mkdirSync(directory, { recursive: true });
+    mkdirSync(directory, { recursive: true, mode: 0o700 });
+    restrictDirectoryPermissions(directory);
 
     let destinationState: 'corrupt' | 'empty' | null = null;
     if (destinationExists) {

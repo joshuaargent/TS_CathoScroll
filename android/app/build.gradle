@@ -38,8 +38,8 @@ android {
         applicationId "com.joshuaargent.cathoscroll"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode (System.getenv("ANDROID_VERSION_CODE")?.toInteger() ?: 2005000)
-        versionName (System.getenv("CATHOSCROLL_VERSION")?.replaceFirst(/^v/, '') ?: "2.5.0")
+        versionCode (System.getenv("ANDROID_VERSION_CODE")?.toInteger() ?: 2005001)
+        versionName (System.getenv("CATHOSCROLL_VERSION")?.replaceFirst(/^v/, '') ?: "2.5.1")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
