@@ -32,9 +32,13 @@ The general feed uses public interactions, curated order, recency and category b
 
 No anonymous topic/comment/sponsor analytics and no sponsor delivery counters are collected. Signed-in Service improvement analytics and Sponsor measurement are separate explicit opt-ins. Personalisation is a separate explicit opt-in for private recommendations; enabling it automatically enables Service improvement analytics, which remains enabled while Personalisation is active. Sponsor delivery remains available without measurement and displaying a sponsor creates no delivery record.
 
-CathoScroll does not collect anonymous engagement analytics or sponsor delivery counters. Android and Electron store only consented, signed-in analytics events in encrypted, account-scoped queues. Users can manage their choices in Account settings; there is no first-visit consent popup.
+Android and Electron store only consented, signed-in analytics events in encrypted, account-scoped queues. Users can manage their choices in Account settings; there is no first-visit consent popup.
 
 The technical and governance records are maintained in the relevant files under [docs](docs/), including the feed architecture, analytics and consent model, privacy assessments, security controls, database bootstrap and versioned production SQL upgrades. Public-facing terms are available at [Privacy](/privacy), [Cookies](/cookies) and [Terms](/terms).
+
+## Current v2.5.1 status
+
+The v2.5.1 code was merged into `main` on 11 December 2026 as commit `34bb7d6449030bff3680d131144b68897f85e990`. The production Vercel deployment completed, and the final database permission upgrade was applied and verified. The `v2.5.1` tag has not been created and no release assets have been published. Physical-device acceptance and the documented UK data-protection governance approvals remain required before tagging.
 
 ## Database baseline
 

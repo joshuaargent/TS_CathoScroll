@@ -214,29 +214,31 @@ Campaign inventory is protected by RLS with direct access revoked from public, a
 Campaign delivery and event recording are service-role-only RPCs. Signed-in measured delivery verifies the authenticated user and explicit Sponsor measurement consent; unmeasured delivery for signed-out or non-consenting users creates no session token, receipt, event or counter. The API returns only approved public creative fields. Opted-in event receipts validate viewable impressions, clicks and bounded active-duration events; clicks and duration require prior viewability. Campaign-wide caps, where configured, apply only to opted-in viewable impressions and are not all-visitor delivery limits. Sponsors receive aggregate opted-in metrics only, never raw user/session events or browsing histories.
 
 
-## Current Supabase advisor findings and production cutover state
+## Current Supabase advisor findings and completed production cutover
 
-**Checked:** 11 December 2026 against the connected production project using read-only SQL and the Supabase security/performance advisors.
+**Checked:** 11 December 2026 against the connected production project using read-only SQL and the Supabase security/performance advisors, after the 2.5.1 database cutover.
 
 The current advisor results are:
 
 - **RLS enabled without policies:** 37 informational findings. Most relate to tables in the non-exposed `catho_private` schema. The flagged public-schema tables have no direct client table grants and no client policies, so direct client access remains denied. Do not add permissive policies merely to silence this informational lint.
-- **SECURITY DEFINER RPC warnings:** seven functions are callable by `anon`, and nineteen are callable by `authenticated`; the overlap leaves nineteen unique client-callable SECURITY DEFINER functions. The findings include intentionally public catalogue/profile/comment/like APIs and authenticated self-service APIs. Keep per-function input validation, `auth.uid()` ownership checks and empty search paths. Do not blanket-revoke these functions: several are required by public content, account features and offline sync. The general-feed RPC is a separate, temporary exception described in the cutover state below.
+- **SECURITY DEFINER RPC warnings:** six functions are callable by `anon`, and eighteen are callable by `authenticated`; the overlap leaves eighteen unique client-callable SECURITY DEFINER functions. The general-feed RPC is no longer among them. The remaining findings include intentionally public catalogue/profile/comment/like APIs and authenticated self-service APIs. Keep per-function input validation, `auth.uid()` ownership checks and empty search paths. Do not blanket-revoke these functions: several are required by public content, account features and offline sync.
 - **Leaked-password protection:** Supabase Auth leaked-password protection remains disabled. The CathoScroll project is on the Supabase Free plan, which does not include this feature. Upgrade to a plan that supports it before enabling it in Auth settings, then test signup, password reset and recovery. Email verification remains disabled as requested and was not changed.
 - **Unused indexes:** the performance advisor reports 36 unused indexes. Several are foreign-key support indexes or belong to tables with little or no production traffic. Do not drop indexes solely because the advisor has not observed usage; reassess after representative traffic exists.
 
-### General-feed RPC staged cutover
+### General-feed RPC production cutover - completed 11 December 2026
 
-The additive preparation SQL, `docs/cathoscroll-production-prepare-2.5.1.sql`, has been applied to production. A read-only privilege check on 11 December confirmed:
+The additive preparation SQL, `docs/cathoscroll-production-prepare-2.5.1.sql`, had already been applied to production. The 2.5.1 application was merged to `main` as `34bb7d6449030bff3680d131144b68897f85e990` and its production Vercel deployment completed. The final SQL, `docs/cathoscroll-production-upgrade-2.5.1.sql`, was then applied as one transaction. It replaced the current function definitions, revoked client execution, granted execution only to `service_role`, updated the consent lookup function and issued `NOTIFY pgrst, 'reload schema'`.
+
+A read-only production privilege check after the upgrade confirmed:
 
 | Function | `anon` | `authenticated` | `service_role` |
 | --- | --- | --- | --- |
-| `get_public_general_topic_page(jsonb,integer)` | Execute | Execute | Execute |
+| `get_public_general_topic_page(jsonb,integer)` | Denied | Denied | Execute |
 | `get_user_analytics_consent(uuid)` | Denied | Denied | Execute |
 
-The general-feed result is the intentional intermediate state: the new server-side caller has its `service_role` grant, while the currently deployed application retains its existing client grants. **Do not treat the general-feed RPC as server-only yet.** The current Supabase advisor therefore still reports it as callable by `anon` and `authenticated`.
+Both functions remain owned by `postgres`, use `SECURITY DEFINER`, and pin an empty `search_path`. A read-only transaction using `SET LOCAL ROLE service_role` successfully invoked `get_public_general_topic_page(NULL, 1)` and returned a JSON object containing one topic and a continuation cursor.
 
-After the 2.5.1 application is deployed to production, verify the server-rendered and paginated `/api/content/general-feed` paths, then apply `docs/cathoscroll-production-upgrade-2.5.1.sql` as one transaction. Verify afterwards that `anon` and `authenticated` cannot execute `get_public_general_topic_page(jsonb,integer)`, that `service_role` can execute it, and that the PostgREST schema reload completed. Do not apply the final revocation before the new server caller is live.
+The production route source calls the RPC through `createServiceRoleClient()`; exact-head CI passed the route and feed regression suite. A direct external HTTP POST smoke test against the live production route was not performed in this session and remains a manual acceptance check before tagging.
 
 The retired anonymous analytics and sponsor-ingestion/reporting functions were removed by the 2.4.0 production database upgrade. The 22 November 2026 pre-release audit below is retained only as a historical snapshot; its event counts and pre-upgrade schema state are not current production totals.
 
@@ -252,13 +254,15 @@ The 22 November read-only pre-release audit found 1,391 signed-in feed events, f
 
 ## Production database upgrade 2.5.1
 
-The production cutover is deliberately staged:
+The production cutover is complete as of 11 December 2026:
 
-1. Apply `docs/cathoscroll-production-prepare-2.5.1.sql` before deploying the 2.5.1 application. It grants the new server-side caller access while preserving the currently deployed client's grants. This additive preparation has already been applied to production.
-2. Deploy the 2.5.1 website/API and verify the server-side general-feed endpoint and its pagination path.
-3. Apply `docs/cathoscroll-production-upgrade-2.5.1.sql` as one transaction. It installs the current function definitions, revokes client execution, updates the consent lookup function, requests a PostgREST schema reload and commits atomically.
-4. Re-run the privilege query above and verify `anon=false`, `authenticated=false`, and `service_role=true` for the general-feed RPC. Confirm the API route still serves signed-out and signed-in non-personalised feed requests.
+1. `docs/cathoscroll-production-prepare-2.5.1.sql` was applied before deploying the new application. It granted the new server-side caller access while preserving the currently deployed client's grants.
+2. The 2.5.1 application was merged to `main` and the production Vercel deployment completed.
+3. `docs/cathoscroll-production-upgrade-2.5.1.sql` was applied as one transaction. It installs the current function definitions, revokes client execution, updates the consent lookup function, requests a PostgREST schema reload and commits atomically.
+4. A read-only privilege query confirmed `anon=false`, `authenticated=false`, and `service_role=true` for both server-only functions. A `service_role` transaction successfully invoked the general-feed RPC and returned one topic with a continuation cursor.
 
-Both scripts are safe to rerun and do not reset or rewrite user data. Fresh installations use `docs/cathoscroll-database-bootstrap.sql`. Do not rerun the historical `docs/cathoscroll-production-upgrade-2.4.0.sql` bundle. The final 2.5.1 revocation script has **not** yet been applied to production.
+Both scripts are safe to rerun and do not reset or rewrite user data. Fresh installations use `docs/cathoscroll-database-bootstrap.sql`. Do not rerun the historical `docs/cathoscroll-production-upgrade-2.4.0.sql` bundle. The production general-feed RPC is now server-only; browser and native clients must use the rate-limited `/api/content/general-feed` endpoint.
+
+The production route still requires a direct HTTP POST smoke test before the release tag is created. The server-side route implementation and its regression tests passed in exact-head CI, but that is not represented as a live HTTP request.
 
 The server-rendered signed-out and non-personalised home feed uses the same trusted-IP rate-limit counter as the general-feed pagination API. This prevents the initial server-side ranking query from bypassing the endpoint limit.
