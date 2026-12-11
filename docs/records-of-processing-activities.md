@@ -70,7 +70,7 @@ CathoScroll does not provide sponsors with user identities, raw user-level analy
 | Sponsor placement receipts | Seven days; deleted on Sponsor measurement withdrawal |
 | Native pending signed-in analytics outboxes | Encrypted app-private storage; maximum 2,000 events per stream and seven days; delete after acknowledgement, withdrawal or account change |
 | Website pending signed-in analytics queues | Memory-only; cleared on withdrawal or page/session termination |
-| Derived Personalisation profile and selected category interests | Deleted on Personalisation withdrawal; pre-v6 grants are invalidated by the v6 upgrade and affected profiles/interests are deleted pending fresh consent |
+| Derived Personalisation profile and selected category interests | Deleted on Personalisation withdrawal; pre-v7 grants are invalidated by the v7 consent transition and affected profiles/interests are deleted pending fresh consent |
 | Analytics consent records | Retained as needed to administer and demonstrate the user's choice, subject to account deletion and legal requirements |
 | Core account, user-generated content and sponsor accounting records | Retention depends on service operation, moderation, account deletion, dispute and statutory requirements; controller to confirm detailed periods |
 | Contact form submissions | Delete when the request is resolved and the information is no longer needed; confirm Formspree archive and email-mailbox retention and deletion controls |
