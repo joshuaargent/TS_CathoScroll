@@ -12,6 +12,7 @@ test('report review undo and redo controls appear directly beneath the latest re
   const reportList = page.indexOf('<AdminReportListClient', heading);
 
   assert.ok(heading >= 0);
+  assert.match(page, /<section className="mt-8 mb-12">[\\s\\S]*?Latest comment reports/);
   assert.ok(privacyNote > heading);
   assert.ok(controls > privacyNote);
   assert.ok(reportList > controls);
