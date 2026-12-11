@@ -26,11 +26,15 @@ The website, Android app and Electron desktop app share the same product pages a
 
 The general feed is the common baseline for signed-out visitors and signed-in users who have not enabled Personalisation. It uses public interactions, curated order, recency and category balancing. It does not use the current reader's private account history or sponsor events.
 
-Personalisation is optional and requires an explicit choice. Enabling it also enables Service improvement analytics, which remains enabled while Personalisation is active. Passive reading signals may inform private recommendations only while Personalisation is enabled. Sponsor measurement is a separate optional purpose and is never used for organic ranking or sponsor targeting.
+**Personalised ranking:** Personalisation is optional and requires an explicit choice. Enabling it also enables Service improvement analytics, which remains enabled while Personalisation is active. Passive reading signals may inform private recommendations only while Personalisation is enabled. Sponsor measurement is a separate optional purpose and is never used for organic ranking or sponsor targeting.
 
 CathoScroll does not collect anonymous engagement analytics or sponsor delivery counters. Android and Electron store only consented, signed-in analytics events in encrypted, account-scoped queues. Users can manage their choices in Account settings; there is no first-visit consent popup.
 
 The technical and governance records are maintained in the relevant files under [docs](docs/), including the feed architecture, analytics and consent model, privacy assessments, security controls, database bootstrap and versioned production SQL upgrades. Public-facing terms are available at [Privacy](/privacy), [Cookies](/cookies) and [Terms](/terms).
+
+## Database baseline
+
+The emergency database bootstrap recreates 51 application tables, constraints, 93 explicit indexes, 106 unique functions, 34 application/Auth triggers, 32 RLS policies and the current database security configuration. It is the canonical fresh-install reference; existing production databases use the ordered, versioned SQL upgrades described in the release record.
 
 ## Technology
 
