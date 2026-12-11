@@ -2,7 +2,7 @@
 
 This is a source-level engineering audit of the repository. It is not evidence that the candidate completed analysis, design, testing, or evaluation activities; those require the candidate's own dated artefacts and observed results. Do not claim marks or completion from source review alone.
 
-**Scope limitation:** I have not manually inspected every line of all 345 code files, so I will not describe this as a completed line-by-line senior engineering audit. This document records a targeted review of selected high-risk algorithms, security boundaries, database changes, and release-critical paths, alongside automated checks. The 345-file count is an earlier inventory figure and must be refreshed before being presented as a current repository count. Automated test and scanner results must be reported separately from manual review.
+**Scope limitation:** I have not manually inspected every line of every source file, so I will not describe this as a completed line-by-line senior engineering audit. This document records a targeted review of selected high-risk algorithms, security boundaries, database changes and release-critical paths, alongside automated checks. Repository file counts are deliberately omitted because generated, platform and test files change between revisions. Automated test and scanner results must be reported separately from manual review.
 
 ## AQA 7517 coverage and evidence gap
 
