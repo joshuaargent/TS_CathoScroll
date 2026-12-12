@@ -1,6 +1,6 @@
 # CathoScroll security hardening reference
 
-**Updated:** 11 December 2026  
+**Updated:** 12 December 2026  
 **Scope:** Website, API, Supabase database, moderation and native administrator access.
 
 This is an operational reference, not an executable SQL script. The repository intentionally contains no Supabase migration files. `docs/cathoscroll-database-bootstrap.sql` is the single canonical SQL source for rebuilding the complete CathoScroll application schema on a fresh Supabase project.
@@ -216,7 +216,7 @@ Campaign delivery and event recording are service-role-only RPCs. Signed-in meas
 
 ## Current Supabase advisor findings and completed production cutover
 
-**Checked:** 11 December 2026 against the connected production project using read-only SQL and the Supabase security/performance advisors, after the 2.5.1 database cutover.
+**Checked:** 12 December 2026 against the connected production project using read-only SQL and the Supabase security/performance advisors, after the 2.5.1 database cutover. A follow-up read-only privilege query reconfirmed six anon-callable and 18 authenticated-callable public-schema SECURITY DEFINER functions, 37 RLS-enabled tables without policies across `public` and `catho_private`, and no direct SELECT grants to `anon`, `authenticated` or `service_role` on all 31 `catho_private` tables.
 
 The current advisor results are:
 
