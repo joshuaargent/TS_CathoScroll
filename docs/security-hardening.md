@@ -216,9 +216,9 @@ Campaign delivery and event recording are service-role-only RPCs. Signed-in meas
 
 ## Current Supabase advisor findings and completed production cutover
 
-**Checked:** 12 December 2026 against the connected production project using read-only SQL and the Supabase security/performance advisors, after the 2.5.1 database cutover. A follow-up read-only privilege query reconfirmed six anon-callable and 18 authenticated-callable public-schema SECURITY DEFINER functions, 37 RLS-enabled tables without policies across `public` and `catho_private`, and no direct SELECT grants to `anon`, `authenticated` or `service_role` on all 31 `catho_private` tables.
+**Checked:** 12 December 2026 against the connected production project using read-only SQL, after the 2.5.1 database cutover. The Supabase security/performance advisor snapshot below was last run on 11 December 2026. A follow-up read-only privilege query on 12 December reconfirmed six anon-callable and 18 authenticated-callable public-schema SECURITY DEFINER functions, 37 RLS-enabled tables without policies across `public` and `catho_private`, and no direct SELECT grants to `anon`, `authenticated` or `service_role` on all 31 `catho_private` tables.
 
-The current advisor results are:
+The latest recorded Supabase advisor results (11 December 2026) are:
 
 - **RLS enabled without policies:** 37 informational findings. Most relate to tables in the non-exposed `catho_private` schema. The flagged public-schema tables have no direct client table grants and no client policies, so direct client access remains denied. Do not add permissive policies merely to silence this informational lint.
 - **SECURITY DEFINER RPC warnings:** six functions are callable by `anon`, and eighteen are callable by `authenticated`; the overlap leaves eighteen unique client-callable SECURITY DEFINER functions. The general-feed RPC is no longer among them. The remaining findings include intentionally public catalogue/profile/comment/like APIs and authenticated self-service APIs. Keep per-function input validation, `auth.uid()` ownership checks and empty search paths. Do not blanket-revoke these functions: several are required by public content, account features and offline sync.
