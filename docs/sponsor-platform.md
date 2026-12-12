@@ -30,4 +30,4 @@ No anonymous sponsor measurement queue, anonymous sponsor event endpoint, anonym
 
 ## Governance
 
-Do not send raw user-level sponsor events or reading histories to sponsors. Keep sponsor measurement separate from Service improvement analytics and Personalisation. Review the sponsor copy, privacy notice, processor arrangements, retention and UK GDPR Article 6/9/PECR position before release.
+Do not send raw user-level sponsor events or reading histories to sponsors. Keep sponsor measurement separate from Service improvement analytics and Personalisation. Review the sponsor copy, privacy notice, processor arrangements, retention and UK GDPR Article 6/9/PECR position. Controller and specialist legal approval remain outstanding after v2.5.1 publication and must be completed before any further material rollout; publication does not constitute approval.
