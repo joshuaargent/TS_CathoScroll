@@ -57,7 +57,7 @@ The canonical fresh-install database bootstrap defines 51 application tables, 93
 
 ## Run locally
 
-Requirements: Node.js 22 and npm.
+Requirements: Node.js 22.12 or later in the Node.js 22 line, and npm.
 
 ```bash
 git clone https://github.com/joshuaargent/TS_CathoScroll.git
@@ -68,7 +68,7 @@ cp .env.example .env.local
 
 On Windows PowerShell, use `Copy-Item .env.example .env.local` instead of `cp`.
 
-Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local`, then start the web application:
+Populate the variables in `.env.local`: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` for the local web app; `SUPABASE_SERVICE_ROLE_KEY` for server-only privileged routes; and `NEXT_PUBLIC_FORMSPREE_FORM_ID` if you want to test the contact form. Keep `SUPABASE_SERVICE_ROLE_KEY` server-side only and never expose it through a `NEXT_PUBLIC_` variable. Then start the web application:
 
 ```bash
 npm run dev
