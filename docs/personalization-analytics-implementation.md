@@ -30,7 +30,7 @@ Signed-in Service improvement events and signed-in Sponsor measurement events ar
 
 Sponsor delivery remains available to all eligible visitors without measurement. Sponsor viewability/click/frequency reports represent only signed-in users who opted into Sponsor measurement and must not be extrapolated to total deliveries or audience reach.
 
-## Release checks
+## Ongoing implementation and acceptance checks
 
 - Verify recommendation signals are processed only after Personalisation consent.
 - Verify Service improvement analytics and Sponsor measurement remain purpose-specific and withdrawal-safe.
@@ -38,6 +38,8 @@ Sponsor delivery remains available to all eligible visitors without measurement.
 - Verify no topic/category identifiers enter sponsor measurement payloads.
 - Verify native offline cache does not learn or update a profile while offline.
 - Verify anonymous analytics and sponsor delivery counters remain absent from code, SQL, admin/sponsor UI and tests.
+
+The v2.5.1 release has been published. These checks remain regression and operational-acceptance requirements; publication and CI do not replace controller approval of the Article 6/Article 9 position or PECR review.
 
 
 ### Withdrawal and recomputation
