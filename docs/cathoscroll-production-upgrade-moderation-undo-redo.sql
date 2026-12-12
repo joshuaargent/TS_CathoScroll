@@ -1,5 +1,7 @@
--- CathoScroll moderation undo/redo support.
--- Run once against the existing production database as a single SQL script.
+-- HISTORICAL CathoScroll moderation undo/redo production upgrade.
+-- Applied to the existing production database on 2026-12-03 and retained as
+-- an audit/review record. Do NOT rerun against the current production project.
+-- Fresh installations must use docs/cathoscroll-database-bootstrap.sql.
 -- Scope: report review actions (dismiss/resolve/hide). Ban and appeal decisions
 -- are intentionally not reversible through this stack because they can affect
 -- multiple comments and concurrent moderation decisions.
