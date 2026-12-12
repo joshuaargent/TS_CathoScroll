@@ -44,7 +44,7 @@ The website, Android app and Electron desktop app share the same product pages a
 
 The general feed is the common baseline for signed-out visitors and signed-in users who have not enabled Personalisation. It uses public interactions, curated order, recency and category balancing. It does not use the current reader's private account history or sponsor events.
 
-**Personalised ranking:** Personalisation is optional and requires an explicit choice. The recommendation service uses direct account actions and selected categories to adjust private category weights. Passive reading signals are collected only under the separate Service improvement opt-in and inform recommendations only while Personalisation is also enabled. Enabling Personalisation automatically enables Service improvement analytics, which remains enabled while Personalisation is active; turn off Personalisation before withdrawing Service improvement. Sponsor measurement remains separate and never affects organic ranking or sponsor targeting.
+**Personalised ranking:** Personalisation is optional and requires an explicit choice. The recommendation service uses direct account actions and selected categories to adjust private category weights. passive reading signals are collected only under the separate Service improvement opt-in and inform recommendations only while Personalisation is also enabled. Enabling Personalisation automatically enables Service improvement analytics, which remains enabled while Personalisation is active; turn off Personalisation before withdrawing Service improvement. Sponsor measurement remains separate and never affects organic ranking or sponsor targeting.
 
 Category pages remain editorially ordered. Native apps use the same shared feed components and API endpoints as the website.
 
@@ -77,6 +77,8 @@ The canonical fresh-install database bootstrap defines:
 | Row Level Security policies | 32 |
 
 These inventory counts were checked against production on 12 December 2026; constraint-backed indexes are additional.
+
+In summary, the bootstrap defines 51 application tables, 93 explicit indexes, 106 unique application function names, 34 application/Auth triggers, 32 RLS policies.
 
 Use the bootstrap only for a fresh Supabase project. Existing production databases must use the ordered, versioned SQL upgrades described in the release record.
 

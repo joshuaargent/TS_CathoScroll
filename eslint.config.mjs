@@ -15,5 +15,15 @@ export default defineConfig([
     },
   },
   prettier,
-  globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts']),
+  globalIgnores([
+    '.next/**',
+    'out/**',
+    'build/**',
+    'android/app/build/**',
+    'android/app/src/main/assets/**',
+    'electron/app/**',
+    'electron/build/**',
+    'electron/generated/**',
+    'next-env.d.ts',
+  ]),
 ]);

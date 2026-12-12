@@ -16,6 +16,11 @@ const excludedDirectories = new Set([
   'Pods',
   '.gradle',
 ]);
+const excludedRelativeDirectories = [
+  'android/app/src/main/assets',
+  'electron/app',
+  'electron/generated',
+].map((path) => path.replaceAll('/', '\\'));
 const textExtensions = new Set([
   '.cjs',
   '.css',
@@ -50,7 +55,11 @@ async function collectTextFiles(directory, files = []) {
 
   for (const entry of entries) {
     if (entry.isDirectory()) {
-      if (!excludedDirectories.has(entry.name)) {
+      const relativeDirectory = relative(root, join(directory, entry.name)).replaceAll('/', '\\');
+      const isGeneratedApplicationAsset = excludedRelativeDirectories.some(
+        (excluded) => relativeDirectory === excluded || relativeDirectory.startsWith(excluded + '\\')
+      );
+      if (!excludedDirectories.has(entry.name) && !isGeneratedApplicationAsset) {
         await collectTextFiles(join(directory, entry.name), files);
       }
       continue;
