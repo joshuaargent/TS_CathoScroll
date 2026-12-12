@@ -16,7 +16,7 @@ export default function TermsPage() {
         </h1>
 
         <p className="text-text-secondary mt-4 text-lg">
-          Last updated: 19 November 2026
+          Last updated: 12 December 2026
         </p>
       </div>
 
@@ -225,24 +225,19 @@ export default function TermsPage() {
 
         <section>
           <h2 className="mb-4 text-3xl font-bold">
-            Learning Paths, Quizzes and Audio Content
+            Educational Content
           </h2>
 
           <p className="text-text-secondary leading-relaxed">
-            Learning paths, quizzes, and audio lessons are provided for
-            personal educational use only.
+            CathoScroll topics, explanations, Scripture references and other
+            educational materials are provided for personal, non-commercial
+            educational use.
           </p>
 
           <p className="text-text-secondary mt-4 leading-relaxed">
-            Completion of learning paths, lessons, or quizzes does not
-            constitute an academic qualification, professional certification,
-            licence, accreditation, endorsement, or guarantee of competence.
-          </p>
-
-          <p className="text-text-secondary mt-4 leading-relaxed">
-            Audio recordings may not be copied, redistributed, republished,
-            uploaded elsewhere, sold, or commercially exploited without prior
-            permission.
+            Using or completing educational content does not constitute an
+            academic qualification, professional certification, licence,
+            accreditation, endorsement, or guarantee of competence.
           </p>
 
           <p className="text-text-secondary mt-4 leading-relaxed">
