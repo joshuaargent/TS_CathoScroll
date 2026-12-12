@@ -38,11 +38,11 @@ The technical and governance records are maintained in the relevant files under 
 
 ## Current v2.5.1 status
 
-The v2.5.1 code was merged into `main` on 11 December 2026 as commit `34bb7d6449030bff3680d131144b68897f85e990`. The production Vercel deployment completed, and the final database permission upgrade was applied and verified. The `v2.5.1` tag has not been created and no release assets have been published. Physical-device acceptance and the documented UK data-protection governance approvals remain required before tagging.
+The v2.5.1 code was merged into `main` on 11 December 2026 as commit `34bb7d6449030bff3680d131144b68897f85e990`. The production Vercel deployment completed and the final database permission upgrade was applied and verified. The annotated `v2.5.1` tag was pushed at commit `31ef61dfdf62b24be1e37e162784e58a2d19b96c`. The CathoScroll Release workflow completed successfully: all six jobs passed, including source validation, Windows x64, Linux x64, universal macOS, signed Android APK and GitHub Release finalisation. The release has been published. A live HTTP POST smoke test of `/api/content/general-feed`, physical-device acceptance and the documented UK data-protection governance approvals remain outstanding; they are not represented as completed.
 
 ## Database baseline
 
-The emergency database bootstrap recreates 51 application tables, constraints, 93 explicit indexes, 106 unique functions, 34 application/Auth triggers, 32 RLS policies and the current database security configuration. It is the canonical fresh-install reference; existing production databases use the ordered, versioned SQL upgrades described in the release record.
+The canonical fresh-install database bootstrap defines 51 application tables, 93 explicit indexes, 106 unique application function names, 34 application/Auth triggers, 32 RLS policies and the current database security configuration. Its inventory counts were checked against production on 12 December 2026; constraint-backed indexes are additional. Use it only for a fresh Supabase project. Existing production databases must use the ordered, versioned SQL upgrades described in the release record.
 
 ## Technology
 
@@ -113,24 +113,25 @@ Two GitHub Actions workflows protect releases:
 - **CathoScroll Release Build Validation** runs on pull requests to `main`. It tests the source, runs lint and TypeScript checks, builds the website, compiles the Android release APK and packages the desktop targets without publishing.
 - **CathoScroll Release** runs when an annotated version tag matching `v*.*.*` is pushed. It validates the tagged source, creates the signed Android APK and desktop installers, and publishes the GitHub release and update metadata.
 
-Before tagging:
+Before tagging a future release:
 
 1. Merge the release pull request only when all required checks pass on its exact head commit.
-2. Deploy the matching website/API code to production and verify the server-side general-feed endpoint.
-3. Apply the staged production database cutover in the order documented in [the 2.5.1 release record](docs/releases/2.5.1.md). Do not revoke client RPC permissions before the new server-side caller is deployed and verified.
-4. Complete the physical-device and platform acceptance checks in the release record, including Android signing/update continuity and offline queue synchronisation.
-5. Confirm the repository Actions variables and Android signing secrets required by the release workflow are configured.
+2. Deploy the matching website/API code to production and verify the server-side general-feed endpoint with a live request.
+3. Apply the staged production database cutover in the documented order. Do not revoke client RPC permissions before the new server-side caller is deployed and verified.
+4. Complete the physical-device and platform acceptance checks, including signing/update continuity, offline queue synchronisation and administrator moderation undo/redo.
+5. Complete applicable data-protection governance reviews and record any remaining limitations.
+6. Confirm the repository Actions variables and signing secrets required by the release workflow are configured.
 
-For v2.5.1, after all gates are complete and the pull request has been merged, create and push the annotated tag from the updated `main` branch:
+Create an annotated tag from the updated `main` branch only after the release gates are satisfied. Replace the example version below with the actual release version:
 
 ```bash
-git checkout main
+git switch main
 git pull --ff-only origin main
-git tag -a v2.5.1 -m "CathoScroll v2.5.1"
-git push origin v2.5.1
+git tag -a vX.Y.Z -m "CathoScroll vX.Y.Z"
+git push origin vX.Y.Z
 ```
 
-The tag starts the release workflow. Do not create a second manual release or upload installers yourself. Verify that all platform jobs and expected assets are present on the [GitHub Releases](https://github.com/joshuaargent/TS_CathoScroll/releases) page before distributing the release.
+The tag starts the release workflow. Do not create a second manual release or upload installers yourself. Verify that all platform jobs and expected assets are present on the [GitHub Releases](https://github.com/joshuaargent/TS_CathoScroll/releases) page before distributing the release. The v2.5.1 tag and release have already been published; do not recreate that tag.
 
 ## Release assets
 
