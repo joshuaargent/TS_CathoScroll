@@ -122,7 +122,14 @@ Before tagging a future release:
 5. Complete applicable data-protection governance reviews and record any remaining limitations.
 6. Confirm the repository Actions variables and signing secrets required by the release workflow are configured.
 
-Create an annotated tag from the updated `main` branch only after the release gates are satisfied. Replace the example version below with the actual release version:
+The exact v2.5.1 tag command below has already been executed successfully. It is retained as release history only; **do not run it again**:
+
+```bash
+git tag -a v2.5.1 -m "CathoScroll v2.5.1"
+git push origin v2.5.1
+```
+
+For a future release, create an annotated tag from the updated `main` branch only after the release gates are satisfied. Replace the example version below with the actual release version:
 
 ```bash
 git switch main
