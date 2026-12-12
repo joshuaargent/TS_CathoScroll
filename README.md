@@ -6,29 +6,47 @@
 
 A Catholic learning platform for theology, Scripture, Church history, apologetics, prayer and doctrine, with structured topics, community discussion and progress tracking.
 
-[Website](https://cathoscroll.com) · [GitHub](https://github.com/joshuaargent/TS_CathoScroll) · [Releases](https://github.com/joshuaargent/TS_CathoScroll/releases)
+[![Website](https://img.shields.io/badge/Website-cathoscroll.com-0D9488?style=for-the-badge&logo=vercel&logoColor=white)](https://cathoscroll.com)
+[![GitHub](https://img.shields.io/badge/GitHub-TS_CathoScroll-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/joshuaargent/TS_CathoScroll)
+[![Releases](https://img.shields.io/badge/Releases-v2.5.1-2563EB?style=for-the-badge&logo=github&logoColor=white)](https://github.com/joshuaargent/TS_CathoScroll/releases)
+
+<br />
+
+![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=next.js&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3FCF8E?logo=supabase&logoColor=white)
+![Android](https://img.shields.io/badge/Android-App-3DDC84?logo=android&logoColor=white)
+![Electron](https://img.shields.io/badge/Electron-Desktop-47848F?logo=electron&logoColor=white)
 
 </div>
 
-## Product
+---
 
-CathoScroll provides:
+## About CathoScroll
 
-- A swipe-based topic feed and browsable learning categories.
-- Search, bookmarks, learning progress and public profiles.
-- Comments, replies, likes and community discussion.
-- Administrator moderation, report review and appeal handling.
-- Clearly labelled sponsored placements. Sponsorship does not affect organic recommendations.
+CathoScroll is a Catholic learning platform designed to make exploring the faith accessible through a swipe-based topic feed. It brings together theology, Scripture, Church history, apologetics, prayer and doctrine in one place, alongside tools for discussion and learning progress.
 
-The website, Android app and Electron desktop app share the same product pages and feed implementation. Android and desktop apps also support offline catalogue access and account-scoped activity synchronisation.
+The website, Android app and Electron desktop app share the same product pages and feed implementation. Native applications also support offline catalogue access and account-scoped activity synchronisation.
+
+## Features
+
+- **Topic feed** - swipe through Catholic topics and explore browsable learning categories.
+- **Learning tools** - search, bookmarks and learning progress.
+- **Profiles** - public profiles and account features.
+- **Community** - comments, replies, likes and discussion.
+- **Moderation** - administrator tools for moderation, report review and appeal handling.
+- **Sponsorship** - clearly labelled sponsored placements. Sponsorship does not affect organic recommendations.
+- **Native applications** - Android and Electron desktop apps with offline catalogue access and account-scoped activity synchronisation.
 
 ## Feed and privacy model
 
 The general feed is the common baseline for signed-out visitors and signed-in users who have not enabled Personalisation. It uses public interactions, curated order, recency and category balancing. It does not use the current reader's private account history or sponsor events.
 
-**Personalised ranking:** Personalisation is optional and requires an explicit choice. The recommendation service uses direct account actions and selected categories to adjust private category weights. The passive reading signals are collected only under the separate Service improvement opt-in and inform recommendations only while Personalisation is also enabled. Enabling Personalisation automatically enables Service improvement analytics, which remains enabled while Personalisation is active; turn off Personalisation before withdrawing Service improvement. Sponsor measurement remains separate and never affects organic ranking or sponsor targeting.
+**Personalised ranking:** Personalisation is optional and requires an explicit choice. The recommendation service uses direct account actions and selected categories to adjust private category weights. Passive reading signals are collected only under the separate Service improvement opt-in and inform recommendations only while Personalisation is also enabled. Enabling Personalisation automatically enables Service improvement analytics, which remains enabled while Personalisation is active; turn off Personalisation before withdrawing Service improvement. Sponsor measurement remains separate and never affects organic ranking or sponsor targeting.
 
-The general feed uses public interactions, curated order, recency and category balancing, with non-identifying Service improvement aggregates only where the relevant consent permits their use. It does not read the current reader's private account history, anonymous analytics or sponsor events. Category pages remain editorially ordered. **Native apps use the same shared feed components and API endpoints as the website.**
+Category pages remain editorially ordered. Native apps use the same shared feed components and API endpoints as the website.
 
 No anonymous topic/comment/sponsor analytics and no sponsor delivery counters are collected. Signed-in Service improvement analytics and Sponsor measurement are separate explicit opt-ins. Personalisation is a separate explicit opt-in for private recommendations; enabling it automatically enables Service improvement analytics, which remains enabled while Personalisation is active. Sponsor delivery remains available without measurement and displaying a sponsor creates no delivery record.
 
@@ -36,15 +54,33 @@ Android and Electron store only consented, signed-in analytics events in encrypt
 
 The technical and governance records are maintained in the relevant files under [docs](docs/), including the feed architecture, analytics and consent model, privacy assessments, security controls, database bootstrap and versioned production SQL upgrades. Public-facing terms are available at [Privacy](/privacy), [Cookies](/cookies) and [Terms](/terms).
 
-## Current v2.5.1 status
+## Current release: v2.5.1
 
-The v2.5.1 code was merged into `main` on 11 December 2026 as commit `34bb7d6449030bff3680d131144b68897f85e990`. The production Vercel deployment completed and the final database permission upgrade was applied and verified. The annotated `v2.5.1` tag was pushed at commit `31ef61dfdf62b24be1e37e162784e58a2d19b96c`. The CathoScroll Release workflow completed successfully: all six jobs passed, including source validation, Windows x64, Linux x64, universal macOS, signed Android APK and GitHub Release finalisation. The release has been published. A live HTTP POST smoke test of `/api/content/general-feed`, physical-device acceptance and the documented UK data-protection governance approvals remain outstanding; they are not represented as completed.
+The v2.5.1 code was merged into `main` on 11 December 2026 as commit `34bb7d6449030bff3680d131144b68897f85e990`. The production Vercel deployment completed and the final database permission upgrade was applied and verified. The annotated `v2.5.1` tag was pushed at commit `31ef61dfdf62b24be1e37e162784e58a2d19b96c`.
 
-## Database baseline
+The CathoScroll Release workflow completed successfully: all six jobs passed, including source validation, Windows x64, Linux x64, universal macOS, signed Android APK and GitHub Release finalisation. The release has been published.
 
-The canonical fresh-install database bootstrap defines 51 application tables, 93 explicit indexes, 106 unique application function names, 34 application/Auth triggers, 32 RLS policies and the current database security configuration. Its inventory counts were checked against production on 12 December 2026; constraint-backed indexes are additional. Use it only for a fresh Supabase project. Existing production databases must use the ordered, versioned SQL upgrades described in the release record.
+A live HTTP POST smoke test of `/api/content/general-feed`, physical-device acceptance and the documented UK data-protection governance approvals remain outstanding; they are not represented as completed.
 
-## Technology
+[View all releases](https://github.com/joshuaargent/TS_CathoScroll/releases).
+
+## Database
+
+The canonical fresh-install database bootstrap defines:
+
+| Database object | Count |
+| --- | ---: |
+| Application tables | 51 |
+| Explicit indexes | 93 |
+| Unique application function names | 106 |
+| Application/Auth triggers | 34 |
+| Row Level Security policies | 32 |
+
+These inventory counts were checked against production on 12 December 2026; constraint-backed indexes are additional.
+
+Use the bootstrap only for a fresh Supabase project. Existing production databases must use the ordered, versioned SQL upgrades described in the release record.
+
+## Built with
 
 | Area | Technology |
 | --- | --- |
@@ -57,7 +93,12 @@ The canonical fresh-install database bootstrap defines 51 application tables, 93
 
 ## Run locally
 
-Requirements: Node.js 22.12 or later in the Node.js 22 line, and npm.
+### Requirements
+
+- Node.js 22.12 or later in the Node.js 22 line.
+- npm.
+
+### Setup
 
 ```bash
 git clone https://github.com/joshuaargent/TS_CathoScroll.git
@@ -68,13 +109,27 @@ cp .env.example .env.local
 
 On Windows PowerShell, use `Copy-Item .env.example .env.local` instead of `cp`.
 
-Populate the variables in `.env.local`: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` for the local web app; `SUPABASE_SERVICE_ROLE_KEY` for server-only privileged routes; and `NEXT_PUBLIC_FORMSPREE_FORM_ID` if you want to test the contact form. Keep `SUPABASE_SERVICE_ROLE_KEY` server-side only and never expose it through a `NEXT_PUBLIC_` variable. Then start the web application:
+Populate the variables in `.env.local`:
+
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Public site URL used by the application. |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL for the local web app. |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anonymous/publishable key for the local web app. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only key for privileged routes. |
+| `NEXT_PUBLIC_FORMSPREE_FORM_ID` | Optional Formspree form ID for contact form testing. |
+
+Keep `SUPABASE_SERVICE_ROLE_KEY` server-side only and never expose it through a `NEXT_PUBLIC_` variable.
+
+Start the web application:
 
 ```bash
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+### Project checks
 
 Run the project checks before submitting changes:
 
@@ -145,10 +200,20 @@ The tag starts the release workflow. Do not create a second manual release or up
 
 The release workflow publishes:
 
-- Android signed APK.
+- Signed Android APK.
 - Windows x64 installer.
 - Linux x64 AppImage and Debian package.
 - Universal macOS DMG and ZIP (unsigned).
 - Desktop updater metadata required by supported automatic-update channels.
 
 A successful CI build does not replace production database verification, physical-device installation/update testing, offline/reconnect testing or platform-specific acceptance.
+
+---
+
+<div align="center">
+
+Made by [Joshua Argent](https://github.com/joshuaargent)
+
+[Website](https://cathoscroll.com) · [GitHub](https://github.com/joshuaargent/TS_CathoScroll)
+
+</div>
