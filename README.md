@@ -108,10 +108,11 @@ The commands build the shared native interface and offline catalogue before runn
 
 ## Release process
 
-Two GitHub Actions workflows protect releases:
+Three GitHub Actions workflows support release quality:
 
-- **CathoScroll Release Build Validation** runs on pull requests to `main`. It tests the source, runs lint and TypeScript checks, builds the website, compiles the Android release APK and packages the desktop targets without publishing.
+- **CathoScroll Release Build Validation** runs on pull requests to `main` and pushes to `release/**` and `feat/**` branches. It tests the source, runs lint and TypeScript checks, builds the website, compiles the Android release APK and packages the desktop targets without publishing.
 - **CathoScroll Release** runs when an annotated version tag matching `v*.*.*` is pushed. It validates the tagged source, creates the signed Android APK and desktop installers, and publishes the GitHub release and update metadata.
+- **Security audit** runs on pull requests and pushes to `main`, `release/**` and `feat/**`, on a weekly schedule, and by manual dispatch. It checks dependency advisories, secrets and CodeQL findings.
 
 Before tagging a future release:
 
