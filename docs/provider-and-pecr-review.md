@@ -77,7 +77,7 @@ The code review does not prove that provider contracts and transfers are complia
 - Maintain a record of processing activities, retention schedule, data-subject request procedure and consent evidence.
 - Record the Article 6 basis and Article 9 condition for each relevant purpose. If legitimate interests is used for non-special-category operational processing, complete a documented necessity and balancing assessment.
 - Confirm the controller's ICO fee-registration position and pay any fee that is due.
-- Have a UK data-protection solicitor review the deployed behaviour, notices, provider arrangements and DPIA. This review remains outstanding after publication; the release is not legal approval.
+- Have a UK data-protection solicitor review the deployed behaviour, notices, provider arrangements and DPIA. This review remains outstanding after publication and should be completed before any further material rollout; the release is not legal approval.
 
 ## Retention and withdrawal
 
