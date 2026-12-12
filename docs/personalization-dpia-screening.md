@@ -5,7 +5,7 @@
 **Controller:** Joshua Argent, operating CathoScroll.
 **Scope:** Web and native account-linked analytics, optional personalisation, recommendation ranking, sponsor reporting.
 
-A UK privacy professional must review and complete this assessment before broad production rollout. The service covers Catholic and religious topics. Reading and interaction data may reveal religious or philosophical beliefs, which are special-category data under UK GDPR where the information reveals those beliefs.
+The v2.5.1 release has been published. A UK privacy professional must now review and complete this assessment; neither publication nor this engineering screening constitutes approval. The service covers Catholic and religious topics. Reading and interaction data may reveal religious or philosophical beliefs, which are special-category data under UK GDPR where the information reveals those beliefs.
 
 ## 1. Processing description
 
