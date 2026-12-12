@@ -57,7 +57,7 @@ CathoScroll does not provide sponsors with user identities, raw user-level analy
 - Supabase's primary database, Auth and Storage region is verified as AWS `eu-north-1` (Stockholm, Sweden). This is not a guarantee that all account, support, telemetry, log or subprocessor processing remains in that region.
 - Vercel's current production deployment is verified in `iad1` (US East). Vercel's public DPA describes US primary processing facilities and possible processing by subprocessors in other countries.
 - Supabase's published DPA includes EU Standard Contractual Clauses and a UK Addendum. Confirm account incorporation, identify the actual transfer paths and complete/retain the required transfer assessment.
-- Vercel's DPA applicability for the current Hobby plan is unresolved and is a release blocker.
+- Vercel's DPA applicability for the current Hobby plan remains unresolved after v2.5.1 publication and is an outstanding processor-contract issue.
 - Confirm any international processing by Formspree or other configured integrations before enabling them.
 
 ## 6. Retention periods
