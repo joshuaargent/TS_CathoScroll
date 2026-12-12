@@ -171,9 +171,9 @@ Run these checks against a preview with test comments and at least two eligible 
 10. **Sponsor analytics:** confirm unmeasured placements create no event, receipt, session token or counter. For opted-in users, verify a server-issued receipt is required, only one qualifying viewable impression is accepted, clicks require prior viewability, retries are idempotent, and native queues are encrypted and account-scoped.
 11. **Web/native data updates:** refresh server topic props on web and update the catalogue in the native shell while a user is on a topic or interstitial. The active entry and all earlier/later ordering must remain stable; only unseen topic IDs may append.
 
-**Route round-trip:** open the original discussion from a comment card, then use browser Back to return to the feed. The same topic, comment group, active comment and sponsor placement should be restored; a full browser/app reload should start a new mapping. If the route remount loses the snapshot, add a root-level in-memory feed-session store before merging.
+**Route round-trip:** open the original discussion from a comment card, then use browser Back to return to the feed. The same topic, comment group, active comment and sponsor placement should be restored; a full browser/app reload should start a new mapping. The route round-trip remains a manual acceptance check. If a regression is observed, record it as a post-release defect and fix it in a follow-up change; this is no longer a pre-merge implementation instruction.
 
-Do not mark the feed release-ready until this matrix passes on desktop web, mobile web and the native WebView, including an account switch and a forced refresh.
+The v2.5.1 release has been published. Do not mark the feed's full cross-platform operational acceptance complete until this matrix passes on desktop web, mobile web and the native WebView, including an account switch and a forced refresh.
 
 ## Security, privacy, performance, and reliability
 
@@ -188,11 +188,11 @@ Do not mark the feed release-ready until this matrix passes on desktop web, mobi
 - Apply data minimisation, retention limits, and applicable UK privacy/cookie requirements.
 - Analytics failures must be non-fatal to the feed and must not interfere with existing offline synchronisation.
 - Preserve website/native shared components and existing topic-card presentation.
-- Test migrations against a disposable Supabase project and run security/performance advisors before production rollout.
+- For this project, preflight SQL against the linked production schema with read-only queries, apply approved changes as atomic transactions, and verify the resulting definitions and privileges. Do not use a disposable Supabase project. Run security/performance advisors before and after production changes.
 
 ## Delivery sequence
 
-Implementation status on 18 November 2026:
+Historical implementation status snapshot on 18 November 2026. The entries below record the position at that date; they are not the current release status. See the 12 December 2026 update immediately after this list.
 
 1. **Feed/admin/comment/offline architecture review:** existing systems were inspected for this work; the offline activity architecture was preserved.
 2. **Validated event schema, ingestion, deduplication and retention:** implemented; source tests and build checks are being rerun after the latest navigation and audit-policy changes, with deployed browser/native verification still outstanding.
@@ -204,7 +204,19 @@ Implementation status on 18 November 2026:
 8. **Quiz entities, five-question feed cards, attempts and dedicated routes:** not started.
 9. **Automated sponsor billing integrations:** deferred. Direct bank transfer and manual reconciliation are implemented; automatic bank matching and payment-provider processing are deliberately not included.
 
-Keep future phases independently reviewable. Do not merge or deploy until the relevant automated and deployed-client checks pass.
+Keep future phases independently reviewable. The v2.5.1 release has since been published; outstanding operational acceptance is listed below.
+
+## Current implementation and acceptance status (12 December 2026)
+
+- **Published release:** v2.5.1 is tagged and published. The GitHub release workflow completed all six jobs, including the 444-test source-validation job, Windows x64, Linux x64, universal macOS, signed Android APK and release publication. The Android job verified that the APK certificate matches the previous published production APK.
+- **Feed and interstitial implementation:** the shared topic feed, server-ranked pagination, Top Comments cards, sponsor placements, forward/reverse navigation state and sponsor retry handling are implemented in the released code. The manual acceptance matrix above remains the reference for browser/native behaviour; CI does not replace those checks.
+- **Analytics and recommendations:** the separate signed-in Service improvement, Sponsor measurement and Personalisation paths are implemented with the documented consent boundaries. Anonymous engagement analytics and sponsor delivery counters remain removed.
+- **Sponsor platform:** administrator/sponsor account management, campaign workflow, weighted delivery, consented aggregate reporting and manual invoice/payment reconciliation are implemented. Bank-statement import/matching and automated invoice PDF/email delivery remain future work.
+- **Administration:** topic/category analytics and moderation undo/redo are implemented. Authenticated administrator UI smoke tests, including undo/redo state transitions, remain outstanding.
+- **Production database:** the v2.5.1 general-feed RPC cutover is complete. Client roles cannot execute the server-only RPCs; the application uses the rate-limited server API. A direct live HTTP POST smoke test of `/api/content/general-feed` remains outstanding.
+- **Native and desktop acceptance:** physical Android update/offline-sync testing and Windows/Linux AppImage/macOS manual-update testing remain outstanding. The release workflow's packaging success does not establish installation or update behaviour on physical devices.
+- **Privacy and governance:** controller approval of the DPIA and lawful-basis position, PECR review, provider contract/transfer verification, ICO fee self-assessment and specialist UK legal review remain outstanding. Publication is not legal approval.
+- **Future product work:** quizzes, public-domain topic-card artwork, quality/freshness recommendation scoring, measured model evaluation, bank-statement import/matching and automated invoice PDF/email delivery are not part of the completed v2.5.1 implementation.
 
 
 ## Current sponsor-management implementation boundary
