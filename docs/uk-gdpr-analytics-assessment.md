@@ -86,7 +86,7 @@ Complete a DPIA screening and a proportionate DPIA. A full DPIA is mandatory if 
 
 Verify current Article 28 processor terms, subprocessors, processing locations, international transfer safeguards, security logs and retention for Vercel, Supabase and every other provider. Update the privacy notice with controller identity, purposes, Article 6 bases, Article 9 conditions, recipients, transfers, retention, rights and complaint route. Complete the ICO fee self-assessment and confirm registration status. As a sole trader, the controller may fall into Tier 1 (£52 annually where turnover is no more than £632,000 or staff numbers no more than 10), unless a specific exemption applies. Do not assume exemption; consider the public-register address before registering.
 
-## 8. Release checklist
+## 8. Implementation and ongoing verification checklist
 
 - Confirm all anonymous analytics clients, APIs, controls, native queues, SQL tables/functions, cron jobs and admin/sponsor reporting paths are removed.
 - Confirm sponsor delivery creates no served counter, event receipt, session token, frequency record or aggregate delivery row when measurement is off.
@@ -94,7 +94,7 @@ Verify current Article 28 processor terms, subprocessors, processing locations, 
 - Confirm signed-in Service improvement analytics and Personalisation remain properly gated and withdrawal-safe on web, Android and Electron.
 - Confirm no sponsor targeting or organic ranking uses religious-interest profiles or sponsor activity.
 - Run full tests, type-check, lint, production build and Android/Electron builds; obtain fresh independent code review.
-- Obtain controller and solicitor sign-off before applying production SQL or deploying.
+- The production SQL and v2.5.1 deployment have already been applied. Obtain controller and solicitor sign-off for the current processing model; these approvals remain outstanding and must be completed before any further material rollout. Do not treat the completed deployment as legal approval.
 
 
 ## Withdrawal behaviour
