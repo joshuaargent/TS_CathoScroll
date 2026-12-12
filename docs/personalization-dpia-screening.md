@@ -90,15 +90,15 @@ The product's current minimum age is 13. This does not settle whether a particul
 - Sponsor invoices and financial records: accounting retention period still needs to be set with the accountant.
 - Security: review RLS, function ACLs, service-role access, backups, incident response, and account deletion end-to-end.
 
-## 6. Required decisions before broad production rollout
+## 6. Outstanding controller decisions after v2.5.1 publication
 
 1. **Operational analytics Article 9 condition:** Determine whether account-linked topic/card events reveal religious or philosophical beliefs in context. Personalisation consent covers direct account actions and selected categories used for recommendations, and requires Service improvement analytics to remain enabled. Service improvement analytics is a separate explicit opt-in for passive reading measurements; those signals contribute to recommendations while Personalisation is enabled. If account-linked activity is special-category processing, document a valid Article 9 condition for each relevant purpose and ensure the corresponding explicit consent clearly describes the data and use.
 2. **DPIA completion:** Complete the necessity/proportionality assessment, risk scoring, mitigations, residual-risk decision, and controller approval. Do not treat this screening as approval.
 3. **Children:** Decide whether personalisation is available to users aged 13–17 and document capacity/parental considerations.
 4. **Controller details:** Add the controller's full legal identity and postal address to the public Privacy Policy.
-5. **Processors/transfers:** Supabase is currently in AWS Stockholm (eu-north-1); Vercel functions are currently in US East (iad1). Verify the Vercel plan includes the published DPA, confirm the Supabase DPA and subprocessors, review SCCs/UK IDTA coverage, and re-check deployment regions before launch.
+5. **Processors/transfers:** Supabase was verified in AWS Stockholm (eu-north-1) and Vercel functions in US East (iad1) in the provider review. Reconfirm the current configuration, verify the Vercel plan includes an applicable DPA, confirm the Supabase DPA and subprocessors, and review SCCs/UK IDTA coverage. These checks remain outstanding after publication.
 6. **Financial retention:** Confirm sponsor invoice/payment record retention with an accountant or legal adviser.
-7. **Production notice:** Verify the exact consent wording, version, signup state, Account settings, and policy copy on both web and native before release.
+7. **Production notice:** Verify the exact consent wording, version, signup state, Account settings and policy copy on both web and native against the deployed v2.5.1 build; record any mismatch as a post-release corrective action.
 
 ## 7. Reference guidance
 
