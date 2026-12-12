@@ -47,4 +47,4 @@ Native apps do not persist anonymous analytics because none is collected. The si
 
 The canonical database bootstrap and existing-database upgrade remove anonymous analytics functions, tables, receipts, cron jobs and sponsor delivery aggregates. The sponsor selectors do not write served counters. The event ledger accepts only consented viewable-impression, click and bounded active-duration events.
 
-Before release, run the full unit/integration suite, type-check, lint, production build, Android/Electron builds, SQL review and independent code review. Verify that no anonymous API, client import, native store, admin metric, sponsor portal metric or ranking query remains.
+The v2.5.1 release has been published and its tagged-source workflow passed the automated tests, lint, type-check, production build, Android signing/build and desktop packaging checks. For future releases, repeat the full suite and independent code review. Continue verifying that no anonymous API, client import, native store, admin metric, sponsor portal metric or ranking query is reintroduced; complete the outstanding physical-device and deployed-runtime checks separately.
