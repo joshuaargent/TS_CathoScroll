@@ -238,7 +238,7 @@ A read-only production privilege check after the upgrade confirmed:
 
 Both functions remain owned by `postgres`, use `SECURITY DEFINER`, and pin an empty `search_path`. A read-only transaction using `SET LOCAL ROLE service_role` successfully invoked `get_public_general_topic_page(NULL, 1)` and returned a JSON object containing one topic and a continuation cursor.
 
-The production route source calls the RPC through `createServiceRoleClient()`; exact-head CI passed the route and feed regression suite. A direct external HTTP POST smoke test against the live production route was not performed in this session and remains a manual acceptance check before tagging.
+The production route source calls the RPC through `createServiceRoleClient()`; exact-head CI passed the route and feed regression suite. A direct external HTTP POST smoke test against the live production route was not performed in this session and remains an outstanding production acceptance check after publication. The `v2.5.1` tag has since been pushed and the GitHub Release workflow completed successfully; publication does not convert this unperformed request into a verified test.
 
 The retired anonymous analytics and sponsor-ingestion/reporting functions were removed by the 2.4.0 production database upgrade. The 22 November 2026 pre-release audit below is retained only as a historical snapshot; its event counts and pre-upgrade schema state are not current production totals.
 
@@ -263,6 +263,6 @@ The production cutover is complete as of 11 December 2026:
 
 Both scripts are safe to rerun and do not reset or rewrite user data. Fresh installations use `docs/cathoscroll-database-bootstrap.sql`. Do not rerun the historical `docs/cathoscroll-production-upgrade-2.4.0.sql` bundle. The production general-feed RPC is now server-only; browser and native clients must use the rate-limited `/api/content/general-feed` endpoint.
 
-The production route still requires a direct HTTP POST smoke test before the release tag is created. The server-side route implementation and its regression tests passed in exact-head CI, but that is not represented as a live HTTP request.
+The production route still requires a direct HTTP POST smoke test. The server-side route implementation and its regression tests passed in exact-head CI, but that is not represented as a live HTTP request. The `v2.5.1` tag and GitHub release have since been published; complete this request as a post-release operational acceptance check.
 
 The server-rendered signed-out and non-personalised home feed uses the same trusted-IP rate-limit counter as the general-feed pagination API. This prevents the initial server-side ranking query from bypassing the endpoint limit.
