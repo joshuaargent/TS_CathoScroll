@@ -58,7 +58,7 @@ Withdrawal must immediately deny new local collection, clear the matching queue,
 
 The subject matter and account-linked profiling create a material risk of special-category inference. A proportionate DPIA is prudent. Whether a full DPIA is legally mandatory depends on the scale and whether the processing is likely to result in high risk; assess this formally rather than assuming the small current user base settles the question.
 
-Before release, the controller must approve the Article 6/9 position, verify that Personalisation requires Service improvement consent and that withdrawal is blocked until Personalisation is turned off, inspect PECR storage/access, verify provider processor terms and international transfer safeguards, confirm ICO fee-registration status, maintain a record of processing activities and obtain specialist legal review.
+The v2.5.1 release has been published, but these controller actions remain outstanding: approve the Article 6/9 position; verify that Personalisation requires Service improvement consent and that withdrawal is blocked until Personalisation is turned off; inspect PECR storage/access; verify provider processor terms and international transfer safeguards; confirm ICO fee-registration status; maintain the record of processing activities; and obtain specialist legal review. Publication does not constitute DPIA or legal approval.
 
 
 ### Withdrawal safeguards
