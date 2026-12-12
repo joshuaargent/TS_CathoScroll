@@ -3,7 +3,8 @@
 **Controller:** Joshua Argent, trading as CathoScroll (sole trader, United Kingdom)  
 **Controller contact:** argentjackjoshua@gmail.com  
 **Controller correspondence address:** To be confirmed before approval; use the business/alternative address selected for the ICO public register, if registration is required.  
-**Last reviewed:** 21 November 2026  
+**Last controller review:** 21 November 2026  
+**Technical reconciliation:** 12 December 2026 (repository and production implementation cross-check only; not a controller/legal approval)
 **Status:** Working controller record - confirm every marked item against the live service and provider accounts before approval.
 
 This record is maintained as an Article 30 UK GDPR processing inventory. It is a working operational record, not legal advice or a certification that every processing activity is lawful.
@@ -45,7 +46,7 @@ The Article 6 bases below are the intended mapping for controller approval. Wher
 | Recipient / provider | Role and data processed | Current verified configuration | Due diligence status |
 |---|---|---|---|
 | Supabase | Authentication, PostgreSQL database, account data, user content, consent records, analytics events and recommendation profiles | CathoScroll project in AWS `eu-north-1` (Stockholm); organisation plan Free; PostgreSQL 17.11.0.011 | Public DPA dated 1 August 2026 reviewed. Confirm that it is incorporated into the actual account terms and record the current subprocessor list and transfer assessment. |
-| Vercel | Website hosting, deployment, server-side functions; Vercel Web Analytics and Speed Insights when Service improvement analytics is enabled | CathoScroll project on Hobby team plan; current production deployment region `iad1` (US East) | **Release blocker:** published Vercel DPA says it applies to Pro and Enterprise customers. Do not assume the Hobby account has an Article 28 DPA. Obtain written confirmation of applicable processor terms or move to a plan with the required DPA before release. |
+| Vercel | Website hosting, deployment, server-side functions; Vercel Web Analytics and Speed Insights when Service improvement analytics is enabled | CathoScroll project on Hobby team plan; current production deployment region `iad1` (US East) | **Outstanding post-publication processor-contract issue:** the published Vercel DPA says it applies to Pro and Enterprise customers. Do not assume the Hobby account has an Article 28 DPA. Obtain written confirmation of applicable processor terms or move to a plan with the required DPA. The v2.5.1 release has already been published; this remains a controller governance action and must not be described as resolved. |
 | Formspree | Contact-form delivery (name, email, subject and message) | Production and Preview Formspree form ID is configured in Vercel; the contact form is active | Formspree's security page states its services are hosted on AWS in the United States and that it relies on SCCs as a data processor. Obtain and retain the actual DPA, current subprocessor list, processing locations and retention terms before controller approval. Confirm the destination mailbox provider and any Formspree spam-filtering integrations. |
 | Banks/payment institutions | Direct sponsor bank transfers and payment reconciliation | Direct bank transfer; CathoScroll does not store card credentials | Confirm the controller's bank/payment-provider privacy terms and retention. |
 
@@ -86,7 +87,7 @@ No anonymous topic/comment analytics, anonymous sponsor engagement, anonymous qu
 - Android and Electron store pending signed-in analytics only in encrypted app-private storage. Queues are account-scoped, capped and cleared on withdrawal/account change.
 - Website retry queues are memory-only.
 - Newly granted offline analytics choices do not upload queued events until the server has acknowledged the account consent.
-- Native personalisation consent caches are versioned. The current v6 consent transition invalidates old cached grants and personalised pages while preserving pending local denials.
+- Native personalisation consent caches are versioned. The current v7 consent transition (`2026-11-22-v7`) invalidates old cached grants and personalised pages while preserving pending local denials.
 - Anonymous event pipelines and their native persistent outbox have been removed.
 - Access to provider accounts and production data should be limited to authorised personnel. Confirm current team membership, MFA, access logs, backup/restore controls and incident response arrangements.
 
@@ -102,8 +103,8 @@ The controller must maintain a procedure to identify and respond to rights reque
 - Controller approval of the DPIA screening and decision on whether a full DPIA is mandatory remain outstanding. A proportionate DPIA is prudent because account-linked content engagement may reveal religious/philosophical beliefs.
 - The controller must approve the Article 6 basis and Article 9 condition for each relevant purpose and approve the working [security Legitimate Interests Assessment](security-legitimate-interests-assessment.md) for security/abuse processing.
 - Complete the ICO data protection fee self-assessment. Sole traders must pay unless exempt. The ICO public register displays the organisation name and address; decide on an appropriate business/alternative address before registration.
-- Verify Supabase and Vercel contractual terms, current subprocessors and transfer safeguards. Vercel's current Hobby plan/DPA mismatch is a release blocker.
-- Obtain specialist UK data-protection legal review before release.
+- Verify Supabase and Vercel contractual terms, current subprocessors and transfer safeguards. Vercel's current Hobby plan/DPA mismatch remains an outstanding processor-contract issue after publication.
+- Obtain specialist UK data-protection legal review. This approval remains outstanding after v2.5.1 publication; do not treat the technical release as legal approval.
 
 ## 10. Sources and verification records
 
