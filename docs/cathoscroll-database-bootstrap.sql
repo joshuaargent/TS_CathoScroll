@@ -1,5 +1,10 @@
 -- CathoScroll complete application-schema and public catalogue bootstrap
--- Reconciled against production on 2026-11-20.
+-- Application inventory counts checked against production on 2026-12-12.
+--
+-- Final application inventory: 51 tables, 106 unique application function names,
+-- 34 application/Auth triggers, 32 RLS policies, 93 explicit indexes,
+-- 15 categories and 86 topics. Constraint-backed indexes are additional.
+-- Supabase-managed objects and event triggers are not included in these counts.
 --
 -- IMPORTANT:
 --   * Run ONLY against a fresh Supabase project. This script intentionally
