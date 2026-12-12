@@ -28,5 +28,5 @@ test('README database object counts match the canonical bootstrap', () => {
   assert.equal(triggerCount, 34);
   assert.equal(policyCount, 32);
   assert.match(readme, /defines 51 application tables, 93 explicit indexes/);
-  assert.match(readme, /106 unique functions, 34 application\/Auth triggers, 32 RLS policies/);
+  assert.match(readme, /106 unique application function names, 34 application\/Auth triggers, 32 RLS policies/);
 });
