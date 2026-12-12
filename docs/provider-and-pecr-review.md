@@ -44,7 +44,7 @@ The connected account configuration was inspected read-only:
 | Provider | Verified configuration | Legal implication |
 |---|---|---|
 | Supabase | CathoScroll project; AWS region `eu-north-1` (Stockholm); Free organisation plan; PostgreSQL 17.11.0.011 | The database's primary region is Stockholm. This does not mean all support, account, telemetry, log or subprocessor processing stays in that region. |
-| Vercel | `ts_cathoscroll` project; Hobby team plan; current production deployment region `iad1` (US East) | The public Vercel DPA states that it applies to customers on Pro and Enterprise plans. The current Hobby account must not be assumed to have that DPA. This is a release blocker until Vercel confirms an applicable Article 28 processor agreement for the Hobby plan or the account moves to a plan with the required DPA. |
+| Vercel | `ts_cathoscroll` project; Hobby team plan; current production deployment region `iad1` (US East) | The public Vercel DPA states that it applies to customers on Pro and Enterprise plans. The current Hobby account must not be assumed to have that DPA. This remains an outstanding processor-contract issue after v2.5.1 publication. Do not assume the Hobby account has an Article 28 DPA; obtain written confirmation of applicable processor terms or move to a plan with the required DPA before any further material rollout. |
 
 Official provider materials reviewed:
 
@@ -77,7 +77,7 @@ The code review does not prove that provider contracts and transfers are complia
 - Maintain a record of processing activities, retention schedule, data-subject request procedure and consent evidence.
 - Record the Article 6 basis and Article 9 condition for each relevant purpose. If legitimate interests is used for non-special-category operational processing, complete a documented necessity and balancing assessment.
 - Confirm the controller's ICO fee-registration position and pay any fee that is due.
-- Have a UK data-protection solicitor review the final deployed behaviour, notices, provider arrangements and DPIA before release.
+- Have a UK data-protection solicitor review the deployed behaviour, notices, provider arrangements and DPIA. This review remains outstanding after publication; the release is not legal approval.
 
 ## Retention and withdrawal
 
