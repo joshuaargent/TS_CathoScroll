@@ -283,11 +283,11 @@ test('sponsor analytics SQL exposes one unambiguous active-duration metric', asy
 test('paid sponsor feed placements are explicitly labelled as advertising', () => {
   assert.match(
     sponsorCard,
-    /previewCampaign\\.disclosure \\? `Ad · \\$\\{previewCampaign\\.disclosure\\}` : 'Ad'/
+    /previewCampaign\.disclosure \? `Ad · \$\{previewCampaign\.disclosure\}` : 'Ad'/
   );
   assert.match(
     sponsorCard,
-    /campaign\\.disclosure \\? `Ad · \\$\\{campaign\\.disclosure\\}` : 'Ad'/
+    /campaign\.disclosure \? `Ad · \$\{campaign\.disclosure\}` : 'Ad'/
   );
-  assert.doesNotMatch(sponsorCard, /disclosure \\|\\| 'Sponsored'/);
+  assert.doesNotMatch(sponsorCard, /disclosure \|\| 'Sponsored'/);
 });
