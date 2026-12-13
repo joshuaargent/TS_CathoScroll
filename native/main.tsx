@@ -1596,7 +1596,7 @@ function App() {
                 <CategoriesPage key={catalogueVersion} catalogue={catalogue} />
               )}
               {route?.kind === 'admin' && (route.section === 'sponsors' || route.section === 'sponsor-campaigns') && (
-                <NativeAdminSponsors key={user?.id ?? 'signed-out'} userId={user?.id ?? null} />
+                <NativeAdminSponsors key={(user?.id ?? 'signed-out') + '-' + route.section} userId={user?.id ?? null} initialTab={route.section === 'sponsor-campaigns' ? 'campaigns' : 'organisations'} />
               )}
               {route?.kind === 'admin' && route.section === 'analytics' && (
                 <NativeAdminAnalytics key={user?.id ?? 'signed-out'} userId={user?.id ?? null} />
