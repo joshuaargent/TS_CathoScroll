@@ -16,7 +16,7 @@ export default function TermsPage() {
         </h1>
 
         <p className="text-text-secondary mt-4 text-lg">
-          Last updated: 12 December 2026
+          Last updated: 13 December 2026
         </p>
       </div>
 
@@ -520,6 +520,10 @@ export default function TermsPage() {
 
           <p className="mt-4 font-medium">
             argentjackjoshua@gmail.com
+          </p>
+
+          <p className="text-text-secondary mt-4 leading-relaxed">
+            Business address: 76 Frimley Road, GU15 3EG, United Kingdom.
           </p>
 
           <p className="text-text-secondary mt-4 leading-relaxed">
