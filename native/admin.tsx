@@ -178,6 +178,20 @@ export function NativeAdmin({
 
       {!loading && !error && section === 'dashboard' && (
         <>
+          <section className="mb-8">
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" onClick={() => void applyModerationHistory('undo')} disabled={historyBusy !== null}
+                className="border-border rounded-lg border px-3 py-2 text-sm disabled:opacity-50">
+                {historyBusy === 'undo' ? 'Undoing…' : 'Undo latest report review'}
+              </button>
+              <button type="button" onClick={() => void applyModerationHistory('redo')} disabled={historyBusy !== null}
+                className="border-border rounded-lg border px-3 py-2 text-sm disabled:opacity-50">
+                {historyBusy === 'redo' ? 'Redoing…' : 'Redo report review'}
+              </button>
+            </div>
+            <p className="text-text-muted mt-2 text-xs">Undo and redo apply only to your report-review actions. The server rejects stale or conflicting changes.</p>
+            {historyError && <p role="alert" className="mt-2 text-sm text-red-600">{historyError}</p>}
+          </section>
           <section className="mb-12">
             <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
               <div>
