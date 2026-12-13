@@ -4,7 +4,7 @@
 **Controller contact:** argentjackjoshua@gmail.com  
 **Controller business/correspondence address:** 76 Frimley Road, GU15 3EG, United Kingdom (the sole trader's home address, supplied for publication in CathoScroll's legal contact details).  
 **Last controller review:** 21 November 2026  
-**Technical reconciliation:** 12 December 2026 (repository and production implementation cross-check only; not a controller/legal approval)
+**Technical reconciliation:** 13 December 2026 (repository, production implementation and provider-plan cross-check only; not a controller/legal approval)
 **Status:** Working controller record - confirm every marked item against the live service and provider accounts before approval.
 
 This record is maintained as an Article 30 UK GDPR processing inventory. It is a working operational record, not legal advice or a certification that every processing activity is lawful.
