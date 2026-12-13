@@ -184,7 +184,7 @@ export default function TermsPage() {
             The only paid commercial offering on CathoScroll is sponsorship purchased
             by businesses or organisations. Sponsors pay CathoScroll for approved
             campaign placements. Sponsored cards and other paid placements are clearly
-            identified as sponsored and are distinct from organic educational content
+            labelled as advertising (using an upfront “Ad” label) and are distinct from organic educational content
             and community contributions.
           </p>
 
