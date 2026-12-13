@@ -11,6 +11,9 @@ import { NativeAccount } from './account';
 import { NativePublicProfile } from './public-profile';
 import { NativeBookmarks } from './bookmarks';
 import { NativeAdmin } from './admin';
+import { NativeAdminAnalytics } from './admin-analytics';
+import { NativeAdminSponsors } from './admin-sponsors';
+import { NativeSponsorPortal } from './sponsor-portal';
 import { NativeAppeal } from './appeal';
 import { NativeNotifications, NativeNotificationsProvider } from './notifications';
 import { OfflineIndicator, clearNativeStatusNotice, notifyNativeStatus } from './offline-indicator';
@@ -172,13 +175,14 @@ type Route =
   | { kind: 'search'; pathname: string; query: string }
   | { kind: 'learn'; pathname: string }
   | { kind: 'categories'; pathname: string }
-  | { kind: 'account'; pathname: string }
+  | { kind: 'account'; pathname: string; next: string }
   | { kind: 'about' | 'faq' | 'contact' | 'privacy' | 'terms' | 'cookies'; pathname: string }
   | { kind: 'signup'; pathname: string }
   | { kind: 'bookmarks'; pathname: string }
   | { kind: 'appeal'; pathname: string }
   | { kind: 'notifications'; pathname: string }
-  | { kind: 'admin'; pathname: string; section: 'dashboard' | 'reports' | 'appeals' | 'content'; page: number }
+  | { kind: 'sponsor'; pathname: string }
+  | { kind: 'admin'; pathname: string; section: 'dashboard' | 'reports' | 'appeals' | 'content' | 'audit' | 'analytics' | 'sponsors' | 'sponsor-campaigns'; page: number }
   | { kind: 'category'; pathname: string; slug: string }
   | { kind: 'profile'; pathname: string; username: string }
   | { kind: 'topic'; pathname: string; slug: string; comments: boolean };
@@ -200,26 +204,34 @@ function parseRoute(href: string): Route | null {
       return { kind: 'search', pathname, query: url.searchParams.get('q') ?? '' };
     }
     if (pathname === '/categories') return { kind: 'categories', pathname };
-    if (pathname === '/signin' || pathname === '/account') return { kind: 'account', pathname };
-    if (pathname === '/account/personalization') return { kind: 'account', pathname: '/account' };
-    if (pathname === '/account/security') return { kind: 'account', pathname: '/account' };
+    if (pathname === '/signin' || pathname === '/account') {
+      const requestedNext = url.searchParams.get('next') ?? '/account';
+      const safeNext = requestedNext.startsWith('/') && !requestedNext.startsWith('//') &&
+        !requestedNext.includes('\\') && !requestedNext.startsWith('/signin')
+        ? requestedNext
+        : '/account';
+      return { kind: 'account', pathname, next: safeNext };
+    }
+    if (pathname === '/account/personalization') return { kind: 'account', pathname: '/account', next: '/account' };
+    if (pathname === '/account/security') return { kind: 'account', pathname: '/account', next: '/account' };
     if (pathname === '/signup') return { kind: 'signup', pathname };
     if (pathname === '/bookmarks') return { kind: 'bookmarks', pathname };
     if (pathname === '/appeal') return { kind: 'appeal', pathname };
     if (pathname === '/notifications') return { kind: 'notifications', pathname };
+    if (pathname === '/sponsor') return { kind: 'sponsor', pathname };
     if (pathname === '/admin') {
       const page = Number(url.searchParams.get('page') ?? '0');
       if (!Number.isSafeInteger(page) || page < 0) return null;
       return { kind: 'admin', pathname, section: 'dashboard', page };
     }
-    const adminMatch = /^\/admin\/(reports|appeals|content)$/.exec(pathname);
+    const adminMatch = /^\/admin\/(reports|appeals|content|audit|analytics|sponsors|sponsor-campaigns)$/.exec(pathname);
     if (adminMatch) {
       const page = Number(url.searchParams.get('page') ?? '0');
       if (!Number.isSafeInteger(page) || page < 0) return null;
       return {
         kind: 'admin',
         pathname,
-        section: adminMatch[1] as 'reports' | 'appeals' | 'content',
+        section: adminMatch[1] as 'reports' | 'appeals' | 'content' | 'audit' | 'analytics' | 'sponsors' | 'sponsor-campaigns',
         page,
       };
     }
@@ -1583,7 +1595,13 @@ function App() {
               {catalogue && route?.kind === 'categories' && (
                 <CategoriesPage key={catalogueVersion} catalogue={catalogue} />
               )}
-              {route?.kind === 'admin' && (
+              {route?.kind === 'admin' && (route.section === 'sponsors' || route.section === 'sponsor-campaigns') && (
+                <NativeAdminSponsors key={(user?.id ?? 'signed-out') + '-' + route.section} userId={user?.id ?? null} initialTab={route.section === 'sponsor-campaigns' ? 'campaigns' : 'organisations'} />
+              )}
+              {route?.kind === 'admin' && route.section === 'analytics' && (
+                <NativeAdminAnalytics key={user?.id ?? 'signed-out'} userId={user?.id ?? null} />
+              )}
+              {route?.kind === 'admin' && route.section !== 'analytics' && route.section !== 'sponsors' && route.section !== 'sponsor-campaigns' && (
                 <NativeAdmin
                   key={user?.id ?? 'signed-out'}
                   userId={user?.id ?? null}
@@ -1604,7 +1622,7 @@ function App() {
                   user={user}
                   checking={authStatus === 'loading' || checkingAccount}
                   available={authStatus !== 'unavailable'}
-                  onSignedIn={() => openRoute('/account')}
+                  onSignedIn={() => openRoute(route?.kind === 'account' ? route.next : '/account')}
                   onSignedOut={() => openRoute('/')}
                   activity={activity?.userId === user?.id ? activity : null}
                 />
@@ -1644,6 +1662,9 @@ function App() {
                   userId={user?.id ?? null}
                   onRequireSignIn={() => openRoute('/signin?next=%2Fappeal')}
                 />
+              )}
+              {route?.kind === 'sponsor' && (
+                <NativeSponsorPortal key={user?.id ?? 'signed-out'} userId={user?.id ?? null} />
               )}
               {route?.kind === 'notifications' && (
                 <NativeNotifications key={user?.id ?? 'signed-out'} userId={user?.id ?? null} />
