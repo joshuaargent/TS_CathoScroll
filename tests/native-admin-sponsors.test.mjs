@@ -58,6 +58,7 @@ test('native sponsor administration uses existing audited server endpoints', () 
   assert.match(screen, /balance_minor/);
   assert.match(screen, /refund_of_payment_id/);
   assert.match(screen, /Approval unavailable/);
+  assert.match(screen, /setLoadError\(null\); setData\(result\);/);
 });
 
 test('native sponsor routes are connected without putting sponsor or financial data in offline storage', () => {
