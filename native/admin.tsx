@@ -38,7 +38,9 @@ export function NativeAdmin({
   const [topics, setTopics] = useState<AdminContentTopic[]>([]);
   const [loadedKey, setLoadedKey] = useState('');
   const [loadError, setLoadError] = useState<{ key: string; message: string } | null>(null);
-  const [attempt, setAttempt] = useState(0);\n  const [historyBusy, setHistoryBusy] = useState<'undo' | 'redo' | null>(null);\n  const [historyError, setHistoryError] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  const [historyBusy, setHistoryBusy] = useState<'undo' | 'redo' | null>(null);
+  const [historyError, setHistoryError] = useState('');
   const requestKey = JSON.stringify([userId, section, page, attempt]);
   const loading = Boolean(userId) && loadedKey !== requestKey;
   const error = !userId
@@ -136,6 +138,32 @@ export function NativeAdmin({
     window.addEventListener('online', retry);
     return () => window.removeEventListener('online', retry);
   }, []);
+
+  async function applyModerationHistory(direction: 'undo' | 'redo') {
+    if (historyBusy) return;
+    setHistoryBusy(direction);
+    setHistoryError('');
+    try {
+      const response = await fetcher('/api/admin/moderation-history', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ direction }),
+      });
+      const result = await response.json() as { changed?: boolean; error?: string };
+      if (!response.ok) throw new Error(result.error ?? `Unable to ${direction} report review.`);
+      if (!result.changed) {
+        setHistoryError(direction === 'undo'
+          ? 'There is no report review to undo.'
+          : 'There is no report review to redo.');
+        return;
+      }
+      setAttempt((value) => value + 1);
+    } catch (cause) {
+      setHistoryError(cause instanceof Error ? cause.message : 'Unable to update moderation history.');
+    } finally {
+      setHistoryBusy(null);
+    }
+  }
 
   const title =
     section === 'reports'
