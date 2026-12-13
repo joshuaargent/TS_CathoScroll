@@ -57,7 +57,7 @@ export function NativeAdminSponsors({ userId, initialTab = 'organisations' }: { 
     if (!userId) return;
     const controller = new AbortController();
     let active = true;
-    load(controller.signal).then((result) => { if (active) setData(result); }).catch((cause: unknown) => {
+    load(controller.signal).then((result) => { if (active) { setLoadError(null); setData(result); } }).catch((cause: unknown) => {
       if (!active || (cause instanceof DOMException && cause.name === 'AbortError')) return;
       setLoadError({ key: requestKey, message: cause instanceof Error ? cause.message : 'Unable to load sponsor management.' });
     }).finally(() => { if (active) setLoadedKey(requestKey); });
