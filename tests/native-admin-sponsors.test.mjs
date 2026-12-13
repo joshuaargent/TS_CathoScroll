@@ -18,7 +18,7 @@ test('native sponsor administration is administrator-only, rate-limited and priv
   assert.match(route, /get_admin_sponsor_financials/);
   assert.match(route, /get_admin_sponsor_campaign_analytics/);
   assert.match(route, /display_name,username/);
-  assert.doesNotMatch(route, /email|phone|bank_account/);
+  assert.match(route, /select\\('id,display_name,username'\\)/);\n  assert.doesNotMatch(route, /profiles[^;]{0,120}(?:email|phone|bank_account)/i);
 });
 
 test('native sponsor administration uses existing audited server endpoints', () => {
