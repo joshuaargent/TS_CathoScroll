@@ -61,7 +61,7 @@ Relevant guidance:
 
 The Cookie Policy describes essential cookies, authentication, browser local storage, IndexedDB, offline storage and optional analytics. The working DPIA correctly notes that PECR cannot be dismissed merely because data is account-linked, first-party, or stored outside a traditional cookie.
 
-Inspect actual production behaviour on web and native WebViews, including Supabase authentication, Vercel Web Analytics/Speed Insights, local storage, IndexedDB, SQLite and other SDK storage/access. Record which technologies are strictly necessary, which require prior consent, and how withdrawal prevents further access. Verify the deployed experience rather than relying only on source-code comments or policy wording.
+Inspect actual production behaviour on web and native WebViews, including Supabase authentication, Vercel Web Analytics/Speed Insights, local storage, IndexedDB, SQLite and other SDK storage/access. Record which technologies are strictly necessary, which require prior consent, and how withdrawal prevents further access. Verify the deployed experience rather than relying only on source-code comments or policy wording. The current Cookie Policy explains broad technology categories and names providers, but it does not provide a verified cookie-by-cookie/storage inventory with each identifier, purpose, first/third-party status, session/persistent status and lifetime. Complete that inventory and update the notice with accurate details. The ICO requires clear and comprehensive information about what technologies are used, their purposes, third-party involvement and how long information is stored or accessed.
 
 ## 5. Processors and international transfers
 
