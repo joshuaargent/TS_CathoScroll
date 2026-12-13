@@ -19,27 +19,47 @@ export function OPTIONS(request: Request) {
 
 export async function GET(request: Request) {
   if (!isSameOriginOrNativeRequest(request)) return respond(request, { error: 'Forbidden' }, 403);
+
   let auth: Awaited<ReturnType<typeof getAuthenticatedUserFromRequest>>;
-  try { auth = await getAuthenticatedUserFromRequest(request); }
-  catch (error) {
+  try {
+    auth = await getAuthenticatedUserFromRequest(request);
+  } catch (error) {
     console.error('Unable to verify native sponsor access:', error);
     return respond(request, { error: 'Unable to verify sponsor access' }, 500);
   }
   if (!auth.user) return respond(request, { error: 'Authentication required' }, 401);
 
-  const rateLimit = await checkApiRateLimit({ scope: 'sponsor:portal:read', identifier: auth.user.id, limit: 30, windowSeconds: 60 });
-  if (!rateLimit.allowed) return respond(request, { error: rateLimit.unavailable ? 'Sponsor portal is temporarily unavailable' : 'Too many sponsor portal requests. Please wait.' },
-    rateLimit.unavailable ? 503 : 429, rateLimitResponseHeaders(rateLimit.retryAfterSeconds));
+  const user = auth.user;
+  const rateLimit = await checkApiRateLimit({
+    scope: 'sponsor:portal:read',
+    identifier: user.id,
+    limit: 30,
+    windowSeconds: 60,
+  });
+  if (!rateLimit.allowed) {
+    return respond(
+      request,
+      { error: rateLimit.unavailable ? 'Sponsor portal is temporarily unavailable' : 'Too many sponsor portal requests. Please wait.' },
+      rateLimit.unavailable ? 503 : 429,
+      rateLimitResponseHeaders(rateLimit.retryAfterSeconds)
+    );
+  }
 
   let adminClient;
-  try { adminClient = createServiceRoleClient(); }
-  catch (error) {
+  try {
+    adminClient = createServiceRoleClient();
+  } catch (error) {
     console.error('Native sponsor portal is not configured:', error);
     return respond(request, { error: 'Sponsor portal is not configured' }, 500);
   }
 
   const { data: membershipRows, error: membershipError } = await adminClient
-    .from('sponsor_memberships').select('sponsor_id,role,status').eq('user_id', auth.user.id).eq('status', 'active').order('created_at', { ascending: true });
+    .from('sponsor_memberships')
+    .select('sponsor_id,role,status')
+    .eq('user_id', user.id)
+    .eq('status', 'active')
+    .order('created_at', { ascending: true });
+
   if (membershipError) {
     console.error('Unable to load native sponsor memberships:', membershipError.message);
     return respond(request, { error: 'Unable to load sponsor portal' }, 500);
@@ -48,8 +68,16 @@ export async function GET(request: Request) {
   const sponsorIds = [...new Set((membershipRows ?? []).map((membership) => membership.sponsor_id))];
   const [{ data: sponsorRows, error: sponsorsError }, { data: campaignRows, error: campaignsError }] = sponsorIds.length
     ? await Promise.all([
-        adminClient.from('sponsors').select('id,sponsor_name,status,payment_status,agreed_amount_minor,currency').in('id', sponsorIds),
-        adminClient.from('sponsor_campaigns').select('id,sponsor_id,campaign_name,headline,body,image_url,destination_url,cta_label,starts_on,ends_on,target_category_slugs,target_topic_ids,status,created_at').in('sponsor_id', sponsorIds).order('created_at', { ascending: false }).limit(200),
+        adminClient
+          .from('sponsors')
+          .select('id,sponsor_name,status,payment_status,agreed_amount_minor,currency')
+          .in('id', sponsorIds),
+        adminClient
+          .from('sponsor_campaigns')
+          .select('id,sponsor_id,campaign_name,headline,body,image_url,destination_url,cta_label,starts_on,ends_on,target_category_slugs,target_topic_ids,status,created_at')
+          .in('sponsor_id', sponsorIds)
+          .order('created_at', { ascending: false })
+          .limit(200),
       ])
     : [{ data: [], error: null }, { data: [], error: null }];
 
@@ -62,23 +90,41 @@ export async function GET(request: Request) {
   const organizations = (sponsorRows ?? []).map((sponsor) => ({ ...sponsor, role: roleBySponsor.get(sponsor.id) }));
   const campaigns = campaignRows ?? [];
 
-  const analyticsEntries = await Promise.all(organizations.map(async (organization) => {
-    const { data, error } = await adminClient.rpc('get_sponsor_campaign_analytics', { p_actor_user_id: auth.user!.id, p_sponsor_id: organization.id });
-    if (error) {
-      console.error('Unable to load native sponsor campaign analytics:', error.message);
-      return [organization.id, { from: '', to: '', campaigns: [] }] as const;
-    }
-    return [organization.id, data ?? { from: '', to: '', campaigns: [] }] as const;
-  }));
+  const [analyticsResults, financialResults] = await Promise.all([
+    Promise.all(organizations.map((organization) =>
+      adminClient.rpc('get_sponsor_campaign_analytics', {
+        p_actor_user_id: user.id,
+        p_sponsor_id: organization.id,
+      })
+    )),
+    Promise.all(organizations.map((organization) =>
+      adminClient.rpc('get_sponsor_financials', {
+        p_actor_user_id: user.id,
+        p_sponsor_id: organization.id,
+      })
+    )),
+  ]);
 
-  const financialEntries = await Promise.all(organizations.map(async (organization) => {
-    const { data, error } = await adminClient.rpc('get_sponsor_financials', { p_actor_user_id: auth.user!.id, p_sponsor_id: organization.id });
-    if (error) {
-      console.error('Unable to load native sponsor financial summary:', error.message);
-      return [organization.id, { invoices: [], transactions: [] }] as const;
-    }
-    return [organization.id, data ?? { invoices: [], transactions: [] }] as const;
-  }));
+  const analyticsError = analyticsResults.find((result) => result.error)?.error;
+  if (analyticsError) {
+    console.error('Unable to load native sponsor campaign analytics:', analyticsError.message);
+    return respond(request, { error: 'Unable to load sponsor campaign analytics' }, 500);
+  }
+
+  const financialError = financialResults.find((result) => result.error)?.error;
+  if (financialError) {
+    console.error('Unable to load native sponsor financial summary:', financialError.message);
+    return respond(request, { error: 'Unable to load sponsor financial records' }, 500);
+  }
+
+  const analyticsEntries = organizations.map((organization, index) => [
+    organization.id,
+    analyticsResults[index].data ?? { from: '', to: '', campaigns: [] },
+  ] as const);
+  const financialEntries = organizations.map((organization, index) => [
+    organization.id,
+    financialResults[index].data ?? { invoices: [], transactions: [] },
+  ] as const);
 
   return respond(request, {
     organizations,
