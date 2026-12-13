@@ -12,6 +12,7 @@ import { NativePublicProfile } from './public-profile';
 import { NativeBookmarks } from './bookmarks';
 import { NativeAdmin } from './admin';
 import { NativeAdminAnalytics } from './admin-analytics';
+import { NativeSponsorPortal } from './sponsor-portal';
 import { NativeAppeal } from './appeal';
 import { NativeNotifications, NativeNotificationsProvider } from './notifications';
 import { OfflineIndicator, clearNativeStatusNotice, notifyNativeStatus } from './offline-indicator';
@@ -179,6 +180,7 @@ type Route =
   | { kind: 'bookmarks'; pathname: string }
   | { kind: 'appeal'; pathname: string }
   | { kind: 'notifications'; pathname: string }
+  | { kind: 'sponsor'; pathname: string }
   | { kind: 'admin'; pathname: string; section: 'dashboard' | 'reports' | 'appeals' | 'content' | 'audit' | 'analytics'; page: number }
   | { kind: 'category'; pathname: string; slug: string }
   | { kind: 'profile'; pathname: string; username: string }
@@ -215,6 +217,7 @@ function parseRoute(href: string): Route | null {
     if (pathname === '/bookmarks') return { kind: 'bookmarks', pathname };
     if (pathname === '/appeal') return { kind: 'appeal', pathname };
     if (pathname === '/notifications') return { kind: 'notifications', pathname };
+    if (pathname === '/sponsor') return { kind: 'sponsor', pathname };
     if (pathname === '/admin') {
       const page = Number(url.searchParams.get('page') ?? '0');
       if (!Number.isSafeInteger(page) || page < 0) return null;
@@ -1655,6 +1658,9 @@ function App() {
                   userId={user?.id ?? null}
                   onRequireSignIn={() => openRoute('/signin?next=%2Fappeal')}
                 />
+              )}
+              {route?.kind === 'sponsor' && (
+                <NativeSponsorPortal key={user?.id ?? 'signed-out'} userId={user?.id ?? null} />
               )}
               {route?.kind === 'notifications' && (
                 <NativeNotifications key={user?.id ?? 'signed-out'} userId={user?.id ?? null} />
