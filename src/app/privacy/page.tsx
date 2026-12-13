@@ -13,7 +13,7 @@ export default function PrivacyPage() {
       <div className="mb-16">
         <h1 className="text-5xl font-extrabold md:text-7xl">Privacy Policy</h1>
 
-        <p className="text-text-secondary mt-4 text-lg">Last updated: 22 November 2026</p>
+        <p className="text-text-secondary mt-4 text-lg">Last updated: 13 December 2026</p>
       </div>
 
       <div className="space-y-12">
@@ -428,6 +428,10 @@ export default function PrivacyPage() {
           </p>
 
           <p className="mt-4 font-medium">argentjackjoshua@gmail.com</p>
+
+          <p className="text-text-secondary mt-4 leading-relaxed">
+            Business address: 76 Frimley Road, GU15 3EG, United Kingdom.
+          </p>
 
           <p className="text-text-secondary mt-4 leading-relaxed">
             You may also contact us through the{' '}
