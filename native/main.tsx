@@ -172,7 +172,7 @@ type Route =
   | { kind: 'search'; pathname: string; query: string }
   | { kind: 'learn'; pathname: string }
   | { kind: 'categories'; pathname: string }
-  | { kind: 'account'; pathname: string }
+  | { kind: 'account'; pathname: string; next: string }
   | { kind: 'about' | 'faq' | 'contact' | 'privacy' | 'terms' | 'cookies'; pathname: string }
   | { kind: 'signup'; pathname: string }
   | { kind: 'bookmarks'; pathname: string }
@@ -200,7 +200,14 @@ function parseRoute(href: string): Route | null {
       return { kind: 'search', pathname, query: url.searchParams.get('q') ?? '' };
     }
     if (pathname === '/categories') return { kind: 'categories', pathname };
-    if (pathname === '/signin' || pathname === '/account') return { kind: 'account', pathname };
+    if (pathname === '/signin' || pathname === '/account') {
+      const requestedNext = url.searchParams.get('next') ?? '/account';
+      const safeNext = requestedNext.startsWith('/') && !requestedNext.startsWith('//') &&
+        !requestedNext.includes('\\') && !requestedNext.startsWith('/signin')
+        ? requestedNext
+        : '/account';
+      return { kind: 'account', pathname, next: safeNext };
+    }
     if (pathname === '/account/personalization') return { kind: 'account', pathname: '/account' };
     if (pathname === '/account/security') return { kind: 'account', pathname: '/account' };
     if (pathname === '/signup') return { kind: 'signup', pathname };
@@ -1604,7 +1611,7 @@ function App() {
                   user={user}
                   checking={authStatus === 'loading' || checkingAccount}
                   available={authStatus !== 'unavailable'}
-                  onSignedIn={() => openRoute('/account')}
+                  onSignedIn={() => openRoute(route?.kind === 'account' ? route.next : '/account')}\n                  signInDestination={route?.kind === 'account' ? route.next : '/account'}
                   onSignedOut={() => openRoute('/')}
                   activity={activity?.userId === user?.id ? activity : null}
                 />
