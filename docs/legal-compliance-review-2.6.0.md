@@ -101,13 +101,21 @@ Relevant guidance:
 - CAP Code, Section 2 - Recognition of marketing communications: https://www.asa.org.uk/type/non_broadcast/code_section/02.html
 - ASA guidance on advertisement features: https://www.asa.org.uk/advice-online/recognising-ads-advertisement-features.html
 
-## 7. Accounting, invoices and records
+## 7. Consumer-facing terms, liability and indemnity
+
+**Status: specialist review required.**
+
+The Terms apply to ordinary users as well as sponsor organisations. The limitation-of-liability section excludes several categories of loss “to the fullest extent permitted by law”, and the indemnity section is broadly worded. The current text does not expressly set out the main non-excludable liability categories or explain that statutory consumer rights are unaffected.
+
+Have a UK solicitor review the clauses against the Consumer Rights Act 2015, the Consumer Rights Act digital-content/service provisions where applicable, the Unfair Contract Terms Act 1977 and rules on unfair consumer terms. In particular, check whether the broad indemnity is appropriate for ordinary users, including minors, and distinguish consumer terms from sponsor B2B terms. Do not assume “to the fullest extent permitted by law” alone cures an otherwise unfair or unenforceable term.
+
+## 8. Accounting, invoices and records
 
 **Status: controller/accountant confirmation outstanding.**
 
 Confirm whether CathoScroll must register for VAT, the correct VAT treatment of sponsor services, invoice requirements, accounting record retention and treatment of refunds/credit notes with an accountant or HMRC guidance. The ROPA currently says sponsor invoice/payment retention periods still need to be set. Do not invent a retention period in the privacy notice before the controller has established it.
 
-## 8. Release position
+## 9. Release position
 
 The following technical/documentation changes have been made in the v2.6.0 candidate:
 - sole-trader controller identity and contact address published in the legal pages and Contact page;
@@ -124,7 +132,7 @@ The following remain open:
 7. ICO fee self-assessment and any required registration.
 8. Sponsor policy and standard sponsor agreement approval.
 9. Accounting/VAT and sponsor financial-record retention confirmation.
-10. Specialist UK data-protection/legal review.
+10. Specialist UK data-protection/legal review, including the consumer liability and indemnity clauses in the Terms.
 
 The controller has waived physical-device acceptance testing for this release. That waiver is recorded separately and is not evidence of physical-device testing.
 
