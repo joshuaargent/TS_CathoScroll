@@ -25,7 +25,7 @@ CathoScroll's privacy contact is [argentjackjoshua@gmail.com](mailto:argentjackj
 
 ## 3. Processing purposes, data categories and proposed lawful bases
 
-The Article 6 bases below are the intended mapping for controller approval. Where processing reveals or permits inference of religious or philosophical beliefs, a separate Article 9 condition is required. The proposed Article 9 condition for the optional purposes below is explicit consent under Article 9(2)(a).
+The Article 6 bases below are the intended mapping for controller approval. Where processing reveals or permits inference of religious or philosophical beliefs, a separate Article 9 condition is required; Article 6(1)(b) alone is not sufficient. The proposed Article 9 condition for the optional analytics and Personalisation purposes is explicit consent under Article 9(2)(a), subject to validation of consent. Core account activity and user content (including bookmarks, progress, quiz results, comments, replies and private notes) may also reveal beliefs in context. The controller must assess each activity and identify a valid Article 9 condition wherever it is special-category processing; this is not yet resolved.
 
 | Purpose | Personal data categories | Data subjects | Proposed Article 6 basis | Article 9 condition where applicable |
 |---|---|---|---|---|
