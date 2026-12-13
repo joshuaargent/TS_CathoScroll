@@ -8,7 +8,7 @@ A Catholic learning platform for theology, Scripture, Church history, apologetic
 
 [![Website](https://img.shields.io/badge/Website-cathoscroll.com-0D9488?style=for-the-badge&logo=vercel&logoColor=white)](https://cathoscroll.com)
 [![GitHub](https://img.shields.io/badge/GitHub-TS_CathoScroll-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/joshuaargent/TS_CathoScroll)
-[![Releases](https://img.shields.io/badge/Releases-v2.5.1-2563EB?style=for-the-badge&logo=github&logoColor=white)](https://github.com/joshuaargent/TS_CathoScroll/releases)
+[![Releases](https://img.shields.io/badge/Releases-v2.6.0-2563EB?style=for-the-badge&logo=github&logoColor=white)](https://github.com/joshuaargent/TS_CathoScroll/releases)
 
 <br />
 
@@ -56,15 +56,15 @@ Android and Electron store only consented, signed-in analytics events in encrypt
 
 The technical and governance records are maintained in the relevant files under [docs](docs/), including the feed architecture, analytics and consent model, privacy assessments, security controls, database bootstrap and versioned production SQL upgrades. Public-facing terms are available at [Privacy](/privacy), [Cookies](/cookies) and [Terms](/terms).
 
-## Current release: v2.5.1
+## Current release: v2.6.0 (prepared, not yet published)
 
-The v2.5.1 code was merged into `main` on 11 December 2026 as commit `34bb7d6449030bff3680d131144b68897f85e990`. The production Vercel deployment completed and the final database permission upgrade was applied and verified. The annotated `v2.5.1` tag was pushed at commit `31ef61dfdf62b24be1e37e162784e58a2d19b96c`.
+The 2.6.0 native website-parity implementation was merged into `main` as commit `18616d7688736b7f9e6831b903cd38b5909b7e7f`. The release-version update is being prepared on `main`; the `v2.6.0` tag has not yet been created and no 2.6.0 installers have been published.
 
-The CathoScroll Release workflow completed successfully: all six jobs passed, including source validation, Windows x64, Linux x64, universal macOS, signed Android APK and GitHub Release finalisation. The release has been published.
+The exact implementation commit passed 452 unit tests, ESLint, TypeScript checks, the Next.js production build, Android unsigned APK compilation, Windows x64, Linux x64 and universal macOS packaging, CodeQL, secret scanning and dependency audits. The version-alignment commit must pass its own exact-head validation before tagging.
 
-A live HTTP POST smoke test of `/api/content/general-feed`, physical-device acceptance and the documented UK data-protection governance approvals remain outstanding; they are not represented as completed.
+Physical-device acceptance, a dedicated production rate-limit threshold test, and the documented UK data-protection and sponsorship-governance approvals remain outstanding. These are not represented as completed.
 
-[View all releases](https://github.com/joshuaargent/TS_CathoScroll/releases).
+The previous published release remains v2.5.1. [View all releases](https://github.com/joshuaargent/TS_CathoScroll/releases).
 
 ## Database
 
