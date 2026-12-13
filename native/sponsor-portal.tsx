@@ -49,6 +49,7 @@ export function NativeSponsorPortal({ userId }: { userId: string | null }) {
     let active = true;
     load(controller.signal).then((result) => {
       if (!active) return;
+      setLoadError(null);
       setData(result);
       setSelectedId((current) => result.organizations.some((item) => item.id === current) ? current : result.organizations[0]?.id ?? '');
     }).catch((cause: unknown) => {
@@ -101,8 +102,8 @@ export function NativeSponsorPortal({ userId }: { userId: string | null }) {
       <div><p className="text-accent text-sm font-semibold tracking-wider uppercase">Partner area</p><h1 className="mt-2 text-4xl font-extrabold md:text-5xl">Sponsor portal</h1><p className="text-text-secondary mt-4 max-w-3xl">Manage campaign submissions and review aggregate delivery performance for sponsor organisations linked to your account.</p></div>
       {loading && <p className="text-text-secondary mt-8">Loading sponsor portal…</p>}
       {!loading && error && <div role="alert" className="border-border mt-8 rounded-xl border p-5"><p>{error}</p><button type="button" onClick={() => setAttempt((value) => value + 1)} className="text-accent mt-3 underline">Retry</button></div>}
-      {!loading && !loadError && data && !data.organizations.length && <div className="border-border mt-8 rounded-2xl border p-8 text-center"><h2 className="text-xl font-bold">No sponsor organisation linked</h2><p className="text-text-secondary mt-2 text-sm">Your CathoScroll account does not currently have sponsor access.</p></div>}
-      {!loading && !loadError && organization && <div className="mt-8 space-y-8">
+      {!loading && !error && data && !data.organizations.length && <div className="border-border mt-8 rounded-2xl border p-8 text-center"><h2 className="text-xl font-bold">No sponsor organisation linked</h2><p className="text-text-secondary mt-2 text-sm">Your CathoScroll account does not currently have sponsor access.</p></div>}
+      {!loading && !error && organization && <div className="mt-8 space-y-8">
         {data && data.organizations.length > 1 && <label className="block max-w-md text-sm font-semibold">Sponsor organisation<select className={inputClass} value={organization.id} onChange={(event) => setSelectedId(event.target.value)}>{data.organizations.map((item) => <option key={item.id} value={item.id}>{item.sponsor_name}</option>)}</select></label>}
         <section className="border-border bg-bg-secondary/40 rounded-2xl border p-5"><p className="text-text-muted text-xs font-semibold uppercase">Organisation</p><h2 className="mt-1 text-2xl font-bold">{organization.sponsor_name}</h2><p className="text-text-secondary mt-1 text-sm">Access role: {humanize(organization.role)} · Account status: {humanize(organization.status)}</p><p className="mt-3 text-sm">Agreed amount: <strong>{money(organization.agreed_amount_minor, organization.currency)}</strong> · Payment: {humanize(organization.payment_status)}</p></section>
         {canManage && <section className="border-border bg-bg-secondary rounded-2xl border p-5"><h2 className="text-2xl font-bold">{editingCampaignId ? 'Edit campaign submission' : 'Submit a campaign'}</h2><p className="text-text-secondary mt-2 text-sm">Campaigns require administrator review and do not appear in the feed until approved and payment requirements are met.</p>
