@@ -11,6 +11,7 @@ export function AdminNavigation({ showContent = true, native = false }: { showCo
       </a>
       {native && <Link href="/admin/analytics" className="border-border hover:bg-bg-secondary rounded-lg border px-4 py-2 text-sm">Analytics</Link>}
       {native && <a href="/admin/audit" className="border-border hover:bg-bg-secondary rounded-lg border px-4 py-2 text-sm">Audit log</a>}
+      {native && <a href="/admin/sponsors" className="border-border hover:bg-bg-secondary rounded-lg border px-4 py-2 text-sm">Sponsors and campaigns</a>}
       {!native && (
         <>
           <Link href="/admin/analytics" className="border-border hover:bg-bg-secondary rounded-lg border px-4 py-2 text-sm">Analytics</Link>
