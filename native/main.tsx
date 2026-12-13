@@ -12,6 +12,7 @@ import { NativePublicProfile } from './public-profile';
 import { NativeBookmarks } from './bookmarks';
 import { NativeAdmin } from './admin';
 import { NativeAdminAnalytics } from './admin-analytics';
+import { NativeAdminSponsors } from './admin-sponsors';
 import { NativeSponsorPortal } from './sponsor-portal';
 import { NativeAppeal } from './appeal';
 import { NativeNotifications, NativeNotificationsProvider } from './notifications';
@@ -181,7 +182,7 @@ type Route =
   | { kind: 'appeal'; pathname: string }
   | { kind: 'notifications'; pathname: string }
   | { kind: 'sponsor'; pathname: string }
-  | { kind: 'admin'; pathname: string; section: 'dashboard' | 'reports' | 'appeals' | 'content' | 'audit' | 'analytics'; page: number }
+  | { kind: 'admin'; pathname: string; section: 'dashboard' | 'reports' | 'appeals' | 'content' | 'audit' | 'analytics' | 'sponsors' | 'sponsor-campaigns'; page: number }
   | { kind: 'category'; pathname: string; slug: string }
   | { kind: 'profile'; pathname: string; username: string }
   | { kind: 'topic'; pathname: string; slug: string; comments: boolean };
@@ -223,14 +224,14 @@ function parseRoute(href: string): Route | null {
       if (!Number.isSafeInteger(page) || page < 0) return null;
       return { kind: 'admin', pathname, section: 'dashboard', page };
     }
-    const adminMatch = /^\/admin\/(reports|appeals|content|audit|analytics)$/.exec(pathname);
+    const adminMatch = /^\/admin\/(reports|appeals|content|audit|analytics|sponsors|sponsor-campaigns)$/.exec(pathname);
     if (adminMatch) {
       const page = Number(url.searchParams.get('page') ?? '0');
       if (!Number.isSafeInteger(page) || page < 0) return null;
       return {
         kind: 'admin',
         pathname,
-        section: adminMatch[1] as 'reports' | 'appeals' | 'content' | 'audit' | 'analytics',
+        section: adminMatch[1] as 'reports' | 'appeals' | 'content' | 'audit' | 'analytics' | 'sponsors' | 'sponsor-campaigns',
         page,
       };
     }
@@ -1593,6 +1594,9 @@ function App() {
               )}
               {catalogue && route?.kind === 'categories' && (
                 <CategoriesPage key={catalogueVersion} catalogue={catalogue} />
+              )}
+              {route?.kind === 'admin' && (route.section === 'sponsors' || route.section === 'sponsor-campaigns') && (
+                <NativeAdminSponsors key={user?.id ?? 'signed-out'} userId={user?.id ?? null} />
               )}
               {route?.kind === 'admin' && route.section === 'analytics' && (
                 <NativeAdminAnalytics key={user?.id ?? 'signed-out'} userId={user?.id ?? null} />
