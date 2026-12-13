@@ -41,7 +41,7 @@ export function NativeSponsorPortal({ userId }: { userId: string | null }) {
   }, [getToken]);
 
   useEffect(() => {
-    if (!userId) { setLoading(false); setError('Sign in to access the sponsor portal.'); return; }
+    if (!userId) { setLoading(false); setLoadError('Sign in to access the sponsor portal.'); return; }
     const controller = new AbortController();
     let active = true;
     setLoading(true); setLoadError('');
