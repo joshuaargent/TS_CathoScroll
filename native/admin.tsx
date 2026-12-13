@@ -42,12 +42,13 @@ export function NativeAdmin({
   const [topics, setTopics] = useState<AdminContentTopic[]>([]);
   const [auditEntries, setAuditEntries] = useState<AdminAuditEntry[]>([]);
   const [nextAuditCursor, setNextAuditCursor] = useState<number | null>(null);
+  const [auditBefore, setAuditBefore] = useState<number | null>(null);
   const [loadedKey, setLoadedKey] = useState('');
   const [loadError, setLoadError] = useState<{ key: string; message: string } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [historyBusy, setHistoryBusy] = useState<'undo' | 'redo' | null>(null);
   const [historyError, setHistoryError] = useState('');
-  const requestKey = JSON.stringify([userId, section, page, attempt]);
+  const requestKey = JSON.stringify([userId, section, page, attempt, auditBefore]);
   const loading = Boolean(userId) && loadedKey !== requestKey;
   const error = !userId
     ? 'Sign in with an administrator account to use moderation tools.'
@@ -82,10 +83,11 @@ export function NativeAdmin({
     async function load() {
       try {
         const params = new URLSearchParams({ section, page: String(page) });
+        if (section === 'audit' && auditBefore !== null) params.set('before', String(auditBefore));
         const response = section === 'content'
           ? await fetcher('/api/admin/content')
           : section === 'audit'
-            ? await fetcher('/api/admin/audit/native')
+            ? await fetcher(`/api/admin/audit/native${auditBefore === null ? '' : `?before=${auditBefore}`}`)
             : await fetcher(`/api/admin/native?${params.toString()}`);
         const result = (await response.json()) as AdminResponse;
         if (!response.ok) {
@@ -145,7 +147,7 @@ export function NativeAdmin({
     return () => {
       active = false;
     };
-  }, [userId, section, page, fetcher, attempt, requestKey]);
+  }, [userId, section, page, fetcher, attempt, requestKey, auditBefore]);
 
   useEffect(() => {
     const retry = () => setAttempt((value) => value + 1);
@@ -279,7 +281,7 @@ export function NativeAdmin({
               {Object.keys(entry.details ?? {}).length > 0 && <pre className="bg-bg-secondary mt-3 overflow-x-auto rounded-lg p-3 text-xs">{JSON.stringify(entry.details, null, 2)}</pre>}
             </article>
           ))}
-          {nextAuditCursor !== null && <button type="button" onClick={() => setAttempt((value) => value + 1)} className="border-border rounded-lg border px-4 py-2 text-sm">Refresh audit log</button>}
+          {nextAuditCursor !== null && <button type="button" onClick={() => setAuditBefore(nextAuditCursor)} className="border-border rounded-lg border px-4 py-2 text-sm">Load older actions</button>}
         </section>
       )}
 
