@@ -58,11 +58,11 @@ The technical and governance records are maintained in the relevant files under 
 
 ## Current release: v2.6.0 (prepared, not yet published)
 
-The 2.6.0 native website-parity implementation was merged into `main` as commit `18616d7688736b7f9e6831b903cd38b5909b7e7f`. The release-version update is being prepared on `main`; the `v2.6.0` tag has not yet been created and no 2.6.0 installers have been published.
+The 2.6.0 version alignment and legal-document updates are committed to `main` (latest commit `8d785b529a0a215d5b907e6698e6efdc5cb42997`). The website is deployed from `main`; the `v2.6.0` tag has not been created and no signed 2.6.0 installers or GitHub release have been published.
 
-The exact implementation commit passed 452 unit tests, ESLint, TypeScript checks, the Next.js production build, Android unsigned APK compilation, Windows x64, Linux x64 and universal macOS packaging, CodeQL, secret scanning and dependency audits. The version-alignment commit must pass its own exact-head validation before tagging.
+The release candidate code at `9d6b5a91906f77b14593a5be339c26dbf817290f` passed 453 unit tests, ESLint, TypeScript checks, the Next.js production build, Android unsigned APK compilation, Windows x64, Linux x64 and universal macOS packaging. CodeQL and secret scanning passed. The dependency audit passed with one documented moderate glob advisory exception (GHSA-C6WH-W8C3-CV3G); see `docs/security-dependency-exceptions.md`. Later commits update compliance/release documentation only.
 
-Physical-device acceptance, a dedicated production rate-limit threshold test, and the documented UK data-protection and sponsorship-governance approvals remain outstanding. These are not represented as completed.
+Physical-device acceptance was expressly waived by the controller and was not performed. A dedicated production rate-limit threshold test and the documented UK data-protection and sponsorship-governance approvals remain outstanding. These are not represented as completed.
 
 The previous published release remains v2.5.1. [View all releases](https://github.com/joshuaargent/TS_CathoScroll/releases).
 
