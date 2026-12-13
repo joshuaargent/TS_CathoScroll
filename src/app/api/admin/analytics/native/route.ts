@@ -37,7 +37,7 @@ export async function GET(request: Request) {
 
   const params = new URL(request.url).searchParams;
   const requestedPeriod = params.get('period');
-  const period: AnalyticsPeriod = isAnalyticsPeriod(requestedPeriod) ? requestedPeriod : '30d';
+  const period: AnalyticsPeriod = isAnalyticsPeriod(requestedPeriod ?? undefined) ? requestedPeriod : '30d';
   const { from, to } = getAnalyticsRange(period);
   let adminClient;
   try { adminClient = createServiceRoleClient(); }
