@@ -247,7 +247,7 @@ export function SponsorFeedCard({
           <div className="min-w-0">
             <p className="text-text-muted truncate text-sm font-medium">{previewCampaign.sponsor_name}</p>
             <p className="text-text-muted text-xs tracking-wider uppercase">
-              {previewCampaign.disclosure || 'Sponsored'}
+              {previewCampaign.disclosure ? `Ad · ${previewCampaign.disclosure}` : 'Ad'}
             </p>
           </div>
         }
@@ -283,7 +283,7 @@ export function SponsorFeedCard({
         title={
           <div className="min-w-0">
             <p className="text-text-muted truncate text-sm font-medium">{campaign.sponsor_name}</p>
-            <p className="text-text-muted text-xs tracking-wider uppercase">{campaign.disclosure || 'Sponsored'}</p>
+            <p className="text-text-muted text-xs tracking-wider uppercase">{campaign.disclosure ? `Ad · ${campaign.disclosure}` : 'Ad'}</p>
           </div>
         }
         actions={
