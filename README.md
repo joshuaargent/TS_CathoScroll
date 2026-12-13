@@ -36,9 +36,11 @@ The website, Android app and Electron desktop app share the same product pages a
 - **Learning tools** - search, bookmarks and learning progress.
 - **Profiles** - public profiles and account features.
 - **Community** - comments, replies, likes and discussion.
-- **Moderation** - administrator tools for moderation, report review and appeal handling.
-- **Sponsorship** - clearly labelled sponsored placements. Sponsorship does not affect organic recommendations.
-- **Native applications** - Android and Electron desktop apps with offline catalogue access and account-scoped activity synchronisation.
+- **Moderation** - administrator tools for moderation, report review, appeal handling, audit history and reversible report-review actions.
+- **Sponsorship** - clearly labelled sponsored placements, sponsor account access, campaign management and bank-transfer financial reconciliation. Sponsorship does not affect organic recommendations.
+- **Native administration** - authorised Android and Electron users can access online-only moderation, audit, analytics, sponsor and campaign management tools.
+- **Sponsor portal** - authorised sponsor members can manage eligible campaign submissions and view aggregate performance and their organisation's invoice/payment history.
+- **Native applications** - Android and Electron desktop apps with offline catalogue access and account-scoped activity synchronisation. Privileged administration, sponsor and financial operations require an internet connection.
 
 ## Feed and privacy model
 

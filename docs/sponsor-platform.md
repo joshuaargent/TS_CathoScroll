@@ -28,6 +28,12 @@ The client sends sponsor events only for signed-in accounts with Sponsor measure
 
 No anonymous sponsor measurement queue, anonymous sponsor event endpoint, anonymous session-frequency table or sponsor delivery counter is retained. Sponsor cards remain available when measurement is declined.
 
+## Native administration and sponsor portal
+
+The Android and Electron clients expose the same sponsor-facing and administrator sponsor workflows through authenticated server APIs. Sponsor members can view only organisations covered by their active membership, submit or edit eligible campaigns, and view aggregate campaign metrics and their organisation's invoice/payment history. Administrators can create and manage sponsor organisations and memberships, issue invoices, reconcile full or partial direct bank transfers, record refunds, create campaigns, and approve or change campaign status. All privileged operations remain server-authorised and use the existing database RPCs and append-only financial ledger.
+
+These screens are online-only. Sponsor organisation records, member access details, invoices, bank references, payment transactions, refunds, audit records and administrator analytics are not stored in native offline caches or activity queues. The native client never initiates a payment; it records administrator-confirmed bank transfers and refunds.
+
 ## Governance
 
 Do not send raw user-level sponsor events or reading histories to sponsors. Keep sponsor measurement separate from Service improvement analytics and Personalisation. Review the sponsor copy, privacy notice, processor arrangements, retention and UK GDPR Article 6/9/PECR position. Controller and specialist legal approval remain outstanding after v2.5.1 publication and must be completed before any further material rollout; publication does not constitute approval.
