@@ -94,10 +94,15 @@ export function NativeAdminSponsors({ userId, initialTab = 'organisations' }: { 
     event.preventDefault();
     const form = event.currentTarget;
     const values = new FormData(form);
+    const agreedAmount = values.get('agreedAmount');
+    if (values.get('paymentStatus') === 'not_required' && typeof agreedAmount === 'string' && Number(agreedAmount) > 0) {
+      setFormError('A sponsor with an agreed fee must remain pending until its invoices are reconciled.');
+      return;
+    }
     const payload = {
       sponsorName: values.get('sponsorName'), contactEmail: values.get('contactEmail'), websiteUrl: values.get('websiteUrl'),
       description: values.get('description'), startsOn: values.get('startsOn'), endsOn: values.get('endsOn'),
-      status: values.get('status'), agreedAmount: values.get('agreedAmount'), currency: values.get('currency'),
+      status: values.get('status'), agreedAmount, currency: values.get('currency'),
       paymentStatus: values.get('paymentStatus'), paymentReference: null, adminNotes: values.get('adminNotes'),
     };
     await perform('create-sponsor', 'Sponsor organisation created.', async () => { await request('/api/admin/sponsors', 'POST', payload); form.reset(); });
