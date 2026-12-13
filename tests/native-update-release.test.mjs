@@ -42,10 +42,10 @@ test('2.6.0 native release versions remain aligned across package, lockfiles and
   assert.match(releaseWorkflow, /refs\/remotes\/origin\/main/);
 });
 
-test('README release instructions push the exact tag they create', async () => {
+test('README release instructions push the exact future tag they create', async () => {
   const readme = await read('../README.md');
-  assert.match(readme, /git tag -a v2\.6\.0 -m "CathoScroll v2\.6\.0"\s+git push origin v2\.6\.0/);
-  assert.doesNotMatch(readme, /git tag -a v2\.6\.0[\s\S]{0,100}git push origin v2\.4\.0/);
+  assert.match(readme, /git tag -a vX\.Y\.Z -m "CathoScroll vX\.Y\.Z"\s+git push origin vX\.Y\.Z/);
+  assert.doesNotMatch(readme, /git tag -a vX\.Y\.Z[\s\S]{0,100}git push origin v2\.5\.1/);
 });
 
 test('desktop updates use automatic delivery only on supported package formats', async () => {
