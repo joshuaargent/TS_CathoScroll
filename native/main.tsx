@@ -1611,7 +1611,7 @@ function App() {
                   user={user}
                   checking={authStatus === 'loading' || checkingAccount}
                   available={authStatus !== 'unavailable'}
-                  onSignedIn={() => openRoute(route?.kind === 'account' ? route.next : '/account')}\n                  signInDestination={route?.kind === 'account' ? route.next : '/account'}
+                  onSignedIn={() => openRoute(route?.kind === 'account' ? route.next : '/account')}
                   onSignedOut={() => openRoute('/')}
                   activity={activity?.userId === user?.id ? activity : null}
                 />
