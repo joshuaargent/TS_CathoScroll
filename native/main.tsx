@@ -208,8 +208,8 @@ function parseRoute(href: string): Route | null {
         : '/account';
       return { kind: 'account', pathname, next: safeNext };
     }
-    if (pathname === '/account/personalization') return { kind: 'account', pathname: '/account' };
-    if (pathname === '/account/security') return { kind: 'account', pathname: '/account' };
+    if (pathname === '/account/personalization') return { kind: 'account', pathname: '/account', next: '/account' };
+    if (pathname === '/account/security') return { kind: 'account', pathname: '/account', next: '/account' };
     if (pathname === '/signup') return { kind: 'signup', pathname };
     if (pathname === '/bookmarks') return { kind: 'bookmarks', pathname };
     if (pathname === '/appeal') return { kind: 'appeal', pathname };
