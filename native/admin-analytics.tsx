@@ -116,6 +116,15 @@ export function NativeAdminAnalytics({ userId }: { userId: string | null }) {
             </article>)}</div>
           </section>
           <section className="mt-10">
+            <h2 className="text-2xl font-bold">Comment performance</h2>
+            <div className="mt-4 space-y-2">{data.comments.map((item) => <article key={item.id} className="border-border rounded-xl border p-4">
+              <h3 className="font-semibold">{item.topic_question ?? 'Comment #' + item.id}</h3>
+              <p className="text-text-muted mt-1 text-xs">{item.created_at.slice(0, 10)} · Topic {item.topic_id}</p>
+              <p className="mt-2 text-sm tabular-nums">{format(item.impressions)} impressions · {format(item.viewable_impressions)} viewable · {Math.round(item.active_duration_ms / 1000)} sec active</p>
+              <p className="text-text-secondary mt-1 text-xs">{format(item.opens)} opens · {format(item.likes)} likes · {format(item.replies)} replies · {format(item.skips)} skips</p>
+            </article>)}</div>
+          </section>
+          <section className="mt-10">
             <h2 className="text-2xl font-bold">Daily activity</h2>
             <div className="mt-4 space-y-2">{(series ?? []).map((day) => <article key={day.event_date} className="border-border grid grid-cols-2 gap-2 rounded-xl border p-3 text-sm sm:grid-cols-4">
               <strong>{day.event_date}</strong><span>Topics: {format(day.topic_impressions)}</span><span>Sponsors: {format(day.sponsor_viewable_impressions)}</span><span>Comments: {format(day.comment_impressions)}</span>
