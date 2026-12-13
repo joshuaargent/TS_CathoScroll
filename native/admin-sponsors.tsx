@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { createClient } from './supabase';
+import { AdminNavigation } from '@/components/admin/AdminNavigation';
 import { siteConfig } from '@/lib/constants';
 
 type SponsorStatus = 'draft' | 'scheduled' | 'active' | 'paused' | 'completed';
@@ -22,7 +23,7 @@ const todayUtc = () => new Date().toISOString().slice(0, 10);
 const addDays = (date: string, days: number) => { const value = new Date(date + 'T00:00:00.000Z'); value.setUTCDate(value.getUTCDate() + days); return value.toISOString().slice(0, 10); };
 const amountString = (value: FormDataEntryValue | null) => typeof value === 'string' && /^(0|[1-9]\d{0,8})(\.\d{1,2})?$/.test(value) && Number(value) > 0 ? value : null;
 
-export function NativeAdminSponsors({ userId }: { userId: string | null }) {
+export function NativeAdminSponsors({ userId, initialTab = 'organisations' }: { userId: string | null; initialTab?: 'organisations' | 'campaigns' }) {
   const [data, setData] = useState<AdminSponsorsData | null>(null);
   const [loadedKey, setLoadedKey] = useState('');
   const [loadError, setLoadError] = useState<{ key: string; message: string } | null>(null);
@@ -30,7 +31,7 @@ export function NativeAdminSponsors({ userId }: { userId: string | null }) {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [formError, setFormError] = useState('');
   const [formSuccess, setFormSuccess] = useState('');
-  const [tab, setTab] = useState<'organisations' | 'campaigns'>('organisations');
+  const [tab, setTab] = useState<'organisations' | 'campaigns'>(initialTab);
   const requestKey = JSON.stringify([userId, attempt]);
   const loading = Boolean(userId) && loadedKey !== requestKey;
   const error = !userId ? 'Sign in with an administrator account to manage sponsors.' : loadError?.key === requestKey ? loadError.message : '';
@@ -168,7 +169,7 @@ export function NativeAdminSponsors({ userId }: { userId: string | null }) {
   return (
     <main className="container py-12">
       <div className="mt-8"><p className="text-accent text-sm font-semibold uppercase tracking-wider">Administration</p><h1 className="mt-2 text-4xl font-extrabold md:text-5xl">Sponsor management</h1><p className="text-text-secondary mt-4 max-w-3xl">Manage sponsor organisations, account access, invoices, bank transfers, refunds and campaign approval. All changes are online-only and recorded by the server.</p></div>
-      <div className="mt-8 flex flex-wrap gap-2"><button type="button" className={tab === 'organisations' ? primaryClass : buttonClass} onClick={() => setTab('organisations')}>Organisations and finance</button><button type="button" className={tab === 'campaigns' ? primaryClass : buttonClass} onClick={() => setTab('campaigns')}>Campaigns</button></div>
+      <div className="mt-8"><AdminNavigation native showContent={false} /></div>\n      <div className="mt-8 flex flex-wrap gap-2"><button type="button" className={tab === 'organisations' ? primaryClass : buttonClass} onClick={() => setTab('organisations')}>Organisations and finance</button><button type="button" className={tab === 'campaigns' ? primaryClass : buttonClass} onClick={() => setTab('campaigns')}>Campaigns</button></div>
       {loading && <p className="text-text-secondary mt-8">Loading sponsor records…</p>}
       {!loading && error && <div role="alert" className="border-border mt-8 rounded-xl border p-5"><p>{error}</p><button type="button" className="text-accent mt-3 underline" onClick={() => setAttempt((value) => value + 1)}>Retry</button></div>}
       {!loading && !error && data && <div className="mt-8 space-y-8">
