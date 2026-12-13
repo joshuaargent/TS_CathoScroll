@@ -87,7 +87,8 @@ test('release notes and download page document platform-specific update behaviou
   ]);
   assert.match(notes, /Windows and Linux AppImage Electron builds use `electron-updater`/);
   assert.match(notes, /Linux DEB installations and unsigned macOS builds use a version-check notice/);
-  assert.match(notes, /Physical-device verification of Android update detection, download, resume and installation remains outstanding/);
+  assert.match(notes, /Physical-device verification of Android update detection, download, resume and installation has not been performed/);
+  assert.match(notes, /controller expressly waived physical-device acceptance for this release/);
   assert.match(downloadContent, /Linux DEB:[\s\S]*?Download\s+and install the DEB manually/);
   assert.doesNotMatch(downloadContent, /The DEB package downloads updates separately/);
 });
