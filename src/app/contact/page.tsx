@@ -142,6 +142,10 @@ export default function ContactPage() {
                     <Mail className="h-5 w-5" />
                     {supportInfo.email}
                   </a>
+
+                  <p className="text-text-secondary mt-4 text-sm leading-relaxed">
+                    Business address: 76 Frimley Road, GU15 3EG, United Kingdom.
+                  </p>
                 </Card>
 
                 <Card>
