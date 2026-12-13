@@ -16,7 +16,8 @@ export function NativeSponsorPortal({ userId }: { userId: string | null }) {
   const [data, setData] = useState<PortalData | null>(null);
   const [selectedId, setSelectedId] = useState('');
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [loadError, setLoadError] = useState('');
+  const [formError, setFormError] = useState('');
   const [success, setSuccess] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [editingCampaignId, setEditingCampaignId] = useState<string | null>(null);
@@ -43,14 +44,14 @@ export function NativeSponsorPortal({ userId }: { userId: string | null }) {
     if (!userId) { setLoading(false); setError('Sign in to access the sponsor portal.'); return; }
     const controller = new AbortController();
     let active = true;
-    setLoading(true); setError('');
+    setLoading(true); setLoadError('');
     load(controller.signal).then((result) => {
       if (!active) return;
       setData(result);
       setSelectedId((current) => result.organizations.some((item) => item.id === current) ? current : result.organizations[0]?.id ?? '');
     }).catch((cause: unknown) => {
       if (!active || (cause instanceof DOMException && cause.name === 'AbortError')) return;
-      setError(cause instanceof Error ? cause.message : 'Unable to load sponsor portal.');
+      setLoadError(cause instanceof Error ? cause.message : 'Unable to load sponsor portal.');
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; controller.abort(); };
   }, [userId, attempt, load]);
@@ -67,7 +68,7 @@ export function NativeSponsorPortal({ userId }: { userId: string | null }) {
   async function submitCampaign(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!organization || !canManage || submitting) return;
-    setSubmitting(true); setError(''); setSuccess('');
+    setSubmitting(true); setFormError(''); setSuccess('');
     try {
       const token = await getToken();
       const response = await fetch(new URL(editingCampaignId ? '/api/sponsor/campaigns/' + encodeURIComponent(editingCampaignId) : '/api/sponsor/campaigns', siteConfig.url), {
@@ -89,7 +90,7 @@ export function NativeSponsorPortal({ userId }: { userId: string | null }) {
       setForm({ campaignName: '', headline: '', body: '', imageUrl: '', destinationUrl: '', ctaLabel: 'Learn more', startsOn: today, endsOn: dateAfter(today, 30), targetCategorySlugs: '', targetTopicIds: '' });
       setAttempt((value) => value + 1);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to submit campaign.');
+      setFormError(cause instanceof Error ? cause.message : 'Unable to submit campaign.');
     } finally { setSubmitting(false); }
   }
 
@@ -97,9 +98,9 @@ export function NativeSponsorPortal({ userId }: { userId: string | null }) {
     <main className="container py-12">
       <div><p className="text-accent text-sm font-semibold tracking-wider uppercase">Partner area</p><h1 className="mt-2 text-4xl font-extrabold md:text-5xl">Sponsor portal</h1><p className="text-text-secondary mt-4 max-w-3xl">Manage campaign submissions and review aggregate delivery performance for sponsor organisations linked to your account.</p></div>
       {loading && <p className="text-text-secondary mt-8">Loading sponsor portal…</p>}
-      {!loading && error && <div role="alert" className="border-border mt-8 rounded-xl border p-5"><p>{error}</p><button type="button" onClick={() => setAttempt((value) => value + 1)} className="text-accent mt-3 underline">Retry</button></div>}
-      {!loading && !error && data && !data.organizations.length && <div className="border-border mt-8 rounded-2xl border p-8 text-center"><h2 className="text-xl font-bold">No sponsor organisation linked</h2><p className="text-text-secondary mt-2 text-sm">Your CathoScroll account does not currently have sponsor access.</p></div>}
-      {!loading && !error && organization && <div className="mt-8 space-y-8">
+      {!loading && loadError && <div role="alert" className="border-border mt-8 rounded-xl border p-5"><p>{loadError}</p><button type="button" onClick={() => setAttempt((value) => value + 1)} className="text-accent mt-3 underline">Retry</button></div>}
+      {!loading && !loadError && data && !data.organizations.length && <div className="border-border mt-8 rounded-2xl border p-8 text-center"><h2 className="text-xl font-bold">No sponsor organisation linked</h2><p className="text-text-secondary mt-2 text-sm">Your CathoScroll account does not currently have sponsor access.</p></div>}
+      {!loading && !loadError && organization && <div className="mt-8 space-y-8">
         {data && data.organizations.length > 1 && <label className="block max-w-md text-sm font-semibold">Sponsor organisation<select className={inputClass} value={organization.id} onChange={(event) => setSelectedId(event.target.value)}>{data.organizations.map((item) => <option key={item.id} value={item.id}>{item.sponsor_name}</option>)}</select></label>}
         <section className="border-border bg-bg-secondary/40 rounded-2xl border p-5"><p className="text-text-muted text-xs font-semibold uppercase">Organisation</p><h2 className="mt-1 text-2xl font-bold">{organization.sponsor_name}</h2><p className="text-text-secondary mt-1 text-sm">Access role: {humanize(organization.role)} · Account status: {humanize(organization.status)}</p><p className="mt-3 text-sm">Agreed amount: <strong>{money(organization.agreed_amount_minor, organization.currency)}</strong> · Payment: {humanize(organization.payment_status)}</p></section>
         {canManage && <section className="border-border bg-bg-secondary rounded-2xl border p-5"><h2 className="text-2xl font-bold">{editingCampaignId ? 'Edit campaign submission' : 'Submit a campaign'}</h2><p className="text-text-secondary mt-2 text-sm">Campaigns require administrator review and do not appear in the feed until approved and payment requirements are met.</p>
@@ -112,7 +113,7 @@ export function NativeSponsorPortal({ userId }: { userId: string | null }) {
             <div className="grid gap-4 sm:grid-cols-2"><label className="block text-sm font-medium">Button label<input required minLength={2} maxLength={32} className={inputClass} value={form.ctaLabel} onChange={(event) => update('ctaLabel', event.target.value)} /></label><label className="block text-sm font-medium">Start date<input type="date" required className={inputClass} value={form.startsOn} onChange={(event) => update('startsOn', event.target.value)} /></label><label className="block text-sm font-medium">End date<input type="date" required min={form.startsOn} className={inputClass} value={form.endsOn} onChange={(event) => update('endsOn', event.target.value)} /></label></div>
             <label className="block text-sm font-medium">Category targeting (optional)<input className={inputClass} value={form.targetCategorySlugs} onChange={(event) => update('targetCategorySlugs', event.target.value)} placeholder="Comma-separated category slugs" /></label>
             <label className="block text-sm font-medium">Topic targeting (optional)<input className={inputClass} value={form.targetTopicIds} onChange={(event) => update('targetTopicIds', event.target.value)} placeholder="Comma-separated topic IDs" /></label>
-            {error && <p role="alert" className="text-sm text-red-600">{error}</p>}{success && <p role="status" className="text-sm text-emerald-700">{success}</p>}
+            {formError && <p role="alert" className="text-sm text-red-600">{formError}</p>}{success && <p role="status" className="text-sm text-emerald-700">{success}</p>}
             <button type="submit" disabled={submitting} className="bg-accent rounded-lg px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{submitting ? 'Submitting…' : editingCampaignId ? 'Submit changes for review' : 'Submit campaign for review'}</button>{editingCampaignId && <button type="button" onClick={() => { setEditingCampaignId(null); setForm({ campaignName: '', headline: '', body: '', imageUrl: '', destinationUrl: '', ctaLabel: 'Learn more', startsOn: today, endsOn: dateAfter(today, 30), targetCategorySlugs: '', targetTopicIds: '' }); }} className="border-border ml-3 rounded-lg border px-5 py-2.5 text-sm font-semibold">Cancel editing</button>}
           </form>
         </section>}
