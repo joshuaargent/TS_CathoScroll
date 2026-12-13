@@ -36,8 +36,8 @@ export async function GET(request: Request) {
   }, rateLimit.unavailable ? 503 : 429, rateLimitResponseHeaders(rateLimit.retryAfterSeconds));
 
   const params = new URL(request.url).searchParams;
-  const requestedPeriod = params.get('period');
-  const period: AnalyticsPeriod = isAnalyticsPeriod(requestedPeriod ?? undefined) ? requestedPeriod : '30d';
+  const requestedPeriod = params.get('period') ?? undefined;
+  const period: AnalyticsPeriod = isAnalyticsPeriod(requestedPeriod) ? requestedPeriod : '30d';
   const { from, to } = getAnalyticsRange(period);
   let adminClient;
   try { adminClient = createServiceRoleClient(); }
