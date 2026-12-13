@@ -1601,7 +1601,7 @@ function App() {
               {route?.kind === 'admin' && route.section === 'analytics' && (
                 <NativeAdminAnalytics key={user?.id ?? 'signed-out'} userId={user?.id ?? null} />
               )}
-              {route?.kind === 'admin' && route.section !== 'analytics' && (
+              {route?.kind === 'admin' && route.section !== 'analytics' && route.section !== 'sponsors' && route.section !== 'sponsor-campaigns' && (
                 <NativeAdmin
                   key={user?.id ?? 'signed-out'}
                   userId={user?.id ?? null}
