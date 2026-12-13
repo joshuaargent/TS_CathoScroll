@@ -8,7 +8,7 @@ type Financials = { invoices: Array<{ id: string; invoice_number: number; descri
 type Metric = { campaign_id: string; viewable_impressions: number; clicks: number; click_through_rate: number };
 type PortalData = { organizations: Organization[]; campaigns: Campaign[]; analyticsBySponsor: Record<string, { campaigns: Metric[] }>; financialsBySponsor: Record<string, Financials>; error?: string };
 
-const humanize = (value: string) => value.replaceAll('_', ' ').replace(/\\b\\w/g, (letter) => letter.toUpperCase());
+const humanize = (value: string) => value.replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 const money = (minor: number | null, currency: string) => minor === null ? 'Not specified' : new Intl.NumberFormat('en-GB', { style: 'currency', currency }).format(minor / 100);
 const dateAfter = (date: string, days: number) => { const value = new Date(date + 'T00:00:00.000Z'); value.setUTCDate(value.getUTCDate() + days); return value.toISOString().slice(0, 10); };
 
