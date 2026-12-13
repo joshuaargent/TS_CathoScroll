@@ -287,7 +287,7 @@ export function NativeAccount({
   if (!available) return null;
   if (checking || (user && profileUserId !== user.id)) return <AccountPageSkeleton />;
   if (!user) {
-    return <NativeSignin onSignedIn={onSignedIn} />;
+    return <NativeSignin onSignedIn={() => { onSignedIn(); if (signInDestination !== '/account') window.dispatchEvent(new CustomEvent('cathoscroll:navigate', { detail: signInDestination })); }} />;
   }
 
   const currentProfile = profileUserId === user.id ? profile : null;
