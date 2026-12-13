@@ -21,9 +21,12 @@ export function NativeAdminAnalytics({ userId }: { userId: string | null }) {
   const [period, setPeriod] = useState<AnalyticsPeriod>('30d');
   const [data, setData] = useState<AnalyticsData | null>(null);
   const [series, setSeries] = useState<AnalyticsResponse['series']>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [loadedKey, setLoadedKey] = useState('');
+  const [loadError, setLoadError] = useState<{ key: string; message: string } | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const requestKey = JSON.stringify([userId, period, attempt]);
+  const loading = Boolean(userId) && loadedKey !== requestKey;
+  const error = !userId ? 'Sign in with an administrator account to view analytics.' : loadError?.key === requestKey ? loadError.message : '';
 
   const fetcher = useCallback(async (selectedPeriod: AnalyticsPeriod, signal: AbortSignal) => {
     const { data: session, error: sessionError } = await createClient().auth.getSession();
@@ -44,21 +47,19 @@ export function NativeAdminAnalytics({ userId }: { userId: string | null }) {
   }, []);
 
   useEffect(() => {
-    if (!userId) { setLoading(false); setError('Sign in with an administrator account to view analytics.'); return; }
+    if (!userId) return;
     const controller = new AbortController();
     let active = true;
-    setLoading(true);
-    setError('');
     fetcher(period, controller.signal).then((result) => {
       if (!active) return;
       setData(result.overview ?? null);
       setSeries(result.series ?? []);
     }).catch((cause: unknown) => {
       if (!active || (cause instanceof DOMException && cause.name === 'AbortError')) return;
-      setError(cause instanceof Error ? cause.message : 'Unable to load analytics.');
-    }).finally(() => { if (active) setLoading(false); });
+      setLoadError({ key: requestKey, message: cause instanceof Error ? cause.message : 'Unable to load analytics.' });
+    }).finally(() => { if (active) setLoadedKey(requestKey); });
     return () => { active = false; controller.abort(); };
-  }, [userId, period, attempt, fetcher]);
+  }, [userId, period, attempt, fetcher, requestKey]);
 
   const totals = data?.totals;
   const metrics: Array<[string, string]> = [
