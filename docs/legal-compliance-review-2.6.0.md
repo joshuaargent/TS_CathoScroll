@@ -71,7 +71,7 @@ Inspect actual production behaviour on web and native WebViews, including Supaba
 
 The production CathoScroll project is recorded as using Vercel Hobby, with production functions in US East (iad1). Vercel's Terms restrict Hobby use to personal or non-commercial purposes. CathoScroll offers paid sponsor campaign placements, so the controller must not assume the current Hobby deployment is permitted for commercial operation.
 
-Vercel's DPA states that it applies to Pro and Enterprise customers, not Hobby. Before commercial operation, obtain written confirmation from Vercel that the current use is permitted or move the project to a suitable plan and confirm that the DPA is incorporated. This may involve a paid subscription. No plan change has been made in this review.
+Vercel's DPA states that it applies to Pro and Enterprise customers, not Hobby. Before commercial operation, obtain written confirmation from Vercel that the current use is permitted or move the project to a suitable plan and confirm that the DPA is incorporated. This may involve a paid subscription. No plan change has been made in this review. There is a further DPA limitation: Schedule 1, section 6 says customers are prohibited from including sensitive data or special-category data in Customer Data. Because CathoScroll's account-linked activity and topic context may reveal religious beliefs, map exactly what Vercel receives through request paths, headers, function payloads, analytics, logs and support systems. Obtain written confirmation that the relevant processing is covered, or redesign/minimise the data sent to Vercel; moving to Pro alone does not resolve this issue.
 
 Sources:
 - Vercel Terms: https://vercel.com/legal/terms
