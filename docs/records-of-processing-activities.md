@@ -46,7 +46,7 @@ The Article 6 bases below are the intended mapping for controller approval. Wher
 | Recipient / provider | Role and data processed | Current verified configuration | Due diligence status |
 |---|---|---|---|
 | Supabase | Authentication, PostgreSQL database, account data, user content, consent records, analytics events and recommendation profiles | CathoScroll project in AWS `eu-north-1` (Stockholm); organisation plan Free; PostgreSQL 17.11.0.011 | Public DPA dated 1 August 2026 reviewed. Confirm that it is incorporated into the actual account terms and record the current subprocessor list and transfer assessment. |
-| Vercel | Website hosting, deployment, server-side functions; Vercel Web Analytics and Speed Insights when Service improvement analytics is enabled | CathoScroll project on Hobby team plan; current production deployment region `iad1` (US East) | **Outstanding post-publication processor-contract issue:** the published Vercel DPA says it applies to Pro and Enterprise customers. Do not assume the Hobby account has an Article 28 DPA. Obtain written confirmation of applicable processor terms or move to a plan with the required DPA. The v2.5.1 release has already been published; this remains a controller governance action and must not be described as resolved. |
+| Vercel | Website hosting, deployment, server-side functions; Vercel Web Analytics and Speed Insights when Service improvement analytics is enabled | CathoScroll project on Hobby team plan; current production deployment region `iad1` (US East) | **Critical outstanding provider issue:** Vercel's Terms restrict Hobby use to personal or non-commercial purposes, while CathoScroll offers paid sponsor campaign placements. Vercel's DPA applies to Pro and Enterprise customers, not Hobby. Do not assume the current Hobby deployment is permitted for commercial CathoScroll operations or that an Article 28 DPA applies. Before operating paid sponsorship commercially, obtain written confirmation from Vercel that the use is permitted or move the project to Pro/Enterprise and confirm the DPA is incorporated. This may require a paid plan and is not an action taken in this review. |
 | Formspree | Contact-form delivery (name, email, subject and message) | Production and Preview Formspree form ID is configured in Vercel; the contact form is active | Formspree's security page states its services are hosted on AWS in the United States and that it relies on SCCs as a data processor. Obtain and retain the actual DPA, current subprocessor list, processing locations and retention terms before controller approval. Confirm the destination mailbox provider and any Formspree spam-filtering integrations. |
 | Banks/payment institutions | Direct sponsor bank transfers and payment reconciliation | Direct bank transfer; CathoScroll does not store card credentials | Confirm the controller's bank/payment-provider privacy terms and retention. |
 
@@ -57,7 +57,7 @@ CathoScroll does not provide sponsors with user identities, raw user-level analy
 - Supabase's primary database, Auth and Storage region is verified as AWS `eu-north-1` (Stockholm, Sweden). This is not a guarantee that all account, support, telemetry, log or subprocessor processing remains in that region.
 - Vercel's current production deployment is verified in `iad1` (US East). Vercel's public DPA describes US primary processing facilities and possible processing by subprocessors in other countries.
 - Supabase's published DPA includes EU Standard Contractual Clauses and a UK Addendum. Confirm account incorporation, identify the actual transfer paths and complete/retain the required transfer assessment.
-- Vercel's DPA applicability for the current Hobby plan remains unresolved after v2.5.1 publication and is an outstanding processor-contract issue.
+- Vercel's Hobby terms limit use to personal or non-commercial purposes. Because CathoScroll offers paid sponsorship placements, written confirmation or a move to Pro/Enterprise is required before commercial operation. The DPA applies to Pro and Enterprise customers, not Hobby; the current DPA/Article 28 position is unresolved.
 - Confirm any international processing by Formspree or other configured integrations before enabling them.
 
 ## 6. Retention periods
@@ -111,7 +111,8 @@ The controller must maintain a procedure to identify and respond to rights reque
 - [Supabase Data Processing Addendum](https://supabase.com/legal/customer-resources/data-processing-addendum) - Version 1, 1 August 2026.
 - [Supabase Data Residency and Transfers FAQ](https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq) - Version 1, 6 October 2026.
 - [Supabase Subprocessor List](https://supabase.com/legal/customer-resources/subprocessor-list).
-- [Vercel Data Processing Addendum](https://vercel.com/legal/dpa) - updated 17 March 2026, effective 31 March 2026.
+- [Vercel Terms of Service](https://vercel.com/legal/terms) - Hobby plan restriction to personal or non-commercial use.
+- [Vercel Data Processing Addendum](https://vercel.com/legal/dpa) - updated 17 March 2026, effective 31 March 2026; applies to Pro and Enterprise customers.
 - [Vercel Subprocessors](https://vercel.com/legal/sub-processors).
 - [ICO Data Protection Fee Self-Assessment](https://ico.org.uk/for-organisations/data-protection-fee/data-protection-fee-self-assessment/).
 
