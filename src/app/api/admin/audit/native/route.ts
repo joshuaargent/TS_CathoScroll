@@ -51,7 +51,7 @@ export async function GET(request: Request) {
 
   const beforeValue = new URL(request.url).searchParams.get('before');
   const beforeId = beforeValue === null ? null : Number(beforeValue);
-  if (beforeValue !== null && (!/^[1-9]\\d*$/.test(beforeValue) || !Number.isSafeInteger(beforeId))) {
+  if (beforeValue !== null && (!/^[1-9]\d*$/.test(beforeValue) || !Number.isSafeInteger(beforeId))) {
     return respond(request, { error: 'Invalid audit cursor' }, 400);
   }
 
