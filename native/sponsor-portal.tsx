@@ -15,14 +15,17 @@ const dateAfter = (date: string, days: number) => { const value = new Date(date 
 export function NativeSponsorPortal({ userId }: { userId: string | null }) {
   const [data, setData] = useState<PortalData | null>(null);
   const [selectedId, setSelectedId] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
+  const [loadedKey, setLoadedKey] = useState('');
+  const [loadError, setLoadError] = useState<{ key: string; message: string } | null>(null);
   const [formError, setFormError] = useState('');
   const [success, setSuccess] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [editingCampaignId, setEditingCampaignId] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const today = new Date().toISOString().slice(0, 10);
+  const requestKey = JSON.stringify([userId, attempt]);
+  const loading = Boolean(userId) && loadedKey !== requestKey;
+  const error = !userId ? 'Sign in to access the sponsor portal.' : loadError?.key === requestKey ? loadError.message : '';
   const [form, setForm] = useState({ campaignName: '', headline: '', body: '', imageUrl: '', destinationUrl: '', ctaLabel: 'Learn more', startsOn: today, endsOn: dateAfter(today, 30), targetCategorySlugs: '', targetTopicIds: '' });
 
   const getToken = useCallback(async () => {
@@ -41,20 +44,19 @@ export function NativeSponsorPortal({ userId }: { userId: string | null }) {
   }, [getToken]);
 
   useEffect(() => {
-    if (!userId) { setLoading(false); setLoadError('Sign in to access the sponsor portal.'); return; }
+    if (!userId) return;
     const controller = new AbortController();
     let active = true;
-    setLoading(true); setLoadError('');
     load(controller.signal).then((result) => {
       if (!active) return;
       setData(result);
       setSelectedId((current) => result.organizations.some((item) => item.id === current) ? current : result.organizations[0]?.id ?? '');
     }).catch((cause: unknown) => {
       if (!active || (cause instanceof DOMException && cause.name === 'AbortError')) return;
-      setLoadError(cause instanceof Error ? cause.message : 'Unable to load sponsor portal.');
-    }).finally(() => { if (active) setLoading(false); });
+      setLoadError({ key: requestKey, message: cause instanceof Error ? cause.message : 'Unable to load sponsor portal.' });
+    }).finally(() => { if (active) setLoadedKey(requestKey); });
     return () => { active = false; controller.abort(); };
-  }, [userId, attempt, load]);
+  }, [userId, attempt, load, requestKey]);
 
   const organization = data?.organizations.find((item) => item.id === selectedId) ?? data?.organizations[0];
   const campaigns = data?.campaigns.filter((item) => item.sponsor_id === organization?.id) ?? [];
