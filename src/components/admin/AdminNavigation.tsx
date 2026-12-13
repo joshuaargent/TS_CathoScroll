@@ -9,6 +9,7 @@ export function AdminNavigation({ showContent = true, native = false }: { showCo
       >
         Dashboard
       </a>
+      {native && <a href="/admin/analytics" className="border-border hover:bg-bg-secondary rounded-lg border px-4 py-2 text-sm">Analytics</a>}
       {native && <a href="/admin/audit" className="border-border hover:bg-bg-secondary rounded-lg border px-4 py-2 text-sm">Audit log</a>}
       {!native && (
         <>
