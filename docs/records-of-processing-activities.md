@@ -2,7 +2,7 @@
 
 **Controller:** Joshua Argent, trading as CathoScroll (sole trader, United Kingdom)  
 **Controller contact:** argentjackjoshua@gmail.com  
-**Controller correspondence address:** To be confirmed before approval; use the business/alternative address selected for the ICO public register, if registration is required.  
+**Controller business/correspondence address:** 76 Frimley Road, GU15 3EG, United Kingdom (the sole trader's home address, supplied for publication in CathoScroll's legal contact details).  
 **Last controller review:** 21 November 2026  
 **Technical reconciliation:** 12 December 2026 (repository and production implementation cross-check only; not a controller/legal approval)
 **Status:** Working controller record - confirm every marked item against the live service and provider accounts before approval.
@@ -102,7 +102,7 @@ The controller must maintain a procedure to identify and respond to rights reque
 - DPIA screening and the working analytics DPIA are maintained in `docs/personalization-dpia-screening.md` and `docs/analytics-data-protection-impact-assessment.md`.
 - Controller approval of the DPIA screening and decision on whether a full DPIA is mandatory remain outstanding. A proportionate DPIA is prudent because account-linked content engagement may reveal religious/philosophical beliefs.
 - The controller must approve the Article 6 basis and Article 9 condition for each relevant purpose and approve the working [security Legitimate Interests Assessment](security-legitimate-interests-assessment.md) for security/abuse processing.
-- Complete the ICO data protection fee self-assessment. Sole traders must pay unless exempt. The ICO public register displays the organisation name and address; decide on an appropriate business/alternative address before registration.
+- Complete the ICO data protection fee self-assessment. Sole traders must pay unless exempt. The controller has supplied the sole-trader home address for publication as CathoScroll's business contact address; confirm the address shown on the ICO public register is accurate and consistent if registration is required.
 - Verify Supabase and Vercel contractual terms, current subprocessors and transfer safeguards. Vercel's current Hobby plan/DPA mismatch remains an outstanding processor-contract issue after publication.
 - Obtain specialist UK data-protection legal review. This approval remains outstanding after v2.5.1 publication; do not treat the technical release as legal approval.
 
