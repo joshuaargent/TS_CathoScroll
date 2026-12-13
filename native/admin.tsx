@@ -38,7 +38,7 @@ export function NativeAdmin({
   const [topics, setTopics] = useState<AdminContentTopic[]>([]);
   const [loadedKey, setLoadedKey] = useState('');
   const [loadError, setLoadError] = useState<{ key: string; message: string } | null>(null);
-  const [attempt, setAttempt] = useState(0);
+  const [attempt, setAttempt] = useState(0);\n  const [historyBusy, setHistoryBusy] = useState<'undo' | 'redo' | null>(null);\n  const [historyError, setHistoryError] = useState('');
   const requestKey = JSON.stringify([userId, section, page, attempt]);
   const loading = Boolean(userId) && loadedKey !== requestKey;
   const error = !userId
@@ -157,7 +157,7 @@ export function NativeAdmin({
         </p>
       </div>
       <div className="mt-8">
-        <AdminNavigation />
+        <AdminNavigation native />
       </div>
 
       {loading && <NativeGridSkeleton label="Loading moderation data" />}
