@@ -179,7 +179,7 @@ type Route =
   | { kind: 'bookmarks'; pathname: string }
   | { kind: 'appeal'; pathname: string }
   | { kind: 'notifications'; pathname: string }
-  | { kind: 'admin'; pathname: string; section: 'dashboard' | 'reports' | 'appeals' | 'content' | 'audit' | 'analytics' | 'analytics'; page: number }
+  | { kind: 'admin'; pathname: string; section: 'dashboard' | 'reports' | 'appeals' | 'content' | 'audit' | 'analytics'; page: number }
   | { kind: 'category'; pathname: string; slug: string }
   | { kind: 'profile'; pathname: string; username: string }
   | { kind: 'topic'; pathname: string; slug: string; comments: boolean };
@@ -227,7 +227,7 @@ function parseRoute(href: string): Route | null {
       return {
         kind: 'admin',
         pathname,
-        section: adminMatch[1] as 'reports' | 'appeals' | 'content' | 'audit',
+        section: adminMatch[1] as 'reports' | 'appeals' | 'content' | 'audit' | 'analytics',
         page,
       };
     }
